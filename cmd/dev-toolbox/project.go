@@ -25,8 +25,11 @@ func run(ctx context.Context, args []string) int {
 	if len(args) > 0 && args[0] == "settings" {
 		return runSettings(args[1:])
 	}
+	if len(args) > 0 && args[0] == "serve" {
+		return runServe(ctx, args[1:])
+	}
 	if len(args) == 0 || args[0] != "project" {
-		fmt.Fprintln(os.Stderr, "usage: dev-toolbox <project|runtime|git|session> ...")
+		fmt.Fprintln(os.Stderr, "usage: dev-toolbox <project|runtime|git|session|settings|serve> ...")
 		return 2
 	}
 	if len(args) < 2 {
