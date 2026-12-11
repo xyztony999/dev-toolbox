@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 获取运行时页（D4 §6）：选择 → 计划卡 → 任务卡；进度经 event.install 推送。
+     绑定纪律（本页裁定，全页适用）：bool 属性直绑（IsOpen/IsEnabled）；
+     可空链一律经 VM 计算属性展开；Run 上不用 x:Bind。 -->
+<Page
+    x:Class="DevToolbox.App.Views.RuntimeInstallPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DevToolbox.App.Views"
+    xmlns:controls="using:DevToolbox.App.Controls"
+    xmlns:models="using:DevToolbox.Client.Core.Models">
+
+    <ScrollView Padding="32,14,32,20">
+        <StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="获取运行时" Style="{ThemeResource DtPageTitleText}" />
+            <TextBlock Style="{ThemeResource DtMutedText}"
+                       Text="选一个运行时和版本，先生成安装计划再看要不要装。安装只登记到本机清单，不切换全局默认，也不改 PATH、注册表或已打开的终端。" />
+
+            <InfoBar Severity="Error" IsOpen="{x:Bind VM.HasError, Mode=OneWay}" Message="{x:Bind VM.ErrorText, Mode=OneWay}" IsClosable="True" />
+
+            <!-- ① 选择 -->
+            <controls:CardGrid>
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox Header="工具" MinWidth="150"
+                                  ItemsSource="{x:Bind VM.Options, Mode=OneWay}"
+                                  SelectedItem="{x:Bind VM.CurrentOption, Mode=OneWay}"
+                                  DisplayMemberPath="Tool"
+                                  IsEnabled="{x:Bind local:Ui.NotB(VM.TaskActive), Mode=OneWay}" />
+                        <ComboBox Header="镜像" Grid.Column="1" MinWidth="150"
+                                  ItemsSource="{x:Bind VM.MirrorItems, Mode=OneWay}"
+                                  SelectedValue="{x:Bind VM.Mirror, Mode=OneWay}"
+                                  SelectedValuePath="Id"
+                                  DisplayMemberPath="Label"
+                                  IsEnabled="{x:Bind local:Ui.NotB(VM.TaskActive), Mode=OneWay}" />
+                        <TextBox Header="版本或通道" Grid.Column="2" PlaceholderText="例如 20 LTS"
+                                 Text="{x:Bind VM.Selector, Mode=OneWay}"
+                                 IsEnabled="{x:Bind local:Ui.NotB(VM.TaskActive), Mode=OneWay}" />
+                    </Grid>
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{ThemeResource DtMutedText}" Text="{x:Bind VM.UnsupportedReason, Mode=OneWay}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind VM.HasTextUnsupportedReason, Mode=OneWay}" />
+                        <Button Grid.Column="1" Content="查询并预览" Style="{ThemeResource AccentButtonStyle}"
+                                Command="{x:Bind VM.PreviewPlanCommand}"
+                                IsEnabled="{x:Bind VM.CanPreview, Mode=OneWay}" />
+                    </Grid>
+                </StackPanel>
+            </controls:CardGrid>
+
+            <!-- 平台不支持提示 -->
+            <InfoBar Severity="Warning" IsOpen="{x:Bind VM.HasUnsupported, Mode=OneWay}" IsClosable="False"
+                     Title="当前平台不支持所选工具"
+                     Message="{x:Bind VM.UnsupportedReason, Mode=OneWay}" />
+
+            <!-- ② 计划卡（plan-card） -->
+            <controls:CardGrid Visibility="{x:Bind VM.WhenHasPlan, Mode=OneWay}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <controls:RuntimeMark RuntimeName="{x:Bind VM.PlanTool, Mode=OneWay}" Width="18" Height="18" />
+                            <TextBlock Text="{x:Bind VM.PlanTitleText, Mode=OneWay}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <Border Grid.Column="1" CornerRadius="4" Padding="6,1"
+                                Background="{ThemeResource DtChipBackgroundBrush}"
+                                Visibility="{x:Bind VM.WhenPlanTargetExists, Mode=OneWay}">
+                            <TextBlock Text="目标已存在" FontSize="11" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Style="{ThemeResource DtMutedText}" Text="{x:Bind VM.PlanMeta, Mode=OneWay}" />
+                    <ListView SelectionMode="None" ItemsSource="{x:Bind VM.PlanPackages, Mode=OneWay}"
+                              ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:InstallPackageInfo">
+                                <Grid Padding="0,4" ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind FileName}" Style="{ThemeResource DtCodeText}" />
+                                    <TextBlock Grid.Column="2" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Text="{x:Bind local:Ui.PackageChecksumInfo(ChecksumAlgorithm, EstimatedBytes), Mode=OneTime}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <TextBlock Style="{ThemeResource DtMutedText}" Text="{x:Bind VM.PlanTargetText, Mode=OneWay}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Content="放弃" Command="{x:Bind VM.DropPlanCommand}" />
+                        <Button Content="开始安装" Style="{ThemeResource AccentButtonStyle}"
+                                Command="{x:Bind VM.StartCommand}"
+                                IsEnabled="{x:Bind local:Ui.NotB(VM.PlanTargetExists), Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
+            </controls:CardGrid>
+
+            <!-- ③ 任务卡（task-card） -->
+            <controls:CardGrid Visibility="{x:Bind VM.WhenHasTask, Mode=OneWay}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{x:Bind VM.TaskTitleText, Mode=OneWay}" FontWeight="SemiBold" />
+                            <TextBlock Style="{ThemeResource DtMutedText}" Text="{x:Bind VM.TaskStateText, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Content="取消安装" Command="{x:Bind VM.CancelCommand}"
+                                    Visibility="{x:Bind VM.WhenTaskActive, Mode=OneWay}" />
+                            <Button Content="重新预览" Command="{x:Bind VM.RetryPreviewCommand}"
+                                    Visibility="{x:Bind VM.WhenCanRetry, Mode=OneWay}" />
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar
+                        Maximum="100"
+                        Value="{x:Bind VM.ProgressPercent, Mode=OneWay}"
+                        IsIndeterminate="{x:Bind local:Ui.Indeterminate(VM.HasDeterminiteProgress), Mode=OneWay}"
+                        Visibility="{x:Bind VM.WhenShowProgress, Mode=OneWay}" />
+                    <TextBlock Style="{ThemeResource DtMutedText}" Text="{x:Bind VM.ProgressText, Mode=OneWay}"
+                               Visibility="{x:Bind VM.HasTextProgressText, Mode=OneWay}" />
+                    <ListView SelectionMode="None" ItemsSource="{x:Bind VM.TaskPackages, Mode=OneWay}"
+                              ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:InstallPackageResult">
+                                <Grid Padding="0,4" ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind local:Ui.PackageState(State), Mode=OneTime}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{x:Bind local:Ui.PackageStateBrush(State), Mode=OneTime}" />
+                                    <TextBlock Grid.Column="2" Style="{ThemeResource DtCodeText}" Opacity="0.8" Text="{x:Bind ErrorText, Mode=OneWay}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <InfoBar Severity="Error" IsOpen="{x:Bind VM.HasTaskError, Mode=OneWay}" IsClosable="False"
+                             Title="{x:Bind VM.TaskErrorCode, Mode=OneWay}" Message="{x:Bind VM.AdviceText, Mode=OneWay}" />
+                    <InfoBar Severity="Warning" IsOpen="{x:Bind VM.HasPartialText, Mode=OneWay}" IsClosable="False"
+                             Title="部分成功" Message="{x:Bind VM.PartialText, Mode=OneWay}" />
+                </StackPanel>
+            </controls:CardGrid>
+        </StackPanel>
+    </ScrollView>
+</Page>

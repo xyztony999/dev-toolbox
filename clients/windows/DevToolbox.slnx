@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DevToolbox.App/DevToolbox.App.csproj" />
+    <Project Path="src/DevToolbox.Client.Core/DevToolbox.Client.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DevToolbox.Client.Core.Tests/DevToolbox.Client.Core.Tests.csproj" />
+  </Folder>
+</Solution>

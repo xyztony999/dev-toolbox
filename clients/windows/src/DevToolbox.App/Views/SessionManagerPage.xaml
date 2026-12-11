@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 会话页（D4 §11）：路径选择 → 只读环境卡 → 终端选择 → 确认启动。 -->
+<Page
+    x:Class="DevToolbox.App.Views.SessionManagerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DevToolbox.App.Views"
+    xmlns:controls="using:DevToolbox.App.Controls"
+    xmlns:models="using:DevToolbox.Client.Core.Models">
+    <ScrollView Padding="32,14,32,20">
+        <StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
+            <StackPanel Spacing="2">
+                <TextBlock Text="会话" Style="{ThemeResource DtPageTitleText}" />
+                <TextBlock Style="{ThemeResource DtMutedText}" TextWrapping="Wrap"
+                           Text="按「用户级运行时设置」的全局选择，把 PATH/JAVA_HOME 注入到一个新终端窗口。注入只影响这一个窗口，不修改全局默认，也不改变任何已打开的终端。" />
+            </StackPanel>
+
+            <InfoBar Severity="Error" IsOpen="{x:Bind VM.HasError, Mode=OneWay}" Message="{x:Bind VM.ErrorText, Mode=OneWay}" IsClosable="True" />
+            <InfoBar Severity="Success" IsOpen="{x:Bind VM.HasResult, Mode=OneWay}" Message="{x:Bind VM.ResultText, Mode=OneWay}" IsClosable="True" />
+
+            <!-- 启动位置与终端 -->
+            <controls:CardGrid>
+                <StackPanel Spacing="10">
+                    <TextBlock Text="启动位置与终端" Style="{ThemeResource DtSectionTitleText}" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox Header="工作目录" MinWidth="380"
+                                  ItemsSource="{x:Bind VM.PathChoices, Mode=OneWay}"
+                                  SelectedItem="{x:Bind VM.Cwd, Mode=TwoWay}" IsEditable="True"
+                                  Visibility="{x:Bind VM.WhenHasChoices, Mode=OneWay}" />
+                        <TextBox Header="工作目录" MinWidth="380"
+                                 Text="{x:Bind VM.Cwd, Mode=TwoWay}"
+                                 Visibility="{x:Bind VM.NotHasChoices, Mode=OneWay}" />
+                        <Button Grid.Column="1" Content="浏览…" VerticalAlignment="Bottom" Click="OnBrowseClick" />
+                    </Grid>
+                    <ComboBox Header="终端类型" MinWidth="380"
+                              ItemsSource="{x:Bind VM.Terminals, Mode=OneWay}"
+                              SelectedItem="{x:Bind VM.SelectedTerminal, Mode=TwoWay}"
+                              DisplayMemberPath="Label" />
+                    <Button Content="预览环境" Click="OnPreviewClick" />
+                </StackPanel>
+            </controls:CardGrid>
+
+            <!-- 只读环境卡（D4 确认项 6：会话预览=只读环境卡） -->
+            <controls:CardGrid Visibility="{x:Bind VM.WhenHasPreview, Mode=OneWay}">
+                <StackPanel Spacing="10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="运行时注入预览" Style="{ThemeResource DtSectionTitleText}" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind VM.InjectSummary, Mode=OneWay}" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ListView SelectionMode="None" ItemsSource="{x:Bind VM.Preview.Tools, Mode=OneWay}"
+                              ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:SessionToolState">
+                                <Grid Padding="0,6" ColumnSpacing="10"
+                                      BorderBrush="{ThemeResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <controls:RuntimeMark RuntimeName="{x:Bind Tool}" Width="16" Height="16" />
+                                        <TextBlock Text="{x:Bind Tool}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind local:Ui.SessionToolStatus(Status, Reason), Mode=OneTime}" FontSize="12"
+                                               Foreground="{ThemeResource DtAccentStrongBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{x:Bind BinDir, Mode=OneWay}" Style="{ThemeResource DtCodeText}" Opacity="0.8"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
+                        <Run Text="JAVA_HOME：" /><Run Text="{x:Bind VM.Preview.JavaHomeText, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
+                        <Run Text="PATH 前置 " /><Run Text="{x:Bind VM.Preview.PathPrepends.Count, Mode=OneWay}" /><Run Text=" 项" />
+                    </TextBlock>
+                    <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
+                        <Run Text="Git 身份：" /><Run Text="{x:Bind VM.GitIdentityText, Mode=OneWay}" />
+                    </TextBlock>
+                    <InfoBar Severity="Warning" IsClosable="False" IsOpen="{x:Bind VM.HasNoTerminal, Mode=OneWay}"
+                             Title="未探测到可用终端"
+                             Message="系统需至少存在 PowerShell 或 Git Bash；请先安装后再试。" />
+                    <Button Content="打开终端" Style="{ThemeResource AccentButtonStyle}" Click="OnOpenTerminalClick"
+                            IsEnabled="{x:Bind VM.HasTerminal}" />
+                    <TextBlock Style="{ThemeResource DtMutedText}" Text="新窗口由 DevToolbox 直接启动，注入环境在服务端重新求值，不信任界面传入的值。" />
+                </StackPanel>
+            </controls:CardGrid>
+        </StackPanel>
+    </ScrollView>
+</Page>

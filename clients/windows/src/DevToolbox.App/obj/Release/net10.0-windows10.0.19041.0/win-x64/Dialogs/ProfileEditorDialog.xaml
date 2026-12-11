@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  档案编辑对话框（ProfileEditor.vue 等价迁移，D4 §8）：
+  基本信息 / 签名 / 高级 Expander（customKv、insteadOf、accounts、gitdirs）；
+  ≥5 字段展开高级后若需完整页编辑，ContentDialog 内保留全部字段（滚动承载）。
+  主按钮=「保存档案」（confirm:true 配对）；校验失败错误直显在对话框内。
+-->
+<ContentDialog x:ConnectionId='1'
+    x:Class="DevToolbox.App.Dialogs.ProfileEditorDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DevToolbox.App.Views"
+    Title="新建档案"
+    PrimaryButtonText="保存档案"
+    CloseButtonText="取消"
+    DefaultButton="Primary">
+
+    <ScrollViewer MaxHeight="520" MinWidth="480" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12" Margin="0,8,0,0">
+            <InfoBar x:ConnectionId='2' x:Name="ErrorBar" Severity="Error" IsOpen="False" IsClosable="False" />
+
+            <TextBlock Text="档案" Style="{ThemeResource DtSectionTitleText}" />
+            <TextBox x:ConnectionId='3' Header="档案 ID（用于目录规则引用）" PlaceholderText="例如 work、personal"
+                                                                   
+                     MaxLength="64"
+                                                            />
+            <TextBlock Style="{ThemeResource DtMutedText}" Text="已有档案不能改 ID。字母、数字、点、下划线或短横线。" TextWrapping="Wrap" />
+            <TextBox x:ConnectionId='4' Header="姓名（user.name）" MaxLength="120"                                   />
+            <TextBox x:ConnectionId='5' Header="邮箱（user.email）" MaxLength="254"                                    />
+
+            <TextBlock Text="提交签名" Style="{ThemeResource DtSectionTitleText}" />
+            <ToggleSwitch x:ConnectionId='6' Header="提交时签名（commit.gpgsign）" OnContent="签名" OffContent="不签名"
+                                                               />
+            <TextBox x:ConnectionId='7' Header="签名密钥（user.signingkey，留空则不设置）" MaxLength="256"                                         />
+            <ComboBox x:ConnectionId='8' Header="签名格式（gpg.format，留空则不设置）" MinWidth="220" SelectedIndex="-1"
+                      x:Name="GpgFormatBox"                                      >
+                <ComboBoxItem Content="GPG（openpgp）" Tag="openpgp" />
+                <ComboBoxItem Content="SSH 密钥（ssh）" Tag="ssh" />
+                <ComboBoxItem Content="X.509 证书（x509）" Tag="x509" />
+            </ComboBox>
+
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <Expander.Header>
+                    <TextBlock Text="高级（URL 重写 / 账号选择器 / 自定义键值 / 目录列表）" />
+                </Expander.Header>
+                <StackPanel Spacing="12" Padding="0,8,0,0">
+                    <!-- customKv -->
+                    <TextBlock Text="自定义键值（customKv）" FontWeight="SemiBold" />
+                    <TextBox x:ConnectionId='9' Header="每行一个：key=value" AcceptsReturn="True" MinHeight="60"
+                                                                      
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    <!-- insteadOf -->
+                    <TextBlock Text="URL 重写（url.&lt;替换为&gt;.insteadOf）" FontWeight="SemiBold" />
+                    <TextBlock Style="{ThemeResource DtMutedText}" TextWrapping="Wrap"
+                               Text="Git 访问以左边地址开头的仓库时，改用右边的地址。每行一条：原始地址 → 替换为。" />
+                    <TextBox x:ConnectionId='10' AcceptsReturn="True" MinHeight="60" PlaceholderText="https://github.com → ssh://git@github.com"
+                                                                       
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    <!-- accounts -->
+                    <TextBlock Text="账号选择器（credential.&lt;主机&gt;.username）" FontWeight="SemiBold" />
+                    <TextBlock Style="{ThemeResource DtMutedText}" TextWrapping="Wrap"
+                               Text="推送到这个主机时使用这个用户名。每行一条：主机=用户名。" />
+                    <TextBox x:ConnectionId='11' AcceptsReturn="True" MinHeight="60" PlaceholderText="github.com=myusername"
+                                                                      
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    <!-- gitdirs -->
+                    <TextBlock Text="目录列表（gitdirs）" FontWeight="SemiBold" />
+                    <TextBox x:ConnectionId='12' Header="每行一个目录路径" AcceptsReturn="True" MinHeight="60"
+                                                                     
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>
+

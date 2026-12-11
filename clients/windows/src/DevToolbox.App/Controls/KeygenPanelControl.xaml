@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KeygenPanel 内嵌区（D4 §10）：生成 / 选用 / 导出。 -->
+<UserControl
+    x:Class="DevToolbox.App.Controls.KeygenPanelControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DevToolbox.App.Views"
+    xmlns:controls="using:DevToolbox.App.Controls"
+    xmlns:models="using:DevToolbox.Client.Core.Models">
+    <StackPanel Spacing="12">
+        <InfoBar Severity="Error" IsOpen="{x:Bind VM.HasError, Mode=OneWay}" Message="{x:Bind VM.ErrorText, Mode=OneWay}" IsClosable="True" />
+        <InfoBar Severity="Success" IsOpen="{x:Bind VM.HasInfoMessage, Mode=OneWay}" Message="{x:Bind VM.InfoMessage, Mode=OneWay}" IsClosable="True" />
+
+        <!-- 生成 -->
+        <!-- generate card removed -->
+
+<!-- select/export removed -->
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 运行时标识（RuntimeMark.vue 复刻）：SVG path 徽标，未知工具回退首字母徽标；纯展示。 -->
+<UserControl
+    x:Class="DevToolbox.App.Controls.RuntimeMark"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="RootGrid" Width="18" Height="18" />
+</UserControl>

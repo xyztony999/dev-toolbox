@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- 严格对照旧客户端 App.vue：顶部 chrome-bar + 左窄导航（项目/运行时/Git + 底部设置/关于，共 5 项）+ stage。 -->
+<Window
+    x:Class="DevToolbox.App.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DevToolbox.App.Views"
+    xmlns:controls="using:DevToolbox.App.Controls">
+
+    <Grid x:ConnectionId='2' x:Name="RootGrid" Background="{ThemeResource DtPageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏 chrome-bar（旧 .chrome-bar）：wordmark + 分隔 + 当前位置；同时是拖拽区 -->
+        <Grid x:ConnectionId='3' x:Name="AppTitleBar" Height="40" Background="{ThemeResource DtChromeBarBrush}" VerticalAlignment="Top">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0" Spacing="12">
+                <controls:BrandMark Width="32" Height="16" />
+                <TextBlock Text="DevToolbox" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Border Width="1" Height="16" Background="{ThemeResource DtBorderBrush}" VerticalAlignment="Center" />
+                <TextBlock x:ConnectionId='6' x:Name="ChromePlace" Text="项目" FontSize="12" VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左窄导航（旧 .rail 五项语义）：紧凑图标列 -->
+            <NavigationView x:ConnectionId='4'
+                x:Name="NavView"
+                PaneDisplayMode="LeftCompact"
+                CompactModeThresholdWidth="0"
+                IsBackButtonVisible="Collapsed"
+                IsSettingsVisible="False"
+                IsPaneToggleButtonVisible="False"
+                CompactPaneLength="84"
+                OpenPaneLength="264"
+                IsTitleBarAutoPaddingEnabled="False">
+
+                <NavigationView.PaneHeader>
+                    <Grid Height="40" />
+                </NavigationView.PaneHeader>
+
+                <NavigationView.MenuItems>
+                    <NavigationViewItem Content="项目" Tag="projects">
+                        <NavigationViewItem.Icon><FontIcon Glyph="&#xE8B7;" FontSize="16" /></NavigationViewItem.Icon>
+                    </NavigationViewItem>
+                    <NavigationViewItem Content="运行时" Tag="runtime">
+                        <NavigationViewItem.Icon><FontIcon Glyph="&#xE7F4;" FontSize="16" /></NavigationViewItem.Icon>
+                    </NavigationViewItem>
+                    <NavigationViewItem Content="Git" Tag="git">
+                        <NavigationViewItem.Icon><FontIcon Glyph="&#xE8D8;" FontSize="16" /></NavigationViewItem.Icon>
+                    </NavigationViewItem>
+                </NavigationView.MenuItems>
+
+                <NavigationView.FooterMenuItems>
+                    <NavigationViewItem Content="设置" Tag="settings">
+                        <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" FontSize="16" /></NavigationViewItem.Icon>
+                    </NavigationViewItem>
+                    <NavigationViewItem Content="关于" Tag="about">
+                        <NavigationViewItem.Icon><FontIcon Glyph="&#xE946;" FontSize="16" /></NavigationViewItem.Icon>
+                    </NavigationViewItem>
+                </NavigationView.FooterMenuItems>
+
+                <Frame x:ConnectionId='5' x:Name="RootFrame" />
+            </NavigationView>
+        </Grid>
+    </Grid>
+</Window>
+

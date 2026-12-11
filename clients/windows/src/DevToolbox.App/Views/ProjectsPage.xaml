@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 项目页（D4 §4）：左列项目清单 + 右侧 TabView 四页签；扫描登记流经 ContentDialog（preview-sheet 等价）。 -->
+<Page
+    x:Class="DevToolbox.App.Views.ProjectsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DevToolbox.App.Views"
+    xmlns:controls="using:DevToolbox.App.Controls"
+    xmlns:models="using:DevToolbox.Client.Core.Models">
+
+    <Grid Padding="32,14,32,20" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏：标题 + 命令区 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind VM.Title, Mode=OneWay}" Style="{ThemeResource DtPageTitleText}" />
+                <TextBlock Text="{x:Bind VM.ScanStatusLabel, Mode=OneWay}" VerticalAlignment="Center"
+                           FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="会话" Click="OnOpenSessionClick" />
+                <Button Content="扫描登记" Command="{x:Bind VM.ScanRegisterCommand}" />
+                <Button Content="重新扫描" Command="{x:Bind VM.RescanCommand}" Style="{ThemeResource AccentButtonStyle}"
+                        IsEnabled="{x:Bind VM.CanRescan, Mode=OneWay}" />
+                <Button Content="移除登记" Command="{x:Bind VM.RemoveCommand}"
+                        IsEnabled="{x:Bind VM.CanRemove, Mode=OneWay}" />
+                <Button Content="打开数据目录" Command="{x:Bind VM.OpenConfigDirCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <InfoBar Severity="Error" IsOpen="{x:Bind VM.HasError, Mode=OneWay}" Message="{x:Bind VM.ErrorText, Mode=OneWay}" IsClosable="True" />
+            <InfoBar
+                Severity="Warning"
+                IsOpen="{x:Bind VM.ScanStale, Mode=OneWay}"
+                Title="扫描器已更新——以下判定产自旧版扫描"
+                Message="当前扫描器已改进判定逻辑。点击「重新扫描」刷新结论。"
+                IsClosable="False" />
+        </StackPanel>
+
+        <!-- 两列：项目清单 + 详情页签 -->
+        <Grid Grid.Row="2" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ListView
+                SelectionMode="Single"
+                IsItemClickEnabled="True"
+                ItemClick="ProjectList_ItemClick"
+                SelectionChanged="ProjectList_SelectionChanged"
+                ItemsSource="{x:Bind VM.Projects, Mode=OneWay}"
+                SelectedItem="{x:Bind VM.Selected, Mode=TwoWay}">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Project">
+                        <StackPanel Margin="2,6,2,6" Spacing="2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <Ellipse Grid.Column="1" Width="8" Height="8" Margin="6,0,0,0"
+                                         Fill="{x:Bind local:Ui.StatusBrush(ScanStatus), Mode=OneTime}" />
+                            </Grid>
+                            <TextBlock FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="{x:Bind ModuleSummaryText, Mode=OneTime}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <Grid Grid.Column="1">
+                <!-- 未选中：空态引导（D4 §4 文案） -->
+                <StackPanel Spacing="12" MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Visibility="{x:Bind VM.NotHasSelected, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE8B7;" FontSize="36" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="还没有登记项目。点上方「扫描登记」选一个项目文件夹。"
+                               HorizontalAlignment="Center" TextAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <TabView
+                    IsAddTabButtonVisible="False"
+                    TabWidthMode="SizeToContent"
+                    Background="Transparent"
+                    Visibility="{x:Bind VM.WhenHasSelected, Mode=OneWay}">
+                    <TabView.TabItems>
+                        <TabViewItem Header="概览" IsClosable="False">
+                            <ScrollView Padding="4,10,4,4">
+                                <StackPanel Spacing="14">
+                                    <controls:CardGrid>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{x:Bind VM.Selected.DisplayName, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" />
+                                            <TextBlock Text="{x:Bind VM.Selected.RootPath, Mode=OneWay}" Style="{ThemeResource DtCodeText}" />
+                                            <Grid ColumnSpacing="18">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel><TextBlock Style="{ThemeResource DtMutedText}" Text="创建于" /><TextBlock Text="{x:Bind local:Ui.LocalTime(VM.Selected.CreatedAt), Mode=OneWay}" /></StackPanel>
+                                                <StackPanel Grid.Column="1"><TextBlock Style="{ThemeResource DtMutedText}" Text="上次扫描" /><TextBlock Text="{x:Bind local:Ui.LocalTime(VM.Selected.LastScanAt), Mode=OneWay}" /></StackPanel>
+                                                <StackPanel Grid.Column="2"><TextBlock Style="{ThemeResource DtMutedText}" Text="revision" /><TextBlock Text="{x:Bind VM.Selected.Revision, Mode=OneWay}" /></StackPanel>
+                                                <StackPanel Grid.Column="3"><TextBlock Style="{ThemeResource DtMutedText}" Text="扫描器" /><TextBlock Text="{x:Bind VM.Selected.ScanToolVersion, Mode=OneWay}" /></StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </controls:CardGrid>
+                                    <controls:CardGrid>
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="运行时版本声明" Style="{ThemeResource DtSectionTitleText}" />
+                                            <TextBlock Style="{ThemeResource DtMutedText}" TextWrapping="Wrap"
+                                                       Text="按构建模块汇总：构建清单里有版本号的是「已声明」；清单存在但没写版本号是「未声明」，产品只如实呈现、不会擅自使用 latest；同一运行时多个互斥声明是「冲突」，产品不自动替你选，改哪个由你决定。" />
+                                            <TextBlock Style="{ThemeResource DtMutedText}" TextWrapping="Wrap">
+                                                <Run Text="状态计数：已声明 " /><Run Text="{x:Bind VM.SummaryResolved, Mode=OneWay}" /><Run Text=" · 冲突 " /><Run Text="{x:Bind VM.SummaryConflict, Mode=OneWay}" /><Run Text=" · 未声明 " /><Run Text="{x:Bind VM.SummaryUnknown, Mode=OneWay}" /><Run Text=" · 不支持 " /><Run Text="{x:Bind VM.SummaryUnsupported, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </controls:CardGrid>
+                                </StackPanel>
+                            </ScrollView>
+                        </TabViewItem>
+
+                        <TabViewItem Header="仓库" IsClosable="False">
+                            <Grid Margin="4,10,4,4" RowSpacing="8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" /><RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="280" /><ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox PlaceholderText="按路径筛选" Text="{x:Bind VM.RepoFilter, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind VM.RepoCountText, Mode=OneWay}" VerticalAlignment="Center"
+                                               FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                                <ListView Grid.Row="1" SelectionMode="None" ItemsSource="{x:Bind VM.VisibleRepositories, Mode=OneWay}"
+                                          ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Repository">
+                                            <StackPanel Margin="0,6" Spacing="2">
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{x:Bind Path}" FontWeight="SemiBold" Style="{ThemeResource DtCodeText}" />
+                                                    <TextBlock Grid.Column="1" Text="{x:Bind Kind}" FontSize="11"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                </Grid>
+                                                <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                                    <Run Text="{x:Bind SourceLine, Mode=OneTime}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Grid>
+                        </TabViewItem>
+
+                        <TabViewItem Header="构建模块" IsClosable="False">
+                            <Grid Margin="4,10,4,4" RowSpacing="8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" /><RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="280" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox PlaceholderText="按模块路径关键字过滤" Text="{x:Bind VM.ModuleFilter, Mode=TwoWay}" />
+                                    <CheckBox Grid.Column="1" Content="仅看待处理（未声明/冲突）" IsChecked="{x:Bind VM.OnlyPendingModules, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" Text="{x:Bind VM.ModuleCountText, Mode=OneWay}" VerticalAlignment="Center"
+                                               FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                                <ListView Grid.Row="1" SelectionMode="None" ItemsSource="{x:Bind VM.VisibleModules, Mode=OneWay}"
+                                          ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Module">
+                                            <StackPanel Margin="0,6" Spacing="4">
+                                                <TextBlock Text="{x:Bind RelativePath}" FontWeight="SemiBold" Style="{ThemeResource DtCodeText}" />
+                                                <TextBlock Text="{x:Bind BuildSystemsText, Mode=OneTime}" Style="{ThemeResource DtCodeText}" />
+                                                <ItemsControl ItemsSource="{x:Bind Requirements}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:RuntimeRequirement">
+                                                            <Grid Padding="0,3" ColumnSpacing="10">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="220" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                    <controls:RuntimeMark RuntimeName="{x:Bind Runtime}" Width="18" Height="18" />
+                                                                    <TextBlock Text="{x:Bind Runtime}" FontWeight="SemiBold" />
+                                                                </StackPanel>
+                                                                <TextBlock Grid.Column="1" Text="{x:Bind local:Ui.RequirementStatus(Status), Mode=OneTime}"
+                                                                           FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource DtAccentStrongBrush}" />
+                                                                <TextBlock Grid.Column="2" Style="{ThemeResource DtCodeText}" Opacity="0.85">
+                                                                    <Run Text="{x:Bind ConstraintLine, Mode=OneTime}" />
+                                                                </TextBlock>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Grid>
+                        </TabViewItem>
+
+                        <TabViewItem Header="{x:Bind VM.IssueCountText, Mode=OneWay}" IsClosable="False">
+                            <StackPanel Margin="4,10,4,4" Spacing="8">
+                                <InfoBar Severity="Informational" IsOpen="{x:Bind VM.HasNoIssues, Mode=OneWay}"
+                                         Title="没有扫描提示"
+                                         Message="本次扫描未发现权限受限、深度超限或其他可恢复问题。"
+                                         IsClosable="False" />
+                                <ListView SelectionMode="None" ItemsSource="{x:Bind VM.IssueList, Mode=OneWay}"
+                                          ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:ScanIssue">
+                                            <InfoBar Margin="0,4" Severity="Warning" IsOpen="True" IsClosable="False"
+                                                     Title="{x:Bind Code}" Message="{x:Bind Message}" />
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </TabViewItem>
+                    </TabView.TabItems>
+                </TabView>
+            </Grid>
+        </Grid>
+
+        <!-- 扫描候选确认（preview-sheet → ContentDialog；主按钮=动作文字） -->
+        <ContentDialog x:Name="RegisterDialog" Title="登记项目" PrimaryButtonText="登记" CloseButtonText="取消">
+            <StackPanel Spacing="10" MinWidth="420">
+                <InfoBar Severity="Warning" IsOpen="{x:Bind VM.HasCandidateIssues, Mode=OneWay}" IsClosable="False"
+                         Title="扫描提示" Message="{x:Bind VM.CandidateIssueText, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind VM.CandidateRootPath, Mode=OneWay}" Style="{ThemeResource DtCodeText}" />
+                <TextBox Header="项目显示名称" PlaceholderText="项目显示名称" Text="{x:Bind VM.CandidateDisplayName, Mode=TwoWay}" />
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel><TextBlock Style="{ThemeResource DtMutedText}" Text="Git 工作树" /><TextBlock Text="{x:Bind VM.CandidateRepositoriesCount, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" /></StackPanel>
+                    <StackPanel Grid.Column="1"><TextBlock Style="{ThemeResource DtMutedText}" Text="构建模块" /><TextBlock Text="{x:Bind VM.CandidateModulesCount, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" /></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Style="{ThemeResource DtMutedText}" Text="扫描状态" /><TextBlock Text="{x:Bind VM.CandidateStatus, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" /></StackPanel>
+                </Grid>
+                <TextBlock Style="{ThemeResource DtMutedText}"
+                           Text="扫描只读取构建清单和 Git 状态，不会改动项目文件、不会执行项目命令。" />
+            </StackPanel>
+        </ContentDialog>
+    </Grid>
+</Page>

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DevToolbox WinUI3 桌面客户端（D1 ADR-010 / D4 PageSpec）。
+    技术基线（D1 锁定）：.NET 10 LTS + Windows App SDK 2.7.x（当前 2.7.2）+ CommunityToolkit.Mvvm 8.x。
+    分发形态：传统 exe（非打包 WindowsPackageType=None，WinAppSDK 运行库自包含）。
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- XamlCompiler 在 NRT 标注下的 x:Bind 深路径解析存在已知崩溃（本机 2.7.2 复现）；App 工程关闭可空注解，Core 层保持 enable -->
+    <Nullable>disable</Nullable>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>DevToolbox.App</RootNamespace>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <!-- EnableCoreMrtTooling 禁用会使 XAML 框架原生初始化以 stowed failfast（0xC000027B）终止（本机 2.6.5 实测复现），保持默认开启 -->
+    <!-- 嵌入 DPI 感知清单：缺失时进程 DPI 不感知，窗口被系统位图拉伸发糊 -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- exe 内嵌图标：任务栏/资源管理器沿用 icongen 产线 logo -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="Assets\app.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2.7.2 的 net472 XamlCompiler 存在资源漏打包 + codegen NRE 缺陷（本机复现），降级 2.6.5 稳定通道；恢复 2.7.x 前须修复 winui 工具链 -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7705" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DevToolbox.Client.Core\DevToolbox.Client.Core.csproj" />
+  </ItemGroup>
+
+</Project>

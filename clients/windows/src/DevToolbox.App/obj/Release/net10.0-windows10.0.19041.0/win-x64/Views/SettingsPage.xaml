@@ -1,0 +1,250 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置页（D4 §12）：外观 / 源项目清单 / 运行时工具状态 / 会话快照 / 本机数据。 -->
+<Page x:ConnectionId='1'
+    x:Class="DevToolbox.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:DevToolbox.App.Views"
+    xmlns:controls="using:DevToolbox.App.Controls"
+    xmlns:models="using:DevToolbox.Client.Core.Models">
+
+    <Grid Padding="32,14,32,20" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏 -->
+        <StackPanel Orientation="Vertical" Spacing="4">
+            <TextBlock Text="设置" Style="{ThemeResource DtPageTitleText}" />
+            <TextBlock Text="外观、源项目清单、运行时状态与会话快照。" Style="{ThemeResource DtMutedText}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <InfoBar x:ConnectionId='58' Severity="Error"                                                                                         IsClosable="True" />
+            <InfoBar x:ConnectionId='59' Severity="Success"                                                                                                 IsClosable="True" />
+        </StackPanel>
+
+        <ScrollView Grid.Row="2" Padding="0,4,4,4">
+            <StackPanel Spacing="0" MaxWidth="860" HorizontalAlignment="Left">
+
+                <!-- 外观 -->
+                <StackPanel Spacing="10" Padding="0,14,0,14">
+                    <TextBlock Text="外观" Style="{ThemeResource DtSectionTitleText}" />
+                    <StackPanel Spacing="8">
+                        <RadioButton x:ConnectionId='55' GroupName="ThemePref" Content="跟随系统"                                                    />
+                        <RadioButton x:ConnectionId='56' GroupName="ThemePref" Content="浅色"                                                   />
+                        <RadioButton x:ConnectionId='57' GroupName="ThemePref" Content="深色"                                                  />
+                    </StackPanel>
+                    <TextBlock Style="{ThemeResource DtMutedText}"
+                               Text="「跟随系统」随 Windows 深浅色自动切换；填自定义强调色后点「应用」即切换为自定义。" />
+                    <Grid ColumnSpacing="10" Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:ConnectionId='52' Header="自定义强调色（#rrggbb）" PlaceholderText="留空使用默认强调色"
+                                                                             />
+                        <Button x:ConnectionId='53' Grid.Column="1" Content="应用" Style="{ThemeResource AccentButtonStyle}" VerticalAlignment="Bottom"
+                                                                                      />
+                        <Border x:ConnectionId='54' Grid.Column="2" Width="34" Height="34" CornerRadius="6" VerticalAlignment="Bottom"
+                                                                                                         
+                                BorderBrush="{ThemeResource DtBorderBrush}" BorderThickness="1"
+                                                                                                />
+                    </Grid>
+                    <InfoBar x:ConnectionId='51' Severity="Warning"                                                 IsClosable="False"
+                             Title="颜色格式不对"
+                             Message="应为 #rrggbb，例如 #a34b2a。" />
+                </StackPanel>
+
+                <Border Style="{ThemeResource DtRuleLine}" />
+
+                <!-- 源项目清单 -->
+                <StackPanel Spacing="10" Padding="0,14,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="源项目清单" Style="{ThemeResource DtSectionTitleText}" />
+                            <TextBlock Style="{ThemeResource DtMutedText}"
+                                       Text="登记过的项目文件夹会作为扫描与迁移的来源。移除只影响本机设置，不会删磁盘文件。" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                            <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="本地 " /><Run x:ConnectionId='49'                                                   /><Run Text=" · 共享 " /><Run x:ConnectionId='50'                                                    />
+                            </TextBlock>
+                            <Button x:ConnectionId='48' Content="登记源项目"                                                            />
+                        </StackPanel>
+                    </Grid>
+                    <ListView x:ConnectionId='40' SelectionMode="None"                                                      
+                              ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate                                  >
+                                <Grid x:ConnectionId='42' Padding="0,9" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="3">
+                                        <TextBlock x:ConnectionId='44'                      Style="{ThemeResource DtCodeText}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                            <Run x:ConnectionId='45'                                       /><Run Text=" · " /><Run x:ConnectionId='46'                                     /><Run Text=" " /><Run x:ConnectionId='47'                                    />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Button x:ConnectionId='43' Grid.Column="1" Content="移除"                                             />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+
+                <Border Style="{ThemeResource DtRuleLine}" />
+
+                <!-- 运行时工具状态 -->
+                <StackPanel Spacing="10" Padding="0,14,0,14">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="运行时工具状态" Style="{ThemeResource DtSectionTitleText}" />
+                        <TextBlock Style="{ThemeResource DtMutedText}"
+                                   Text="本机检测到的运行时；实例管理与全局默认在「运行时」页操作。" />
+                    </StackPanel>
+                    <ListView x:ConnectionId='31' SelectionMode="None"                                                    
+                              ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate                               >
+                                <Grid x:ConnectionId='33' Padding="0,9" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="130" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <controls:RuntimeMark x:ConnectionId='38'                             Width="18" Height="18" />
+                                        <TextBlock x:ConnectionId='39'                      FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock FontSize="12" Style="{ThemeResource DtCodeText}">
+                                            <Run Text="版本 " /><Run x:ConnectionId='36'                                       /><Run Text=" · 来源 " /><Run x:ConnectionId='37'                                      />
+                                        </TextBlock>
+                                        <TextBlock x:ConnectionId='35' FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                                      TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock x:ConnectionId='34' Grid.Column="2" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                                                                                  
+                                                                                                                          />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+
+                <Border Style="{ThemeResource DtRuleLine}" />
+
+                <!-- 会话快照 -->
+                <StackPanel Spacing="10" Padding="0,14,0,14">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="会话快照" Style="{ThemeResource DtSectionTitleText}" />
+                        <TextBlock Style="{ThemeResource DtMutedText}"
+                                   Text="快照记录本机设置（含源项目与全局选择）的完整状态。导出后可在另一台机器导入，恢复同样的环境。" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:ConnectionId='28' Content="导出快照（含本地绑定）"                                                           />
+                        <Button x:ConnectionId='29' Content="导出共享快照"                                                        />
+                        <Button x:ConnectionId='30' Content="从文件导入…"                                                      />
+                    </StackPanel>
+                    <StackPanel x:ConnectionId='15' Spacing="8"                                                       >
+                        <InfoBar x:ConnectionId='25' Severity="Informational" IsOpen="True" IsClosable="False"
+                                 Title="已读入快照文件"
+                                                                                        />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:ConnectionId='26' Content="确认导入" Style="{ThemeResource AccentButtonStyle}"
+                                                                                                    />
+                            <Button x:ConnectionId='27' Content="放弃"                             />
+                        </StackPanel>
+                    </StackPanel>
+                    <ListView x:ConnectionId='16' SelectionMode="None"                                                 
+                              ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate                                   >
+                                <Grid x:ConnectionId='18' Padding="0,9" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Style="{ThemeResource DtCodeText}">
+                                            <Run x:ConnectionId='23'                                            /><Run Text="  " /><Run x:ConnectionId='24'                                     />
+                                        </TextBlock>
+                                        <TextBlock FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                            <Run Text="导入于 " /><Run x:ConnectionId='20'                                          /><Run Text=" · 应用 " /><Run x:ConnectionId='21'                                       /><Run Text=" · 跳过 " /><Run x:ConnectionId='22'                                       />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <TextBlock x:ConnectionId='19' Grid.Column="1" FontSize="11" MaxWidth="260" TextTrimming="CharacterEllipsis"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                                        />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+
+                <Border Style="{ThemeResource DtRuleLine}" />
+
+                <!-- 本机数据 -->
+                <StackPanel Spacing="10" Padding="0,14,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="本机数据" Style="{ThemeResource DtSectionTitleText}" />
+                        <TextBlock Style="{ThemeResource DtMutedText}"
+                                   Text="这些路径由 DevToolbox 管理；Git 配置和系统环境由它们自己的机制解析，本产品不会代改。" />
+                    </StackPanel>
+                    <controls:CardGrid>
+                        <StackPanel Spacing="8">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="数据目录" VerticalAlignment="Center" Style="{ThemeResource DtMutedText}" />
+                                <TextBlock x:ConnectionId='13' Grid.Column="1"                                                Style="{ThemeResource DtCodeText}" TextTrimming="CharacterEllipsis" />
+                                <Button x:ConnectionId='14' Grid.Column="2" Content="复制"                                                                  />
+                            </Grid>
+                            <Border Style="{ThemeResource DtRuleLine}" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="项目清单" VerticalAlignment="Center" Style="{ThemeResource DtMutedText}" />
+                                <TextBlock x:ConnectionId='11' Grid.Column="1"                                                   Style="{ThemeResource DtCodeText}" TextTrimming="CharacterEllipsis" />
+                                <Button x:ConnectionId='12' Grid.Column="2" Content="复制"                                                                          />
+                            </Grid>
+                            <Border Style="{ThemeResource DtRuleLine}" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="运行时状态" VerticalAlignment="Center" Style="{ThemeResource DtMutedText}" />
+                                <TextBlock x:ConnectionId='9' Grid.Column="1"                                                   Style="{ThemeResource DtCodeText}" TextTrimming="CharacterEllipsis" />
+                                <Button x:ConnectionId='10' Grid.Column="2" Content="复制"                                                                          />
+                            </Grid>
+                            <Border Style="{ThemeResource DtRuleLine}" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Git 身份目录" VerticalAlignment="Center" Style="{ThemeResource DtMutedText}" />
+                                <TextBlock x:ConnectionId='7' Grid.Column="1"                                                  Style="{ThemeResource DtCodeText}" TextTrimming="CharacterEllipsis" />
+                                <Button x:ConnectionId='8' Grid.Column="2" Content="复制"                                                                         />
+                            </Grid>
+                            <Border Style="{ThemeResource DtRuleLine}" />
+                            <StackPanel Orientation="Horizontal" Spacing="18">
+                                <TextBlock FontSize="12"><Run Text="客户端 " /><Run x:ConnectionId='5'                                              /><Run Text=" · 扫描器 " /><Run x:ConnectionId='6'                                                      /></TextBlock>
+                                <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                    <Run x:ConnectionId='3'                                         /><Run Text=" / " /><Run x:ConnectionId='4'                                           />
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                <Button x:ConnectionId='2' Content="打开数据目录"                                                         />
+                            </StackPanel>
+                        </StackPanel>
+                    </controls:CardGrid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollView>
+    </Grid>
+</Page>
+

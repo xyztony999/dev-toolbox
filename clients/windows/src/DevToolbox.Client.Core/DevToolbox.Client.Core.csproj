@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DevToolbox 客户端核心层（D3 契约的客户端实现，无 UI 依赖）：
+    命名管道 JSON-RPC 客户端（握手/保活/订阅/重连/取消）+ 领域 DTO + 主题归一化。
+    目标框架 net8.0：可被 net10.0-windows 的 App 项目引用（向前兼容），
+    且在仅有 .NET 8 SDK 的环境可独立构建与测试；Gate 2 编译门控随解决方案复检。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>DevToolbox.Client.Core</RootNamespace>
+    <Description>DevToolbox WinUI3 客户端核心：命名管道 JSON-RPC 客户端层（D3 契约）</Description>
+  </PropertyGroup>
+
+</Project>
