@@ -1,6 +1,8 @@
 # 技术选型与依据
 
-用户已确定 Go + WebView + Vue 3 + Ant Design Vue。TypeScript、Vite、Go embed 为配套工程方向。
+> 2026-12-10 沿革：客户端框架宿主路线已被 ADR-010 修订——Windows 桌面客户端转为 WinUI3 原生（.NET XAML）+ Go 常驻服务（命名管道 JSON-RPC），WebView/Vue 选型保留为历史记录，前端栈角色待栈资产治理终结（见 workspace/00-architecture/client-framework/application-arch.md 附录A/附录D）。
+
+用户已确定 Go + WebView + Vue 3 + Ant Design Vue（宿主部分经 ADR-010 修订，Go 共用核心不变）。TypeScript、Vite、Go embed 为配套工程方向。
 
 - Go 核心与无 GUI CLI：参考 DevSwitch go.mod 的 Go 1.24 基线；本轮不创建 go.mod，最终工具链版本于实现时锁定。
 - WebView 宿主：优先评估复用 DevSwitch 的 webview_go/systray 集成；Windows WebView2、Linux GTK/WebKitGTK 的 CGO 和本机依赖需真实验证，未切换到 Wails/Tauri/Electron。

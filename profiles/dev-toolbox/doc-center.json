@@ -1,8 +1,8 @@
 {
   "_generated": {
-    "version": 2,
+    "version": 3,
     "note": "本文件由 engine-gui 文档中心根据项目架构自动生成，可手工编辑（编辑后原样生效）；删除本文件后下次访问将按最新架构重新生成。",
-    "generatedAt": "2026-11-11T11:47:49.306Z",
+    "generatedAt": "2026-12-10T11:00:49.751Z",
     "generator": "engine-gui doc-center 生成器（/dc/api/domains · /api/projects/:id/funcview）"
   },
   "names-map": {},
