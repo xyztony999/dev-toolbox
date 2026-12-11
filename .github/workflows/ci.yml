@@ -30,67 +30,22 @@ jobs:
       - name: go test
         run: go test ./internal/... -count=1
 
-  frontend:
-    name: 前端（typecheck / 构建）
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: 安装依赖
-        run: npm ci --prefix frontend
-      - name: 类型检查
-        run: npm --prefix frontend run typecheck
-      - name: 构建内嵌单文件包
-        run: npm --prefix frontend run build:desktop
-
-  gui-linux:
-    name: 桌面宿主（Linux CGO + WebKitGTK 4.1 编译）
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: 安装 GTK/WebKitGTK 依赖
-        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
-      - name: 生成内嵌前端
-        run: |
-          npm ci --prefix frontend
-          npm --prefix frontend run build:desktop
-      - name: CGO 编译 GUI
-        run: go build -tags gui -o dev-toolbox-gui-linux ./cmd/dev-toolbox
-
-  gui-windows:
-    name: 桌面宿主（CGO + WebView 编译）
+  client:
+    name: Windows 客户端（dotnet build / test）
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-dotnet@v4
         with:
-          go-version-file: go.mod
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: 生成内嵌前端
+          dotnet-version: 10.0.x
+      - name: 构建 WinUI3 客户端（Release x64 自包含）
         shell: pwsh
         run: |
-          npm ci --prefix frontend
-          npm --prefix frontend run build:desktop
-      - name: CGO 编译 GUI
+          dotnet build clients/windows/src/DevToolbox.App/DevToolbox.App.csproj `
+            -c Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 `
+            -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -p:WindowsPackageType=None
+      - name: Core 单元测试
         shell: pwsh
         run: |
-          $env:Path = 'C:\msys64\mingw64\bin;' + $env:Path
-          $env:CGO_ENABLED = '1'
-          go build -tags gui -ldflags="-H windowsgui" -o dev-toolbox-gui.exe ./cmd/dev-toolbox
-      - name: 上传构建产物
-        uses: actions/upload-artifact@v4
-        with:
-          name: dev-toolbox-gui-windows
-          path: dev-toolbox-gui.exe
-          retention-days: 7
+          dotnet test clients/windows/tests/DevToolbox.Client.Core.Tests/DevToolbox.Client.Core.Tests.csproj `
+            -c Release -p:Platform=x64 --nologo -v q
