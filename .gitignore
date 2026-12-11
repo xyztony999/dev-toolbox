@@ -14,4 +14,9 @@ coverage.out
 .claude/.profile-mounts.json
 
 .mimosa/
+.zcode/
 *.log
+
+# .NET 构建产物（clients/windows）
+clients/windows/**/bin/
+clients/windows/**/obj/

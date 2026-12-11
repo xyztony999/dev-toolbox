@@ -15,7 +15,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 顶栏：标题 + 命令区 -->
+        <!-- 顶栏：标题 + 命令区（D4 v1.2：主操作常驻 + 次操作收 MenuFlyout；
+             不用 CommandBar——其动态溢出计算在 island ∞ 约束通道下产生 Infinity 排布（窄窗实测按钮消失） -->
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -26,14 +27,21 @@
                 <TextBlock Text="{x:Bind VM.ScanStatusLabel, Mode=OneWay}" VerticalAlignment="Center"
                            FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button Content="会话" Click="OnOpenSessionClick" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Button Content="扫描登记" Command="{x:Bind VM.ScanRegisterCommand}" />
-                <Button Content="重新扫描" Command="{x:Bind VM.RescanCommand}" Style="{ThemeResource AccentButtonStyle}"
+                <Button Content="重新扫描" Command="{x:Bind VM.RescanCommand}"
                         IsEnabled="{x:Bind VM.CanRescan, Mode=OneWay}" />
-                <Button Content="移除登记" Command="{x:Bind VM.RemoveCommand}"
-                        IsEnabled="{x:Bind VM.CanRemove, Mode=OneWay}" />
-                <Button Content="打开数据目录" Command="{x:Bind VM.OpenConfigDirCommand}" />
+                <Button Content="更多" VerticalAlignment="Center">
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="会话" Click="OnOpenSessionClick" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="移除登记" Command="{x:Bind VM.RemoveCommand}"
+                                            IsEnabled="{x:Bind VM.CanRemove, Mode=OneWay}" />
+                            <MenuFlyoutItem Text="打开数据目录" Command="{x:Bind VM.OpenConfigDirCommand}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
             </StackPanel>
         </Grid>
 
@@ -47,12 +55,13 @@
                 IsClosable="False" />
         </StackPanel>
 
-        <!-- 两列：项目清单 + 详情页签 -->
-        <Grid Grid.Row="2" ColumnSpacing="16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="260" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        <!-- 两列：项目清单 + 详情页签（纳入 ScrollView，超帧内容在视口内滚动；锁定垂直方向，避免水平无约束导致内容溢出） -->
+        <ScrollView Grid.Row="2" ContentOrientation="Vertical">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
             <ListView
                 SelectionMode="Single"
@@ -233,11 +242,12 @@
                     </TabView.TabItems>
                 </TabView>
             </Grid>
-        </Grid>
+            </Grid>
+        </ScrollView>
 
         <!-- 扫描候选确认（preview-sheet → ContentDialog；主按钮=动作文字） -->
         <ContentDialog x:Name="RegisterDialog" Title="登记项目" PrimaryButtonText="登记" CloseButtonText="取消">
-            <StackPanel Spacing="10" MinWidth="420">
+            <StackPanel Spacing="10" MinWidth="360">
                 <InfoBar Severity="Warning" IsOpen="{x:Bind VM.HasCandidateIssues, Mode=OneWay}" IsClosable="False"
                          Title="扫描提示" Message="{x:Bind VM.CandidateIssueText, Mode=OneWay}" />
                 <TextBlock Text="{x:Bind VM.CandidateRootPath, Mode=OneWay}" Style="{ThemeResource DtCodeText}" />

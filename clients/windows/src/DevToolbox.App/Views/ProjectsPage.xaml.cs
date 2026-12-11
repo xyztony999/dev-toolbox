@@ -35,6 +35,7 @@ public sealed partial class ProjectsPage : Page
         };
     }
 
+
     // 卡片点击双保险：ItemClick（Invoke 语义）与 SelectionChanged（选择语义）都直推 VM，
     // 不依赖 x:Bind TwoWay 的属性回调（本机 2.6.5 实测回调路径不可靠）。
     private void ProjectList_ItemClick(object sender, ItemClickEventArgs e)

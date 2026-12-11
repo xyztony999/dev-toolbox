@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- KeygenPanel 内嵌区（D4 §10）：生成 / 选用 / 导出。 -->
+<!-- KeygenPanel 内嵌区（D4 §10，1:1 移植旧 KeygenPanel.vue）：
+     生成卡（keyType/algorithm/expiry/passphrase/enableGpgSign/outputPath → 预览 → 生成 → 结果/部分失败重试）
+     + 选用卡（目标档案 + keyType 小页签 + 本机密钥清单 → 选用/复制/导出）。
+     绑定纪律：bool 直绑；可空链经 VM 派生属性；模型（无 INPC）DataTemplate 用 OneTime。 -->
 <UserControl
     x:Class="DevToolbox.App.Controls.KeygenPanelControl"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -11,9 +14,179 @@
         <InfoBar Severity="Error" IsOpen="{x:Bind VM.HasError, Mode=OneWay}" Message="{x:Bind VM.ErrorText, Mode=OneWay}" IsClosable="True" />
         <InfoBar Severity="Success" IsOpen="{x:Bind VM.HasInfoMessage, Mode=OneWay}" Message="{x:Bind VM.InfoMessage, Mode=OneWay}" IsClosable="True" />
 
-        <!-- 生成 -->
-        <!-- generate card removed -->
+        <!-- ══ 生成密钥（旧 drawer mode=generate 区块） ══ -->
+        <controls:CardGrid>
+            <StackPanel Spacing="10">
+                <TextBlock Text="生成密钥" Style="{ThemeResource DtSectionTitleText}" />
 
-<!-- select/export removed -->
+                <!-- 目标档案（页签宿主形态的档案上下文；旧版由抽屉入口注入） -->
+                <ComboBox Header="写入哪个档案" MinWidth="280" HorizontalAlignment="Left"
+                          ItemsSource="{x:Bind VM.Profiles, Mode=OneWay}"
+                          SelectedItem="{x:Bind VM.SelectedProfile, Mode=TwoWay}"
+                          DisplayMemberPath="Id" />
+
+                <InfoBar Severity="Warning" IsOpen="{x:Bind VM.GenerateToolMissing, Mode=OneWay}"
+                         Message="{x:Bind VM.GenerateToolMissingText, Mode=OneWay}" IsClosable="False" />
+                <InfoBar Severity="Informational" IsOpen="{x:Bind VM.ShowOpenpgpNameHint, Mode=OneWay}"
+                         Message="档案需要姓名和邮箱才能生成 OpenPGP 密钥" IsClosable="False" />
+
+                <!-- 密钥类型（D4 §10：keyType ComboBox ssh/openpgp） -->
+                <ComboBox Header="密钥类型" MinWidth="280" HorizontalAlignment="Left"
+                          ItemsSource="{x:Bind VM.KeyTypeChoices, Mode=OneWay}"
+                          SelectedItem="{x:Bind VM.KeyType, Mode=TwoWay}" />
+
+                <!-- 算法 / 有效期 -->
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox Header="算法" HorizontalAlignment="Stretch"
+                              ItemsSource="{x:Bind VM.AlgorithmChoices, Mode=OneWay}"
+                              SelectedItem="{x:Bind VM.Algorithm, Mode=TwoWay}" />
+                    <ComboBox Grid.Column="1" Header="有效期" HorizontalAlignment="Stretch"
+                              ItemsSource="{x:Bind VM.ExpiryChoices, Mode=OneWay}"
+                              SelectedItem="{x:Bind VM.Expiry, Mode=TwoWay}"
+                              IsEnabled="{x:Bind VM.NotIsSsh, Mode=OneWay}" />
+                </Grid>
+                <TextBlock Style="{ThemeResource DtMutedText}" Text="SSH 密钥没有到期时间"
+                           Visibility="{x:Bind VM.IsSsh, Mode=OneWay}" />
+
+                <!-- 口令（凭据纪律：仅进请求帧，不缓存不落盘） -->
+                <StackPanel Spacing="4">
+                    <PasswordBox Header="口令（可留空；不会写入本地存储）" MinWidth="280" HorizontalAlignment="Left"
+                                 Password="{x:Bind VM.Passphrase, Mode=TwoWay}" />
+                </StackPanel>
+
+                <CheckBox Content="打开提交签名" IsChecked="{x:Bind VM.EnableGpgSign, Mode=TwoWay}" />
+
+                <!-- SSH 输出路径（仅 ssh） -->
+                <Grid ColumnSpacing="8" Visibility="{x:Bind VM.IsSsh, Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Header="SSH 输出路径" PlaceholderText="{x:Bind VM.SshPathHint, Mode=OneWay}"
+                             Text="{x:Bind VM.OutputPath, Mode=TwoWay}" />
+                    <Button Grid.Column="1" Content="浏览…" Click="OnBrowseOutputClick" VerticalAlignment="Bottom" />
+                </Grid>
+
+                <!-- 预览盒（旧 .preview-box） -->
+                <Border BorderBrush="{ThemeResource DtBorderSoftBrush}" BorderThickness="1"
+                        CornerRadius="8" Padding="12" Visibility="{x:Bind VM.HasPlan, Mode=OneWay}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="预览" FontWeight="SemiBold" />
+                        <TextBlock Style="{ThemeResource DtMutedText}">
+                            <Run Text="工具：" /><Run Text="{x:Bind VM.PlanToolPath, Mode=OneWay}" />
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{x:Bind VM.PlanSteps, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Style="{ThemeResource DtCodeText}" Padding="12,1,0,1" Text="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{ThemeResource DtMutedText}">
+                            <Run Text="口令：" /><Run Text="{x:Bind VM.PassphraseText, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{ThemeResource DtMutedText}">
+                            <Run Text="将写入 gpg.format=" /><Run Text="{x:Bind VM.PlanGpgFormat, Mode=OneWay}" />
+                            <Run Text="，gpgSign=" /><Run Text="{x:Bind VM.PlanGpgSignText, Mode=OneWay}" />
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{x:Bind VM.PlanWarnings, Mode=OneWay}" Visibility="{x:Bind VM.HasPlanWarnings, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Message="{Binding}" Margin="0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <InfoBar Severity="Error" IsOpen="{x:Bind VM.HasPlanWouldFail, Mode=OneWay}"
+                                 Message="{x:Bind VM.PlanWouldFail, Mode=OneWay}" IsClosable="False" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="预览" Command="{x:Bind VM.PreviewCommand}"
+                            IsEnabled="{x:Bind VM.GenerateNotBusy, Mode=OneWay}" />
+                    <Button Content="生成" Style="{ThemeResource AccentButtonStyle}" Click="OnCreateClick"
+                            IsEnabled="{x:Bind VM.CanGenerate, Mode=OneWay}" />
+                </StackPanel>
+
+                <!-- 结果盒（旧 .result-box） -->
+                <Border BorderBrush="{ThemeResource DtBorderSoftBrush}" BorderThickness="1"
+                        CornerRadius="8" Padding="12" Visibility="{x:Bind VM.HasResult, Mode=OneWay}">
+                    <StackPanel Spacing="6">
+                        <InfoBar Severity="Warning" IsOpen="{x:Bind VM.ResultHasWarning, Mode=OneWay}"
+                                 Message="{x:Bind VM.ResultWarningText, Mode=OneWay}" IsClosable="False" />
+                        <TextBlock Style="{ThemeResource DtCodeText}" TextWrapping="Wrap">
+                            <Run Text="指纹：" /><Run Text="{x:Bind VM.ResultFingerprint, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{ThemeResource DtCodeText}" TextWrapping="Wrap">
+                            <Run Text="公钥路径：" /><Run Text="{x:Bind VM.ResultPublicKeyPath, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{ThemeResource DtCodeText}" TextWrapping="Wrap">
+                            <Run Text="signingKey：" /><Run Text="{x:Bind VM.ResultSigningKey, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- 部分失败：密钥已生成但档案写入失败（D4 §10；重试走 keySelect 路径） -->
+                <InfoBar Severity="Warning" IsOpen="{x:Bind VM.HasPartialFailure, Mode=OneWay}"
+                         Title="密钥已经生成到本机，但写进档案时失败了"
+                         Message="可以重试写入档案，或稍后在「选用本机密钥」里手动选用。" IsClosable="False" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind VM.HasPartialFailure, Mode=OneWay}">
+                    <Button Content="重试写档案" Style="{ThemeResource AccentButtonStyle}" Click="OnRetryProfileWriteClick" />
+                    <TextBlock Style="{ThemeResource DtCodeText}" VerticalAlignment="Center" TextWrapping="Wrap">
+                        <Run Text="{x:Bind VM.PartialFingerprint, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+        </controls:CardGrid>
+
+        <!-- ══ 选用本机密钥（旧 drawer mode=select 区块） ══ -->
+        <controls:CardGrid>
+            <StackPanel Spacing="10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="选用本机密钥" Style="{ThemeResource DtSectionTitleText}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="刷新" Click="OnReloadKeysClick" />
+                </Grid>
+
+                <!-- 类型切换（旧 a-tabs OpenPGP/SSH 的等价形态；切类型自动刷新清单） -->
+                <ComboBox Header="密钥类型" MinWidth="280" HorizontalAlignment="Left"
+                          ItemsSource="{x:Bind VM.KeyTypeChoices, Mode=OneWay}"
+                          SelectedItem="{x:Bind VM.SelectKeyType, Mode=TwoWay}" />
+
+                <InfoBar Severity="Warning" IsOpen="{x:Bind VM.SelectToolMissing, Mode=OneWay}"
+                         Message="{x:Bind VM.SelectToolMissingText, Mode=OneWay}" IsClosable="False" />
+
+                <TextBlock Style="{ThemeResource DtMutedText}" TextWrapping="Wrap"
+                           Text="未找到可用密钥。可先生成，或检查本机是否已安装 gpg / 是否已有 ~/.ssh 下的公钥。"
+                           Visibility="{x:Bind VM.ShowKeyEmpty, Mode=OneWay}" />
+
+                <!-- 旧 .key-list：行=指纹/注释/创建时间 + 选用/复制/导出 -->
+                <ListView SelectionMode="None" ItemsSource="{x:Bind VM.Keys, Mode=OneWay}"
+                          ItemContainerStyle="{StaticResource DtListNoSelectContainer}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:LocalKeySummary">
+                            <StackPanel Spacing="4" Padding="0,8"
+                                        BorderBrush="{ThemeResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                                <TextBlock Style="{ThemeResource DtCodeText}" TextWrapping="Wrap"
+                                           Text="{x:Bind Fingerprint, Mode=OneTime}" />
+                                <TextBlock Style="{ThemeResource DtMutedText}" TextWrapping="Wrap"
+                                           Text="{x:Bind UidOrComment, Mode=OneTime}" />
+                                <TextBlock Style="{ThemeResource DtMutedText}"
+                                           Text="{x:Bind CreatedAt, Mode=OneTime}" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Content="选用" Style="{ThemeResource AccentButtonStyle}" Tag="{x:Bind}" Click="OnSelectKeyClick" />
+                                    <Button Content="复制" Tag="{x:Bind}" Click="OnCopyKeyClick" />
+                                    <Button Content="导出" Tag="{x:Bind}" Click="OnExportKeyClick" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </StackPanel>
+        </controls:CardGrid>
     </StackPanel>
 </UserControl>

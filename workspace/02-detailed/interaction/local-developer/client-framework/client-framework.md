@@ -25,7 +25,7 @@
 | 列表 | `ListView` / `GridView`；表格型数据用 CommunityToolkit `DataGrid` | 仓库/远程/凭据清单用 DataGrid |
 | 分组折叠 | `Expander`；页签 `TabView`；向导区 `Pivot` | 按页标注 |
 | 进度 | 不确定=`ProgressRing`；确定=`ProgressBar`（Value=receivedBytes/totalBytes） | 长时操作 |
-| 命令区 | `CommandBar` + `AppBarButton` | 页顶右侧，对齐 D4 按钮区规则 |
+| 命令区 | `CommandBar` + `AppBarButton`；ProjectsPage 例外用「常驻按钮 + MenuFlyout」（v1.2，island ∞ 约束下 CommandBar 溢出计算产生 Infinity 排布，见 §4 备案） | 页顶右侧，对齐 D4 按钮区规则 |
 | 空状态 | `InfoBar`（Info）+ 引导按钮文案 | 文案见各页 |
 | 确认选择器 | `ContentDialog`（主按钮=动作文字，非"确定"） | confirm 参数配对 |
 | 文件/目录选择 | `Windows.Storage.Pickers.FolderPicker` / `FileSavePicker` | 替代 app.pickFolder（已退役） |
@@ -60,7 +60,7 @@
 
 **等价关系**：承载旧 `App.vue`（壳/导航/F5 与右键拦截——拦截随 WebView 退役删除）、`WindowControls.vue`（退役，原生 TitleBar 取代）、`BrandMark.vue`（保留为 pane 头部 UserControl）、`desktop.go` frame_windows/dialog_windows 自绘补丁（退役）。
 
-- 布局：`Window` → `TitleBar`（标题"DevToolbox"、图标）→ `NavigationView`（pane 头=BrandMark；菜单项：项目/运行时/Git 身份/设置/关于）→ `Frame` 承载页。
+- 布局（v1.3 修订，1:1 移植旧 App.vue/style.css）：`Window` → chrome-bar 40px（BrandMark + wordmark + 分隔 + 当前位置，`SetTitleBar` 拖拽区）→ workbench 横向 `Grid`[rail 68px 固定列 + stage `*` 列]，rail=5 个 `Button`（`DtRailButton`：52 高、图标在上文字在下、圆角 6；上部 项目/运行时/Git，spacer，下部 设置/关于；选中态=rail-on 底色 + accent-strong 文字 + 左侧 2px accent 竖条），stage=`Frame` 直接承载页面。**不用 NavigationView**：其 pane 内容区产生菜单与内容间的多余空槽（用户反馈的异常 gap），且内容区以 ∞ 约束测量子元素——是改窗口尺寸后内容折出窗口的根因（实测 Frame.ActualWidth 冻结在首次布局值，钉扎/Canvas/MaxWidth 钳制均无效）。时序对照旧客户端：先完成 service.hello 握手再进项目页。实测 @1069/@1280/@1920 三档缩放：项目页双列随窗口收缩、长文本换行、命令区完整、padding 对称，无内容折出。
 - 启动接入：启动即显示接入层（`ProgressRing` + 文案"正在连接 DevToolbox 服务…"）；`service.hello` 成功→进入项目页；失败→`InfoBar`(Error) 文案"DevToolbox 服务没有启动起来。点重试再连接一次。" + `Button`"重试"（重新 hello）。
 - 单实例：第二次启动不产生新窗口，激活并前置既有窗口（进程互斥，PRD FR-P02-01）。
 - 保活：后台 `DispatcherTimer` 每 15s `service.ping`；断开→全局 `InfoBar`(Error)"与服务的连接断了。正在重连…"，重连成功自动消失。
@@ -73,10 +73,10 @@
 **等价关系**：旧项目视图内嵌于 App.vue 无独立文件（AA 附录B #1）；preview-sheet 浮层→`ContentDialog`；`ChangeTable.vue` 复用于本页仓库变更与 Git 页。
 
 - 布局：`Grid` 两列——左 `ListView`（已登记项目，项模板=displayName + scanStatus 徽标 InfoBadge）；右 `TabView` 四页签（概览/仓库/模块/问题，沿旧 detailTab）。
-- 顶栏：`CommandBar`：扫描登记（FolderPicker→scanPreview）、重扫（project.rescan）、移除（project.unregister，二次确认）、打开目录（app.open kind=config）。
+- 顶栏：主操作按钮常驻 + 「更多」MenuFlyout（v1.2 修订，原实现为 5 按钮横排 StackPanel；不采 CommandBar——其动态溢出计算在 island ∞ 约束下产生 Infinity 排布，窄窗实测按钮消失）：常驻=扫描登记（FolderPicker→scanPreview，主操作）、重新扫描（project.rescan）；MenuFlyout=会话（导航入口）、移除（project.unregister，二次确认）、打开目录（app.open kind=config）。裁定依据：island 布局引擎按自然宽度排布且约束不传导（工具链缺陷，2026-12-11 实测备案），命令区收纳后自然宽度恒小于窗口宽度；用户确认方案 A+B（2026-12-11 /pipeline 增量）。
 - 字段绑定（概览 Tab）：displayName/rootPath/scanStatus（ScanStatus 徽标：complete=Success、partial=Warning，沿用旧语义）/createdAt/lastScanAt/revision/binding；问题 Tab=issues[]（ScanIssue）。
 - 仓库/模块 Tab：DataGrid 列=repositories[]{path,…}/modules[]{relativePath,…}；本地过滤 TextBox（placeholder"按路径筛选"）沿旧 App.vue:249-264。
-- 扫描登记流：FolderPicker 选目录→`project.scanPreview`→ContentDialog 展示候选（displayName 可改，placeholder"项目显示名称"）→主按钮"登记"→`project.register`（candidateId+expectedEvidenceDigest）；取消登记→Dialog 关闭无副作用。
+- 扫描登记流：FolderPicker 选目录→`project.scanPreview`→ContentDialog 展示候选（displayName 可改，placeholder"项目显示名称"）→主按钮"登记"→`project.register`（candidateId+expectedEvidenceDigest）；取消登记→Dialog 关闭无副作用。v1.2 窄化：Dialog `MinWidth` 420→360（默认窗口下不遮不裁，用户无需拉大窗口即可完整操作登记流；同上备案同批确认，方案 B）。
 - Action→API：project.list / project.scanPreview / project.register / project.get / project.rescan / project.unregister / project.scanToolVersion / app.open。
 - 状态文案：空态"还没有登记项目。点上方"扫描登记"选一个项目文件夹。"；扫描失败 InfoBar(Error) 显示返回 message；移除成功 InfoBar(Success)"已移除项目登记。"。
 
@@ -138,6 +138,8 @@
 
 ## 10. KeygenPanel（内嵌区 · 旧 KeygenPanel.vue，宿主 GitIdentityPage"密钥"页签）
 
+- **v1.4 恢复备案**：本控件初始交付时为规避 2.7.2 XamlCompiler codegen NRE 被剥离为空壳（仅两条 InfoBar），密钥页签因此空白；已按旧 KeygenPanel.vue 全量恢复（生成卡+选用卡），规避 2.6.5 codegen 雷：string 列表 DataTemplate 用 classic `{Binding}`（无路径 x:Bind 触发 WMC9999 NRE）、keyType/SelectKeyType 用 ComboBox 绑 ObservableProperty 字符串（RadioButton IsChecked 绑手写 setter CLR bool 同触发 NRE）。
+- **页签宿主形态的档案上下文**（v1.4 增补裁定）：旧版 KeygenPanel 由抽屉入口注入 profileId；页签直入无上下文，故生成卡顶部增「写入哪个档案」ComboBox（`git.listProfiles`），选中即注入 ProfileId/Name/Email（等价 BindProfile 语义）。
 - 能力探测：`git.keygenOptions`→可用算法/有效期 ComboBox 数据源。
 - 生成：表单（keyType ComboBox ssh/openpgp、algorithm、expiry、comment、passphrase=PasswordBox、outputPath 可选）→"生成预览"（keygenPreview）→"生成"（keygenCreate confirm:true）→KeygenResult 卡（fingerprint/publicKeyPreview/警告 Warning 直显）。
 - **部分失败呈现**：`GIT_KEYGEN_PROFILE_WRITE_FAILED` 时 InfoBar(Warning)"密钥已经生成到本机，但写进档案时失败了。" + partial.data（KeygenResult）照常展示 + "重试写档案"按钮（keySelect 路径），沿承旧版"部分成功不吞结果"行为。
@@ -220,3 +222,6 @@
 |------|------|---------|
 | v1.0 | 2026-12-10 | 初始生成：壳+9 页+3 内嵌区覆盖旧 14 视图；WinUI3 组件等价映射表（待栈资产转正）；Action 全部绑定 api-client-framework.md §4.4 方法名；长时操作事件流（event.install）与断线对齐交互；主题语义等价迁移；七项确认按裁定记录 |
 | v1.1 | 2026-12-11 | 补两处实现裁定备案（§5 DevSwitch 迁移、§8 快照导入：备份必须、开关撤销，恒发 confirmBackup:true，依据=服务端继承门禁与产品纪律 8）；同步 §7 已备案 L-1 与 GitIdentityPage 各页签恢复实现 |
+| v1.4 | 2026-12-11 | §10 KeygenPanel 空壳恢复（用户报告"密钥页签空白"）：生成卡（档案选择/类型/算法/有效期/口令/签名开关/SSH 路径+预览盒+结果盒+部分失败重试）+选用卡（类型切换/工具警告/空态/密钥清单 选用·复制·导出）按旧 KeygenPanel.vue 全量恢复；复制公钥=git.keyExport 无 writePath→剪贴板；codegen NRE 两处规避备案（classic Binding 无路径、ComboBox 替代 RadioButton 组）；§3 rail Git 图标 1:1 移植原版 git-branch SVG（Viewbox+Path 描边，选中态 code-behind 同步 Stroke；AutomationProperties.Name 补全 rail 按钮） |
+| v1.3 | 2026-12-11 | §3 壳层 1:1 移植旧客户端（用户指令"按原版实现全部移植"）：NavigationView 退役，改 chrome-bar + rail(5 个 Button + 选中态样式) + stage(Frame)；修复菜单与内容间异常 gap 与改窗口尺寸后内容折出窗口两问题（根因=NavigationView 内容区 ∞ 约束测量）；移除全部壳层补丁（钉扎/Canvas/LayoutMetrics/微调/页面重建）；主题资源补 rail/ink/on 三色对齐旧 CSS 变量；启动时序对齐旧客户端（握手后进项目页） |
+| v1.2 | 2026-12-11 | §4 ProjectsPage 布局适配增量（/pipeline 增量，用户确认方案 A+B）：①顶栏命令区收纳（主操作=扫描登记/重新扫描常驻，次操作=会话/移除登记/打开数据目录收「更多」MenuFlyout），②RegisterDialog MinWidth 420→360，③TabView MaxWidth 随窗口尺寸动态钢制（LayoutMetrics 广播，实现层细节）；依据=island 布局引擎自然宽度排布缺陷（工具链备案：约束不传导/改 Width 子树不重排/ActualWidth>Width），目标=任意窗口尺寸下项目页与登记流完整可用；.CommandBar 方案否决备案：其动态溢出计算在 ∞ 约束通道下产生 Infinity 排布（窄窗实测按钮消失），改用普通 Button+MenuFlyout |

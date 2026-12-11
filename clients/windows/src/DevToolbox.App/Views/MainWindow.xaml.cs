@@ -2,9 +2,14 @@ using DevToolbox.App.Services;
 using DevToolbox.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 
 namespace DevToolbox.App.Views;
 
+/// <summary>
+/// 壳层（1:1 移植旧 Vue 客户端 App.vue）：chrome-bar + rail(5 个 rail-btn) + stage(Frame)。
+/// 导航=rail 按钮 Click → 切换 Frame 页面 + 刷新选中态（旧 .rail-btn.on 语义）。
+/// </summary>
 public sealed partial class MainWindow : Window
 {
     public MainWindow()
@@ -24,12 +29,10 @@ public sealed partial class MainWindow : Window
         {
             // 图标缺失不阻断启动（兜底走 exe 内嵌图标）
         }
-        // 严格对照旧 rail 五项：默认落在项目视图
-        NavView.SelectedItem = NavView.MenuItems[0];
-        NavView.ItemInvoked += OnNavViewItemInvoked;
         // 启动接入（P-02-01）：窗口内容就绪后连接服务（拉起/握手/首读设置/订阅）
         // Window 不是 FrameworkElement 没有 Loaded 事件，挂到根内容元素上
-        ((Microsoft.UI.Xaml.FrameworkElement)this.Content).Loaded += OnLoaded;
+        // 时序对照旧客户端：先完成服务握手，再进项目视图（否则页面首拉在连接前发起）
+        ((FrameworkElement)this.Content).Loaded += OnLoaded;
     }
 
     public ShellViewModel VM { get; } = new();
@@ -42,6 +45,7 @@ public sealed partial class MainWindow : Window
         try
         {
             await VM.InitializeAsync();
+            // 握手完成后进入默认视图（旧客户端：service.hello 成功→进入项目页）
             NavigateToCore("projects");
         }
         catch (Exception)
@@ -50,18 +54,63 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void OnNavViewItemInvoked(Microsoft.UI.Xaml.Controls.NavigationView sender,
-        Microsoft.UI.Xaml.Controls.NavigationViewItemInvokedEventArgs args)
+    /// <summary>rail 按钮点击（旧 .rail-btn @click="view = ..." 语义）。</summary>
+    private void OnRailClick(object sender, RoutedEventArgs e)
     {
-        if (args.InvokedItemContainer is Microsoft.UI.Xaml.Controls.NavigationViewItem item && item.Tag is string tag)
+        if (sender is Button { Tag: string tag })
         {
             NavigateToCore(tag);
         }
     }
 
-    private void RailButton_Checked(object sender, RoutedEventArgs args)
+    /// <summary>刷新 rail 选中态：选中项=accent 左竖条 + rail-on 底色 + accent-strong 文字（旧 .rail-btn.on）。</summary>
+    private void UpdateRailSelection(string tag)
     {
-        // 兼容保留：rail 已改由 NavigationView 承载，导航走 OnNavViewItemInvoked
+        var rail = (Grid)ContentHost.Children[0];
+        foreach (var child in rail.Children)
+        {
+            if (child is not Button button || button.Tag is not string buttonTag)
+            {
+                continue;
+            }
+            var on = buttonTag == tag;
+            button.Background = on
+                ? (Brush)Application.Current.Resources["DtRailOnBrush"]
+                : new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            button.Foreground = on
+                ? (Brush)Application.Current.Resources["DtAccentStrongBrush"]
+                : (Brush)Application.Current.Resources["DtRailInkBrush"];
+            // 自绘 SVG 图标（rail 五项均为 Viewbox+Path）同步颜色：
+            // 描边图标设 Stroke；fill 圆点（关于页 info 的 dot）设 Fill；TextBlock 随 Foreground 自动继承
+            SyncIconBrushes(button, button.Foreground);
+            // 旧 .rail-btn.on::before：左侧 2px accent 竖条（top/bottom 12 内缩），首次选中时注入，之后只切可见性
+            if (button.Content is Grid host)
+            {
+                if (host.Children.Count == 2 && host.Children[0] is Border bar)
+                {
+                    bar.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+                }
+            }
+            else
+            {
+                var grid = new Grid();
+                var bar = new Border
+                {
+                    Width = 2,
+                    VerticalAlignment = VerticalAlignment.Stretch,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(-6, 12, 0, 12),
+                    CornerRadius = new CornerRadius(2),
+                    Background = (Brush)Application.Current.Resources["DtAccentBrush"],
+                    Visibility = on ? Visibility.Visible : Visibility.Collapsed,
+                };
+                grid.Children.Add(bar);
+                var content = button.Content;
+                button.Content = null;
+                grid.Children.Add((UIElement)content);
+                button.Content = grid;
+            }
+        }
     }
 
     private void NavigateToCore(string tag)
@@ -82,6 +131,7 @@ public sealed partial class MainWindow : Window
             return;
         }
         RootFrame.Navigate(page);
+        UpdateRailSelection(tag);
         ChromePlace.Text = tag switch
         {
             "runtime" => "运行时",
@@ -98,5 +148,30 @@ public sealed partial class MainWindow : Window
     {
         WindowHostRegistry.Unregister(this);
         VM.Dispose();
+    }
+
+    /// <summary>把颜色同步到按钮内容树里的所有自绘 Path（描边→Stroke；fill 图形→Fill）。</summary>
+    private static void SyncIconBrushes(DependencyObject root, Brush brush)
+    {
+        var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is Microsoft.UI.Xaml.Shapes.Path path)
+            {
+                if (path.Stroke is not null)
+                {
+                    path.Stroke = brush;
+                }
+                else
+                {
+                    path.Fill = brush;
+                }
+            }
+            else
+            {
+                SyncIconBrushes(child, brush);
+            }
+        }
     }
 }

@@ -28,7 +28,10 @@
 
             <!-- 左窄 rail（旧 .rail 暖沙）+ 选中底（旧 .rail-btn.on）+ chrome-bar（旧 .chrome-bar） -->
             <SolidColorBrush x:Key="DtRailBackgroundBrush" Color="#e3dccb" />
-            <SolidColorBrush x:Key="DtRailOnBrush" Color="#f0ddd3" />
+            <!-- 旧 .rail 语义：rail 底色 / rail-ink 文字 / rail-on 选中底色 -->
+            <SolidColorBrush x:Key="DtRailBrush" Color="#e3dccb" />
+            <SolidColorBrush x:Key="DtRailInkBrush" Color="#5c5348" />
+            <SolidColorBrush x:Key="DtRailOnBrush" Color="#fffaf3" />
             <SolidColorBrush x:Key="DtChromeBarBrush" Color="#efe8da" />
             <SolidColorBrush x:Key="DtPageBackgroundBrush2" Color="#f7f4ee" />
         </ResourceDictionary>
@@ -50,7 +53,10 @@
             <SolidColorBrush x:Key="DtBorderSoftBrush" Color="#332e27" />
 
             <SolidColorBrush x:Key="DtRailBackgroundBrush" Color="#262119" />
-            <SolidColorBrush x:Key="DtRailOnBrush" Color="#35302a" />
+            <!-- 旧 .rail 语义（暗色）：rail #181614 / rail ink #b7ab9d / rail on #2c261f -->
+            <SolidColorBrush x:Key="DtRailBrush" Color="#181614" />
+            <SolidColorBrush x:Key="DtRailInkBrush" Color="#b7ab9d" />
+            <SolidColorBrush x:Key="DtRailOnBrush" Color="#2c261f" />
             <SolidColorBrush x:Key="DtChromeBarBrush" Color="#26211b" />
             <SolidColorBrush x:Key="DtPageBackgroundBrush2" Color="#1c1a17" />
         </ResourceDictionary>
@@ -87,6 +93,20 @@
         <Setter Property="FontFamily" Value="Consolas, Cascadia Mono, monospace" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- 旧 .linkish（AboutView 来源链接）：普通按钮外观（边框+正常文字色），不是暗色超链接 -->
+    <Style x:Key="DtLinkishButton" TargetType="Button">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DtBorderBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="{ThemeResource DtCardBackgroundBrush}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
     </Style>
 
     <!-- 行分隔（旧 .runtime-pref-row/.candidate-row border-top 语义） -->

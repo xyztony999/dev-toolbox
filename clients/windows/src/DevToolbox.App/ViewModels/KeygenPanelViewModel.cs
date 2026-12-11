@@ -65,7 +65,13 @@ public sealed partial class KeygenPanelViewModel : PageViewModelBase
     [ObservableProperty]
     private string _selectKeyType = "openpgp";
 
+    /// <summary>目标档案（页签宿主形态：用户从档案清单选择；档案编辑对话框注入时跳过此入口）。</summary>
+    [ObservableProperty]
+    private GitProfile? _selectedProfile;
+
     public IReadOnlyList<string> KeyTypeChoices { get; } = new[] { "openpgp", "ssh" };
+
+    public ObservableCollection<GitProfile> Profiles { get; } = new();
 
     public KeygenPanelViewModel()
     {
@@ -75,20 +81,102 @@ public sealed partial class KeygenPanelViewModel : PageViewModelBase
             if (e.PropertyName == nameof(Busy))
             {
                 OnPropertyChanged(nameof(CanGenerate));
+                OnPropertyChanged(nameof(GenerateNotBusy));
+            }
+            if (e.PropertyName == nameof(ProfileName) || e.PropertyName == nameof(ProfileEmail))
+            {
+                OnPropertyChanged(nameof(ShowOpenpgpNameHint));
+            }
+            if (e.PropertyName == nameof(Passphrase))
+            {
+                OnPropertyChanged(nameof(PassphraseText));
             }
         };
     }
 
-    partial void OnOptionsChanged(KeygenOptions? value) => ApplyDefaults(KeyType);
+    /// <summary>页签宿主形态：拉取档案清单（git.profileList）。</summary>
+    public Task LoadProfilesAsync() => RunExclusiveAsync(async () =>
+    {
+        var result = await _rpc.InvokeAsync<GitProfilesResult>(Op.GitListProfiles);
+        var profiles = result?.Profiles ?? new List<GitProfile>();
+        Profiles.Clear();
+        foreach (var profile in profiles)
+        {
+            Profiles.Add(profile);
+        }
+    });
+
+    partial void OnSelectedProfileChanged(GitProfile? value)
+    {
+        ProfileId = value?.Id ?? string.Empty;
+        ProfileName = value?.Name ?? string.Empty;
+        ProfileEmail = value?.Email ?? string.Empty;
+    }
+
+    partial void OnOptionsChanged(KeygenOptions? value)
+    {
+        ApplyDefaults(KeyType);
+        OnPropertyChanged(nameof(CurrentTool));
+        OnPropertyChanged(nameof(GenerateToolMissing));
+        OnPropertyChanged(nameof(GenerateToolMissingText));
+        OnPropertyChanged(nameof(SelectTool));
+        OnPropertyChanged(nameof(SelectToolMissing));
+        OnPropertyChanged(nameof(SelectToolMissingText));
+        OnPropertyChanged(nameof(ShowKeyEmpty));
+    }
 
     partial void OnKeyTypeChanged(string value)
     {
         ApplyDefaults(value);
         Plan = null;
         Result = null;
+        OnPropertyChanged(nameof(IsSsh));
+        OnPropertyChanged(nameof(NotIsSsh));
+        OnPropertyChanged(nameof(GenerateToolMissingText));
+        OnPropertyChanged(nameof(GenerateToolMissing));
+        OnPropertyChanged(nameof(ShowOpenpgpNameHint));
     }
 
-    partial void OnSelectKeyTypeChanged(string value) => _ = LoadKeysAsync();
+    partial void OnSelectKeyTypeChanged(string value)
+    {
+        _ = LoadKeysAsync();
+        OnPropertyChanged(nameof(SelectTool));
+        OnPropertyChanged(nameof(SelectToolMissing));
+        OnPropertyChanged(nameof(SelectToolMissingText));
+    }
+
+    partial void OnPlanChanged(KeygenPlan? value)
+    {
+        OnPropertyChanged(nameof(CanGenerate));
+        OnPropertyChanged(nameof(HasPlan));
+        OnPropertyChanged(nameof(PlanToolPath));
+        OnPropertyChanged(nameof(PlanSteps));
+        OnPropertyChanged(nameof(PlanGpgFormat));
+        OnPropertyChanged(nameof(PlanGpgSignText));
+        OnPropertyChanged(nameof(HasPlanWarnings));
+        OnPropertyChanged(nameof(PlanWarnings));
+        OnPropertyChanged(nameof(PlanWouldFail));
+        OnPropertyChanged(nameof(HasPlanWouldFail));
+    }
+
+    partial void OnResultChanged(KeygenResult? value)
+    {
+        OnPropertyChanged(nameof(HasResult));
+        OnPropertyChanged(nameof(ResultFingerprint));
+        OnPropertyChanged(nameof(ResultPublicKeyPath));
+        OnPropertyChanged(nameof(ResultSigningKey));
+        OnPropertyChanged(nameof(ResultWarning));
+        OnPropertyChanged(nameof(ResultHasWarning));
+        OnPropertyChanged(nameof(ResultWarningText));
+    }
+
+    partial void OnPartialResultChanged(KeygenResult? value)
+    {
+        OnPropertyChanged(nameof(HasPartialResult));
+        OnPropertyChanged(nameof(HasPartialFailure));
+        OnPropertyChanged(nameof(PartialFingerprint));
+        OnPropertyChanged(nameof(PartialSigningKey));
+    }
 
     public KeygenToolStatus? CurrentTool => (Options?.Tools ?? new List<KeygenToolStatus>())
         .FirstOrDefault(t => t.KeyType == KeyType);
@@ -171,7 +259,6 @@ public sealed partial class KeygenPanelViewModel : PageViewModelBase
     partial void OnProfileIdChanged(string value) => OnPropertyChanged(nameof(CanGenerate));
     partial void OnProfileNameChanged(string value) => OnPropertyChanged(nameof(OpenpgpReady));
     partial void OnProfileEmailChanged(string value) => OnPropertyChanged(nameof(OpenpgpReady));
-    partial void OnPlanChanged(KeygenPlan? value) => OnPropertyChanged(nameof(CanGenerate));
 
     private void ApplyDefaults(string type)
     {
@@ -201,6 +288,71 @@ public sealed partial class KeygenPanelViewModel : PageViewModelBase
         OnPropertyChanged(nameof(SshPathHint));
     }
 
+    // ---- 派生属性（x:Bind 纪律：可空链/可见性一律在此展开） ----
+
+    public bool GenerateNotBusy => !Busy;
+
+    public bool HasPlan => Plan is not null;
+
+    public bool HasResult => Result is not null;
+
+    public bool HasPartialResult => PartialResult is not null;
+
+    public string PartialFingerprint => PartialResult?.Fingerprint ?? string.Empty;
+
+    public string PartialSigningKey => PartialResult?.SigningKey ?? string.Empty;
+
+    public bool GenerateToolMissing => CurrentTool is { Available: false };
+
+    public string GenerateToolMissingText => KeyType == "ssh"
+        ? "未检测到 ssh-keygen，请安装后再试"
+        : "未检测到 gpg，请安装后再试";
+
+    public bool ShowOpenpgpNameHint => KeyType == "openpgp" && !OpenpgpReady;
+
+    public bool IsSsh => KeyType == "ssh";
+
+    public bool NotIsSsh => KeyType != "ssh";
+
+    public string PlanToolPath => Plan?.ToolPath ?? string.Empty;
+
+    public IReadOnlyList<string> PlanSteps => Plan?.CommandSummary ?? new List<string>();
+
+    public string PassphraseText => string.IsNullOrEmpty(Passphrase) ? "（未设置）" : "（已设置，不展示）";
+
+    public string PlanGpgFormat => Plan?.ProfilePatch?.GpgFormat ?? string.Empty;
+
+    public string PlanGpgSignText => Plan?.ProfilePatch?.GpgSign == true ? "true" : "false";
+
+    public bool HasPlanWarnings => (Plan?.Warnings?.Count ?? 0) > 0;
+
+    public bool HasPlanWouldFail => !string.IsNullOrEmpty(Plan?.WouldFail);
+
+
+
+    public IReadOnlyList<string> PlanWarnings => Plan?.Warnings ?? new List<string>();
+
+    /// <summary>选用区工具状态（按 SelectKeyType 展开，与生成区独立）。</summary>
+    public KeygenToolStatus? SelectTool => (Options?.Tools ?? new List<KeygenToolStatus>())
+        .FirstOrDefault(t => t.KeyType == SelectKeyType);
+
+    public bool SelectToolMissing => SelectTool is { Available: false };
+
+    public string SelectToolMissingText => SelectKeyType == "ssh"
+        ? "未检测到 ssh-keygen，请安装后再试"
+        : "未检测到 gpg，请安装后再试";
+
+    public bool HasKeys => Keys.Count > 0;
+
+    public bool ShowKeyEmpty => !HasKeys && !SelectToolMissing;
+
+    public bool ResultHasWarning => !string.IsNullOrEmpty(ResultWarning)
+        || (Result is { LocalKeyCreated: true, ProfileUpdated: false });
+
+    public string ResultWarningText => string.IsNullOrEmpty(ResultWarning)
+        ? "密钥已生成，档案签名字段尚未写入"
+        : ResultWarning;
+
     public Task LoadOptionsAsync() => RunExclusiveAsync(async () =>
     {
         Options = await _rpc.InvokeAsync<KeygenOptions>(Op.GitKeygenOptions);
@@ -224,6 +376,8 @@ public sealed partial class KeygenPanelViewModel : PageViewModelBase
         {
             Keys.Add(key);
         }
+        OnPropertyChanged(nameof(HasKeys));
+        OnPropertyChanged(nameof(ShowKeyEmpty));
     });
 
     /// <summary>生成预览（dryRun=true；keygenPreview）。</summary>
@@ -362,6 +516,31 @@ public sealed partial class KeygenPanelViewModel : PageViewModelBase
             });
             Result = result;
             InfoMessage = result?.ProfileUpdated == true ? "已更新档案的签名字段" : "已选用密钥";
+        });
+    }
+
+    /// <summary>复制公钥到剪贴板（git.keyExport 不带 writePath → publicKeyPreview；凭据纪律：仅公钥，无隐私）。</summary>
+    public async Task CopyPublicKeyAsync(LocalKeySummary key)
+    {
+        await RunExclusiveAsync(async () =>
+        {
+            var export = await _rpc.InvokeAsync<PublicKeyExport>(Op.GitKeyExport, new KeyExportRequest
+            {
+                KeyType = key.KeyType,
+                Id = key.Id,
+                Overwrite = false,
+                Confirm = false,
+            });
+            var text = export?.Text ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                InfoMessage = "这把密钥没有可复制的公钥文本";
+                return;
+            }
+            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            package.SetText(text);
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+            InfoMessage = "公钥已复制到剪贴板";
         });
     }
 

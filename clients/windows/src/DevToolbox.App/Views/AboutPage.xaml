@@ -58,9 +58,9 @@
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="仓库" Style="{ThemeResource DtMutedText}" />
-                        <HyperlinkButton Grid.Column="1" Content="github.com/xyztony999/dev-toolbox" Click="OnOpenRepoClick" />
+                        <Button Grid.Column="1" Style="{StaticResource DtLinkishButton}" Content="github.com/xyztony999/dev-toolbox" Click="OnOpenRepoClick" HorizontalAlignment="Left" />
                         <TextBlock Grid.Row="1" Text="发布" Style="{ThemeResource DtMutedText}" />
-                        <HyperlinkButton Grid.Row="1" Grid.Column="1" Content="Releases" Click="OnOpenReleasesClick" />
+                        <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource DtLinkishButton}" Content="Releases" Click="OnOpenReleasesClick" HorizontalAlignment="Left" />
                         <TextBlock Grid.Row="2" Text="许可" Style="{ThemeResource DtMutedText}" />
                         <TextBlock Grid.Row="2" Grid.Column="1" Text="MIT" />
                     </Grid>

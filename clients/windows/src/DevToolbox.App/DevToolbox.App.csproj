@@ -9,6 +9,8 @@
     <OutputType>WinExe</OutputType>
     <!-- XamlCompiler 在 NRT 标注下的 x:Bind 深路径解析存在已知崩溃（本机 2.7.2 复现）；App 工程关闭可空注解，Core 层保持 enable -->
     <Nullable>disable</Nullable>
+    <!-- 【根因实验结论】island 布局缺陷在 .NET 8/10 与 WinAppSDK 2.6.5/2.7.2 下均复现，与 TFM/SDK 版本无关，
+         已改为壳层钉扎 + WM_SIZE 微调缓解（见 MainWindow.xaml.cs），故维持 D1 锁定的 net10.0 -->
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>DevToolbox.App</RootNamespace>
@@ -28,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 2.7.2 的 net472 XamlCompiler 存在资源漏打包 + codegen NRE 缺陷（本机复现），降级 2.6.5 稳定通道；恢复 2.7.x 前须修复 winui 工具链 -->
+    <!-- 2.6.5 稳定通道（README 备案：2.7.2 net472 XamlCompiler 缺陷）；island 布局缺陷与版本无关（2.6.5/2.7.2 同现） -->
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7705" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
