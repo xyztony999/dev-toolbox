@@ -35,6 +35,17 @@
 
 按入口确认的 WARN 策略（继续并记录）：本轮无 WARN 项需要记录。
 
+## 增补（2026-12-12）：W-5 根因闭环
+
+用户要求排查 W-5（testhost 收尾「崩溃/挂起」）。实测破案：
+
+- **现象修正**：非崩溃，是**挂起**（单跑 FrameIOTests.MultipleFrames 100% 挂死 300s+；「测试主机进程崩溃」为外杀时的中止文案）。
+- **根因（生产级）**：`FrameReader.ReadFrameAsync` 一次 `ReadAsync` 读到多条消息（NDJSON 多行合读）时只取首行，**换行后已读入 64KB 缓冲的字节直接丢弃**——后续帧丢失；对端不再补发时读循环永久等待。真实服务端连发响应+事件同样受影响。
+- **历史「34/34」为假象**：FrameIOTests 5 项（首轮报告记「FrameIO 3 项」有误）从未跑完——xunit 汇总仅含已完成的 34 项（Accent 25 + Loopback 9）；挂死的 FrameIO 5 项被吞。修复后**39/39 真实通过**。
+- **修复**：①FrameReader 跨调用保留换行后剩余字节（`_leftover`，NDJSON 标准读法）；②MockGoService/DevToolboxRpcClient 管道收尾竞态（pending IO 时抢先 Dispose 的 AV 风险 / 管道从不显式 Dispose 留给 finalizer）→ cancel → join（超时兜底）→ 显式收尾。
+- **验证**：本地 8 轮 `dotnet test -c Release -p:Platform=x64` 全部干净退出（5s/轮，无中止无挂起）；CI 测试步骤恢复（commit 8c98ca1）。
+
+
 ## 增补（同日）：自适应缩放修复与 CommandBar 否决
 
 用户实测反馈：改变窗口大小后内容消失、无法自适应。根因定位与修复：
