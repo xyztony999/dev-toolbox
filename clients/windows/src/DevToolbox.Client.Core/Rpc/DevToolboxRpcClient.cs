@@ -68,6 +68,7 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
     private FrameWriter? _writer;
     private readonly CancellationTokenSource _masterCts = new();
     private CancellationTokenSource? _connCts;
+    private Task[]? _connLoops;
     private int _connected;
     private int _reconnectRunning;
     private int _disposed;
@@ -180,8 +181,11 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
             Volatile.Write(ref _connected, 1);
         }
         _connCts = CancellationTokenSource.CreateLinkedTokenSource(_masterCts.Token);
-        _ = Task.Run(() => ReadLoopAsync(_connCts.Token), CancellationToken.None);
-        _ = Task.Run(() => KeepAliveLoopAsync(_connCts.Token), CancellationToken.None);
+        _connLoops = new[]
+        {
+            Task.Run(() => ReadLoopAsync(_connCts.Token), CancellationToken.None),
+            Task.Run(() => KeepAliveLoopAsync(_connCts.Token), CancellationToken.None),
+        };
     }
 
     private async Task<NamedPipeClientStream?> TryConnectAsync(CancellationToken ct, bool launchIfNeeded)
@@ -538,6 +542,8 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
         }
     }
 
+    private void CleanupConnection(bool keepSubscriptions) => _ = CleanupConnectionAsync(keepSubscriptions);
+
     private void HandleDisconnect(string message)
     {
         int wasConnected = Interlocked.Exchange(ref _connected, 0);
@@ -636,23 +642,58 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
         }
     }
 
-    private void CleanupConnection(bool keepSubscriptions)
+    private async Task CleanupConnectionAsync(bool keepSubscriptions)
     {
+        Task[]? loops;
+        NamedPipeClientStream? pipe;
         lock (_gate)
         {
+            pipe = _pipe;
             _pipe = null;
             _writer = null;
             _reader = null;
+            loops = _connLoops;
+            _connLoops = null;
         }
         try
         {
             _connCts?.Cancel();
+        }
+        catch
+        {
+        }
+        // W-5 根因修复：先取消并等读/保活循环退出，再显式收尾管道。此前管道从不
+        // 显式 Dispose、留给 GC finalizer 兜底——finalizer 线程关闭仍挂有重叠 IO
+        // 的管道会以 AccessViolation 崩掉宿主进程（testhost 收尾崩溃，W-5）。
+        if (loops is { Length: > 0 })
+        {
+            try
+            {
+                await Task.WhenAll(Task.WhenAll(loops).WaitAsync(TimeSpan.FromSeconds(2))).ConfigureAwait(false);
+            }
+            catch
+            {
+                // 循环未按预期退出：仍尝试收尾（2s 兜底防死锁）
+            }
+        }
+        try
+        {
             _connCts?.Dispose();
         }
         catch
         {
         }
         _connCts = null;
+        if (pipe is not null)
+        {
+            try
+            {
+                await pipe.DisposeAsync().ConfigureAwait(false);
+            }
+            catch
+            {
+            }
+        }
         if (!keepSubscriptions)
         {
             lock (_gate)
@@ -669,7 +710,7 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
             return;
         }
         Volatile.Write(ref _connected, 0);
-        CleanupConnection(keepSubscriptions: false);
+        await CleanupConnectionAsync(keepSubscriptions: false).ConfigureAwait(false);
         try
         {
             _masterCts.Cancel();
@@ -678,7 +719,6 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
         catch
         {
         }
-        await Task.CompletedTask.ConfigureAwait(false);
     }
 }
 

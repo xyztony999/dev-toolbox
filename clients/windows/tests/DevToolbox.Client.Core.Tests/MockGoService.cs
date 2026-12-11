@@ -31,10 +31,12 @@ public sealed class MockGoService : IAsyncDisposable
     }
 
     private NamedPipeServerStream? _listening;
+    private Task? _acceptLoop;
+    private readonly ConcurrentDictionary<int, Task> _serves = new();
 
     public void Start()
     {
-        _ = Task.Run(AcceptLoopAsync);
+        _acceptLoop = Task.Run(AcceptLoopAsync);
     }
 
     private async Task AcceptLoopAsync()
@@ -60,7 +62,7 @@ public sealed class MockGoService : IAsyncDisposable
             }
             _listening = null;
             int id = Interlocked.Increment(ref _nextClientId);
-            _ = Task.Run(() => ServeAsync(id, server));
+            _serves[id] = Task.Run(() => ServeAsync(id, server));
         }
     }
 
@@ -69,6 +71,34 @@ public sealed class MockGoService : IAsyncDisposable
         using var reader = new FrameReader(server, 8 * 1024 * 1024);
         var writer = new FrameWriter(server, 8 * 1024 * 1024);
         _clients[clientId] = (reader, writer);
+        try
+        {
+            await ServeCoreAsync(clientId, reader, writer).ConfigureAwait(false);
+        }
+        finally
+        {
+            // 自清理：任务退出后由 DisposeAsync 的 join 感知（不依赖字典轮询）
+            _serves.TryRemove(clientId, out _);
+            try
+            {
+                _clients.TryRemove(clientId, out _);
+            }
+            catch
+            {
+            }
+            try
+            {
+                writer.Dispose();
+                server.Dispose();
+            }
+            catch
+            {
+            }
+        }
+    }
+
+    private async Task ServeCoreAsync(int clientId, FrameReader reader, FrameWriter writer)
+    {
         try
         {
             bool helloSeen = false;
@@ -171,7 +201,6 @@ public sealed class MockGoService : IAsyncDisposable
             catch
             {
             }
-            server.Dispose();
         }
     }
 
@@ -221,9 +250,32 @@ public sealed class MockGoService : IAsyncDisposable
         return !_helloFrames.IsEmpty;
     }
 
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         _cts.Cancel();
+        // W-5 根因修复：等 accept/serve 循环退出后再碰流——此前直接 Dispose 存在
+        // pending WaitForConnection/Read 的管道实例（抢先 CloseHandle 撤销重叠 IO），
+        // testhost 以 AccessViolation 崩溃。取消传播经 FrameIO 的 ct 到底层流，
+        // 循环必然退出；join 超时仅作死锁兜底（届时仍有残留则兜底销毁）。
+        var tasks = new List<Task>();
+        if (_acceptLoop is not null)
+        {
+            tasks.Add(_acceptLoop);
+        }
+        foreach (var kv in _serves)
+        {
+            tasks.Add(kv.Value);
+        }
+        if (tasks.Count > 0)
+        {
+            try
+            {
+                await Task.WhenAll(Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(5))).ConfigureAwait(false);
+            }
+            catch
+            {
+            }
+        }
         foreach (var (_, writer) in _clients.Values)
         {
             try
@@ -237,12 +289,11 @@ public sealed class MockGoService : IAsyncDisposable
         _clients.Clear();
         try
         {
-            _listening?.Dispose(); // 释放仍在 WaitForConnection 的监听实例
+            _listening?.Dispose(); // 兜底：AcceptLoop 已退出的情形下清理监听实例
         }
         catch
         {
         }
-        return ValueTask.CompletedTask;
     }
 }
 
