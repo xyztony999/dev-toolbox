@@ -16,10 +16,15 @@ projects by the same author, both licensed under the MIT License:
   registration, user-level runtime state, and the download provider
   behaviors (Node, Java, Maven, Gradle, Android SDK, Go, Python).
 
-The webview_go binding is bundled under third_party/webview_go (MIT, same
-copyright holders as above) with a local build patch: the Linux dependency
-was moved from webkit2gtk-4.0 to webkit2gtk-4.1 so modern distributions can
-build it. Upstream master had not switched at bundling time.
+The desktop client is a Windows-native WinUI3 application (.NET XAML) that
+talks to the Go service over a named-pipe JSON-RPC channel; it bundles no
+web view binding and no frontend runtime.
+
+Retired: an earlier build bundled the webview_go binding (MIT, same
+copyright holders as above) under third_party/ with a local build patch
+that moved its Linux dependency from webkit2gtk-4.0 to webkit2gtk-4.1.
+That vendored copy was removed on 2026-12-12 together with the retirement
+of the Go WebView host; no copy of it is distributed in this repository.
 
 Third-party runtime dependencies remain under their own licenses:
-github.com/ulikunitz/xz (BSD-3-Clause); webview_go is vendored in-tree (MIT).
+github.com/ulikunitz/xz (BSD-3-Clause).

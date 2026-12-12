@@ -4,7 +4,7 @@ profile:
   type: business
   title: DevToolbox — 多技术栈项目开发环境与 Git 身份管理
   language: zh-CN
-  depends: [go-core, go-webview-vue3-antd]
+  depends: [go-core, windows-winui3]
 knowledge:
   inject: CLAUDE.md
   sections:
@@ -27,9 +27,9 @@ workspace:
     select_pool: workspace/01-solution/common-spec/select-pool.md
 slots:
   code_root: .
-  frontend_root: frontend
+  frontend_root: clients/windows
   cli_entry: cmd/dev-toolbox
-  target_platforms: [windows, linux]
+  target_platforms: [windows]
   runtime_tools: [node, java, maven, gradle, androidsdk, golang, python]
   source_projects: [D:/Project/gitid, D:/Project/devswitch]
 assets:

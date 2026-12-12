@@ -6,7 +6,7 @@
 
 ## Profile 绑定
 
-当前激活：**dev-toolbox**（business，depends: go-core, go-webview-vue3-antd）
+当前激活：**dev-toolbox**（business，depends: go-core, windows-winui3）
 
 @profiles/dev-toolbox/CLAUDE.md
 

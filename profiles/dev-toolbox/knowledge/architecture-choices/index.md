@@ -1,8 +1,9 @@
 # 技术选型与依据
 
-> 2026-12-10 沿革：客户端框架宿主路线已被 ADR-010 修订——Windows 桌面客户端转为 WinUI3 原生（.NET XAML）+ Go 常驻服务（命名管道 JSON-RPC），WebView/Vue 选型保留为历史记录，前端栈角色待栈资产治理终结（见 workspace/00-architecture/client-framework/application-arch.md 附录A/附录D）。
+> 2026-12-10 沿革：客户端框架宿主路线已被 ADR-010 修订——Windows 桌面客户端转为 WinUI3 原生（.NET XAML）+ Go 常驻服务（命名管道 JSON-RPC），WebView/Vue 选型保留为历史记录。
+> 2026-12-12 沿革：前端栈资产治理已完成——退役栈 `go-webview-vue3-antd` 退出激活链，新增栈 `windows-winui3`（WinUI3 规约/编排 agent/前端规格）经 engine-cli use 激活并与 dev-toolbox 业务 profile 的 depends 对齐；business slots.frontend_root 改为 `clients/windows`、target_platforms 改为 `[windows]`（见 workspace/00-architecture/client-framework/application-arch.md 附录A/附录D，与 profiles/windows-winui3/）。
 
-用户已确定 Go 共用核心不变；桌面宿主经 ADR-010 修订为 WinUI3 原生（.NET XAML）+ Go 常驻服务，Vue/AntD 与 Go embed 前端配套作为历史记录保留，前端栈角色将在栈资产治理时终结。
+用户已确定 Go 共用核心不变；桌面宿主经 ADR-010 修订为 WinUI3 原生（.NET XAML）+ Go 常驻服务，Vue/AntD 与 Go embed 前端配套作为历史记录保留，前端栈角色已由 `windows-winui3` 栈承接（2026-12-12 建档激活）。
 
 - Go 核心与无 GUI CLI：参考 DevSwitch go.mod 的 Go 1.24 基线；本轮不创建 go.mod，最终工具链版本于实现时锁定。
 - WebView 宿主：优先评估复用 DevSwitch 的 webview_go/systray 集成；Windows WebView2、Linux GTK/WebKitGTK 的 CGO 和本机依赖需真实验证，未切换到 Wails/Tauri/Electron。

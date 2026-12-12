@@ -1,0 +1,23 @@
+apiVersion: 1
+profile:
+  name: windows-winui3
+  type: techstack
+  title: Windows WinUI3 原生客户端工程栈（.NET 10 + Windows App SDK + CommunityToolkit.Mvvm）
+  language: zh-CN
+  depends: []
+stack:
+  layers: [frontend]
+  requires_env: []
+  build:
+    command: "dotnet build clients/windows/DevToolbox.sln -c Release -p:Platform=x64"
+    module_pattern: "{module}"
+  codegen:
+    orchestrator_agent: agents/winui3-frontend-orchestrator.md
+    frontend_agent: agents/winui3-frontend-orchestrator.md
+    specs: skills/winui3-frontend-specs/SKILL.md
+  validation:
+    rules: [rules/winui3-frontend-rules.md]
+assets:
+  rules: [rules/winui3-frontend-rules.md]
+  skills: [skills/winui3-frontend-specs]
+  agents: [agents/winui3-frontend-orchestrator.md]

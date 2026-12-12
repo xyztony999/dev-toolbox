@@ -5,6 +5,17 @@
 # 产物输出到当前目录：
 #   CLI: dev-toolbox_<版本>_<架构>.deb / dev-toolbox-<版本>-1.<rpm架构>.rpm
 #   GUI: dev-toolbox-gui_<版本>_<架构>.deb（rpm 暂不打包 GUI）
+#
+# ⚠ 当前状态（2026-12-12）：本脚本保留用于未来 Linux 客户端立项时恢复打包能力，
+#   **release.yml 已不再调用它**——仓库现在只发布 Windows 产物（Windows/WinUI3，
+#   见 profiles/dev-toolbox/workspace 的 repo-docs 模块与 workspace/INDEX.md）。
+#   重新启用前必须先核对并大概率调整：
+#     1. GUI 分支描述的 dev-toolbox-gui / libwebkit2gtk-4.1-0 / libgtk-3-0 依赖来自已退役的
+#        Go WebView+Vue 客户端（client-framework D0 决策 2：webview_go 宿主与 Vue 前端已移除）；
+#        若未来 Linux 桌面客户端是 Qt/GTK/Avalonia 等另一技术栈，依赖行与产物名都要重写。
+#     2. 安装的 LICENSE/NOTICE/README.md 复制自仓库根；若目录布局变化需同步改 "$repo" 解析。
+#     3. CLI 分支只需 Go 静态二进制，通常开箱可用；但仍建议在真机（或容器）跑一次冒烟。
+#   恢复路径：在 .github/workflows/release.yml 里新增 linux 目标/作业并重新接入本脚本。
 set -euo pipefail
 
 version="${1:?用法: build-linux-packages.sh <版本> <amd64|arm64> <二进制路径> [gui]}"
