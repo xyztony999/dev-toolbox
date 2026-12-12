@@ -37,15 +37,29 @@ pkg_name="dev-toolbox"
 bin_name="dev-toolbox"
 deps_line="git"
 if [ "$variant" = gui ]; then
+  # GUI 分支（2026-12-12 按 Avalonia 客户端重写）：bin 参数=publish 输出目录
+  # （dotnet publish -r linux-x64 --self-contained 的产物）。自包含打包，
+  # 系统依赖仅 X11/字体层；CLI 同时安装（同目录 dev-toolbox）。
   pkg_name="dev-toolbox-gui"
   bin_name="dev-toolbox-gui"
-  deps_line="git, libgtk-3-0, libwebkit2gtk-4.1-0"
+  deps_line="git, libx11-6, libfontconfig1, libegl1, libgles2"
 fi
 
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 
-install -D -m 0755 "$bin" "$stage/usr/bin/$bin_name"
+if [ "$variant" = gui ]; then
+  # 整目录安装到 /opt/dev-toolbox（自包含），CLI 二进制同时就位
+  install -d -m 0755 "$stage/opt/dev-toolbox"
+  cp -r "$(realpath "$bin")/." "$stage/opt/dev-toolbox/"
+  chmod +x "$stage/opt/dev-toolbox/DevToolbox.App" "$stage/opt/dev-toolbox/dev-toolbox" 2>/dev/null || true
+  install -d -m 0755 "$stage/usr/bin"
+  printf '#!/bin/sh\nexec /opt/dev-toolbox/DevToolbox.App "$@"\n' > "$stage/usr/bin/dev-toolbox-gui"
+  chmod 0755 "$stage/usr/bin/dev-toolbox-gui"
+  ln -sf /opt/dev-toolbox/dev-toolbox "$stage/usr/bin/dev-toolbox"
+else
+  install -D -m 0755 "$bin" "$stage/usr/bin/$bin_name"
+fi
 install -D -m 0644 "$repo/LICENSE" "$stage/usr/share/licenses/$pkg_name/LICENSE"
 install -D -m 0644 "$repo/NOTICE" "$stage/usr/share/licenses/$pkg_name/NOTICE"
 install -D -m 0644 "$repo/README.md" "$stage/usr/share/doc/$pkg_name/README.md"

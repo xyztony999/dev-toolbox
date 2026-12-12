@@ -19,6 +19,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { os: linux, arch: amd64 }
+          - { os: linux, arch: arm64 }
           - { os: windows, arch: amd64 }
           - { os: windows, arch: arm64 }
     steps:
@@ -33,7 +35,7 @@ jobs:
           ext='' ; if [ '${{ matrix.os }}' = windows ]; then ext='.exe'; fi
           CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} \
             go build -trimpath -o "dist/dev-toolbox${ext}" ./cmd/dev-toolbox
-      - name: 打包（Windows 用 zip）
+      - name: 打包（Windows 用 zip，Linux 用 tar.gz）
         shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -41,11 +43,16 @@ jobs:
           mkdir -p "pack/$stage"
           cp -r dist/. "pack/$stage/"
           cp LICENSE NOTICE README.md "pack/$stage/"
-          (cd pack && 7z a "../${stage}.zip" "$stage")
+          if [ '${{ matrix.os }}' = windows ]; then
+            (cd pack && 7z a "../${stage}.zip" "$stage")
+          else
+            tar -czf "${stage}.tar.gz" -C pack "$stage"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: cli-${{ matrix.os }}-${{ matrix.arch }}
           path: |
+            dev-toolbox-*.tar.gz
             dev-toolbox-*.zip
 
   gui-windows:
@@ -99,9 +106,46 @@ jobs:
             dev-toolbox-gui-*-windows-amd64-setup.exe
             dev-toolbox-gui-*-windows-amd64.zip
 
+  gui-linux:
+    name: Linux 桌面客户端（Avalonia）— linux/${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: 发布 Avalonia 客户端（自包含）
+        shell: bash
+        run: |
+          dotnet publish clients/linux/src/DevToolbox.App/DevToolbox.App.csproj             -c Release -r linux-${{ matrix.arch }} --self-contained             -p:RuntimeIdentifierOverride=linux-${{ matrix.arch }}             -o dist/gui-publish
+      - name: 编译静态 CLI
+        shell: bash
+        run: |
+          mkdir -p dist/gui-publish
+          CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.arch }}             go build -trimpath -o dist/gui-publish/dev-toolbox ./cmd/dev-toolbox
+      - name: 打包（deb / rpm / tar.gz）
+        shell: bash
+        run: |
+          chmod +x tools/packaging/build-linux-packages.sh
+          tools/packaging/build-linux-packages.sh "${GITHUB_REF_NAME#v}" ${{ matrix.arch }} dist/gui-publish gui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gui-linux-${{ matrix.arch }}
+          path: |
+            dev-toolbox-gui_*.deb
+            dev-toolbox-*.tar.gz
+            dev-toolbox-*.rpm
+
   release:
     name: 发布 GitHub Release
-    needs: [cli-portable, gui-windows]
+    needs: [cli-portable, gui-linux, gui-windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -113,7 +157,7 @@ jobs:
         shell: bash
         run: |
           cd release
-          sha256sum *.zip *.exe > SHA256SUMS.txt
+          sha256sum *.zip *.exe *.tar.gz *.deb *.rpm > SHA256SUMS.txt
       - name: 创建 Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -125,6 +169,7 @@ jobs:
 
           ### 下载说明
           - **Windows 桌面客户端**：\`dev-toolbox-gui-*-windows-amd64-setup.exe\`（用户级安装，无需管理员；不修改 PATH、不自动执行任何配置）。便携版用 \`dev-toolbox-gui-*-windows-amd64.zip\`（内含同名静态 CLI）。
+          - **Linux 桌面客户端（Avalonia）**：Debian/Ubuntu 用 \`dev-toolbox-gui_*_<架构>.deb\`，Fedora/RHEL 用 \`dev-toolbox-<版本>-1.<架构>.rpm\`（GUI rpm 暂不打包），或 \`dev-toolbox-<版本>-linux-<架构>.tar.gz\` 便携包；安装包含桌面客户端与静态 CLI（自包含，系统依赖仅 X11/fontconfig 层）。
           - \`SHA256SUMS.txt\`：全部产物的 SHA-256 校验和。
 
           完整变更见下方 commits；设计与验证报告见仓库 workspace/。"

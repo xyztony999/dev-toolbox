@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/xyztony999/dev-toolbox?display_name=tag)](https://github.com/xyztony999/dev-toolbox/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/xyztony999/dev-toolbox/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)](https://github.com/xyztony999/dev-toolbox/releases)
 
 **Languages:** [中文](./README.md) · English
 
@@ -16,7 +16,7 @@ Website: https://dev-toolbox.tonyxyz.com
 A toolbox for multi-stack project runtimes and Git identity. Start from a project, see which runtime and which Git identity it should use, then confirm the change explicitly.
 
 - Shared Go application service used by CLI and desktop.
-- Windows desktop client (WinUI3 native app, located at `clients/windows`); the old Go WebView host and Vue frontend are removed; no Linux.
+- Windows desktop client (WinUI3, `clients/windows`) and Linux desktop client (Avalonia, `clients/linux`); the old Go WebView host and Vue frontend are removed.
 
 Driven by the ai-project-engine pipeline: design → Gate 1 → implement → Gate 2 (`workspace/`).
 
@@ -50,6 +50,7 @@ Driven by the ai-project-engine pipeline: design → Gate 1 → implement → Ga
 Prebuilt artifacts: [Releases](https://github.com/xyztony999/dev-toolbox/releases)
 
 - **Windows desktop client**: Inno Setup installer (per-user, no admin, no PATH edits, no auto config) or portable zip.
+- **Linux desktop client (Avalonia)**: deb (Debian/Ubuntu) or rpm (Fedora/RHEL), or portable tar.gz (self-contained; ships the desktop client and the static CLI). Commands install as `dev-toolbox` (CLI) and `dev-toolbox-gui` (desktop).
 - All artifacts ship with SHA256SUMS.
 
 ## Build

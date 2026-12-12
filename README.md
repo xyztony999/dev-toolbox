@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/xyztony999/dev-toolbox?display_name=tag)](https://github.com/xyztony999/dev-toolbox/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/xyztony999/dev-toolbox/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)](https://github.com/xyztony999/dev-toolbox/releases)
 
 **语言：** 中文 · [English](./README.en.md)
 
@@ -16,7 +16,7 @@
 多技术栈项目的开发环境与 Git 身份管理工具箱。以项目为入口，把"这个项目用哪套运行时、哪个 Git 身份"变成一眼可见、显式确认的一键操作。
 
 - Go 共用业务核心：CLI 与桌面客户端调用同一应用服务。
-- Windows 桌面客户端（WinUI3 原生应用，位于 `clients/windows`）；旧 Go WebView 宿主与 Vue 前端已移除；本仓库不提供 Linux。
+- Windows 桌面客户端（WinUI3 原生应用，`clients/windows`）与 Linux 桌面客户端（Avalonia，`clients/linux`）；旧 Go WebView 宿主与 Vue 前端已移除。
 
 由 ai-project-engine 工程流水线驱动：设计 → Gate 1 → 实现 → Gate 2，设计与验证报告随仓库维护（`workspace/`）。
 
@@ -50,6 +50,7 @@
 预构建产物见 [Releases](https://github.com/xyztony999/dev-toolbox/releases)：
 
 - **Windows 桌面客户端**：Inno Setup 安装包（用户级安装、无需管理员、不改 PATH、不自动执行配置）或便携版 zip。
+- **Linux 桌面客户端（Avalonia）**：Debian/Ubuntu 的 deb 与 Fedora/RHEL 的 rpm，或 tar.gz 便携包（自包含，含桌面客户端与静态 CLI）；安装后命令行为 `dev-toolbox`、桌面入口为 `dev-toolbox-gui`。
 - 全部产物附 SHA256SUMS 校验和。
 
 ## 构建

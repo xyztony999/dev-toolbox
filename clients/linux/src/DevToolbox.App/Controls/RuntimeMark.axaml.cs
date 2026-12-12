@@ -46,14 +46,6 @@ namespace DevToolbox.App.Controls
             RootGrid.Children.Clear();
             var key = RuntimeLogos.NormalizeKey(RuntimeName ?? string.Empty);
 
-            // java 特例：原版 RuntimeMark.vue 的手绘咖啡杯（多元素组合）——
-            // 移植时遗漏该分支导致 Java 显示首字母回退徽标（用户实测），
-            // 此处按原版 5 元素等价补齐（D4 §0 差异备案）。
-            if (key == "java")
-            {
-                RootGrid.Children.Add(BuildJavaMark());
-                return;
-            }
 
             if (RuntimeLogos.Logos.TryGetValue(key, out var logo))
             {
@@ -89,48 +81,7 @@ namespace DevToolbox.App.Controls
         }
 
         /// <summary>
-        /// Java 手绘咖啡杯（原版 RuntimeMark.vue java 分支的等价迁移，D4 §0 A-10）：
-        /// 蒸汽×3（橙描边）+ 杯身（蓝）+ 把手（蓝描边）+ 咖啡（橙）+ 托盘（蓝）。
-        /// </summary>
-        private static Control BuildJavaMark()
-        {
-            const string blue = "#5382a1";
-            const string orange = "#f89820";
-            var grid = new Grid { Width = 24, Height = 24 };
 
-            grid.Children.Add(new Avalonia.Controls.Shapes.Path
-            {
-                Data = Avalonia.Media.Geometry.Parse(
-                    "M7.4 2.4c1 .9.2 1.7-.3 2.4M11.2 1.5c1.1 1 .2 1.9-.4 2.7M14.8 2.4c1 .9.2 1.7-.3 2.4"),
-                Stroke = new SolidColorBrush(Color.Parse(orange)),
-                StrokeThickness = 1.5,
-                StrokeLineCap = PenLineCap.Round,
-            });
-            grid.Children.Add(new Avalonia.Controls.Shapes.Path
-            {
-                Data = Avalonia.Media.Geometry.Parse("M5.4 8.4h10.1c-.2 4.2-2.1 6.8-5.05 6.8S5.6 12.6 5.4 8.4z"),
-                Fill = new SolidColorBrush(Color.Parse(blue)),
-            });
-            grid.Children.Add(new Avalonia.Controls.Shapes.Path
-            {
-                Data = Avalonia.Media.Geometry.Parse("M15.4 9.1h.7a1.9 1.9 0 0 1 0 3.8h-.7"),
-                Stroke = new SolidColorBrush(Color.Parse(blue)),
-                StrokeThickness = 1.6,
-                StrokeLineCap = PenLineCap.Round,
-            });
-            grid.Children.Add(new Avalonia.Controls.Shapes.Path
-            {
-                Data = Avalonia.Media.Geometry.Parse("M7.6 10.2h5.6c-.1 1.5-.8 2.5-2.8 2.5s-2.7-1-2.8-2.5z"),
-                Fill = new SolidColorBrush(Color.Parse(orange)),
-            });
-            grid.Children.Add(new Avalonia.Controls.Shapes.Path
-            {
-                Data = Avalonia.Media.Geometry.Parse("M4.3 16.2h12.4c.2.8-1.5 1.8-6.2 1.8s-6.4-1-6.2-1.8z"),
-                Fill = new SolidColorBrush(Color.Parse(blue)),
-            });
-
-            return new Viewbox { Width = 18, Height = 18, Child = grid };
-        }
     }
 
     namespace RuntimeMarkInternals
