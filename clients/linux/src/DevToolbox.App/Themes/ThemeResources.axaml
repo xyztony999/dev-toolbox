@@ -45,6 +45,13 @@
       <SolidColorBrush x:Key="DtRailOnBrush" Color="#2c261f"/>
       <SolidColorBrush x:Key="DtChromeBarBrush" Color="#26211b"/>
       <SolidColorBrush x:Key="DtPageBackgroundBrush2" Color="#1c1a17"/>
+    <!-- WinUI 资源键别名（残留引用兼容） -->
+    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#efe7dc"/>
+    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#b3a493"/>
+    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#8a7d6f"/>
+    <SolidColorBrush x:Key="ApplicationForegroundThemeBrush" Color="#efe7dc"/>
+    <SolidColorBrush x:Key="ApplicationBackgroundThemeBrush" Color="#1c1a17"/>
+    <SolidColorBrush x:Key="TextFillColorInverseBrush" Color="#1c1a17"/>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
   <!-- 卡片 / 分区（旧 .section/.plan-card/.task-card 语义） -->

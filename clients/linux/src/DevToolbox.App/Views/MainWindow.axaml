@@ -2,9 +2,9 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Views.MainWindow">
   <Border Background="{DynamicResource DtPageBackgroundBrush}">
     <Grid x:Name="RootGrid">
-      <Grid.Resources>
+      <Grid.Styles>
         <!-- 旧 .rail-btn：52 高、图标在上文字在下、圆角 6；选中态=rail-on 底色 + accent 左侧 2px 竖条 -->
-        <Style x:Key="DtRailButton" Selector="Button.DtRailButton">
+        <Style Selector="Button.DtRailButton">
           <Setter Property="Height" Value="52"/>
           <Setter Property="MinWidth" Value="56"/>
           <Setter Property="Padding" Value="0"/>
@@ -17,7 +17,7 @@
           <Setter Property="HorizontalContentAlignment" Value="Center"/>
           <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
-      </Grid.Resources>
+      </Grid.Styles>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>

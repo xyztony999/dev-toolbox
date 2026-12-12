@@ -154,6 +154,13 @@ public sealed partial class MainWindow : Window
         {
             return;
         }
+        // 关键：页面 XAML 绑定的是自身 VM 属性（{Binding VM.X}），必须把
+        // DataContext 设为页面实例，否则继承 Window 的 ShellViewModel 导致
+        // 全部绑定失效（按钮禁用/列表空/Tab 头显示类型名——GUI 冒烟实测）。
+        if (page is Avalonia.Controls.Control fe)
+        {
+            fe.DataContext = fe;
+        }
         RootFrame.Content = page;
         UpdateRailSelection(tag);
         ChromePlace.Text = tag switch

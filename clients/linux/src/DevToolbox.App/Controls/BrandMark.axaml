@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Controls.BrandMark">
   <Viewbox Stretch="Uniform">
-    <Path Width="116" Height="58" Fill="{Binding ForegroundBrush}" HorizontalAlignment="Left">
+    <Path Width="116" Height="58" Fill="{Binding ForegroundBrush, RelativeSource={RelativeSource Self}}" HorizontalAlignment="Left">
       <Path.Data>
         <GeometryGroup FillRule="EvenOdd">
           <EllipseGeometry Center="28,28" RadiusX="22" RadiusY="22"/>

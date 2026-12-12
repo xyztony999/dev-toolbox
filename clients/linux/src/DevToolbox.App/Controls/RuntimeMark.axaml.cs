@@ -34,6 +34,7 @@ namespace DevToolbox.App.Controls
         public RuntimeMark()
         {
             InitializeComponent();
+            DataContext = this;   // 自绘控件：XAML 绑定自属性
             Loaded += (_, _) => Render();
         }
 

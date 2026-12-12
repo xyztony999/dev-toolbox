@@ -16,6 +16,9 @@ public sealed partial class RemoteManagerControl : UserControl
     public RemoteManagerControl()
     {
         InitializeComponent();
+        // 内嵌控件自持 VM/属性：XAML 绑定自身成员，必须自设 DataContext
+        // （否则继承页面 DataContext，绑定全部失效——GUI 冒烟实测）
+        DataContext = this;
     }
 
     private async void OnReloadClick(object sender, RoutedEventArgs e)

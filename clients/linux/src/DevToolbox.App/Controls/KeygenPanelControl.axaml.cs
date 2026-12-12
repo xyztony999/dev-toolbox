@@ -17,6 +17,9 @@ public sealed partial class KeygenPanelControl : UserControl
     public KeygenPanelControl()
     {
         InitializeComponent();
+        // 内嵌控件自持 VM/属性：XAML 绑定自身成员，必须自设 DataContext
+        // （否则继承页面 DataContext，绑定全部失效——GUI 冒烟实测）
+        DataContext = this;
         // 对齐旧 KeygenPanel.vue 打开行为：拉选项 + 拉本机密钥清单（+ 页签形态的档案清单）
         Loaded += async (_, _) =>
         {

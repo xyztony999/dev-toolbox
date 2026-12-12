@@ -26,6 +26,9 @@ public sealed partial class ChangeTable : UserControl
     public ChangeTable()
     {
         InitializeComponent();
+        // 内嵌控件自持 VM/属性：XAML 绑定自身成员，必须自设 DataContext
+        // （否则继承页面 DataContext，绑定全部失效——GUI 冒烟实测）
+        DataContext = this;
     }
 
     /// <summary>变更列表（应用 Profile dryRun 的 changes 原样呈现）。</summary>
