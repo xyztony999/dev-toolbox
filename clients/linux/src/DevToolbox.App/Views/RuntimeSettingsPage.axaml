@@ -126,11 +126,11 @@
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBox Text="{Binding VM.DiscoveryRoot}" Watermark=""/>
-            <ComboBox Grid.Column="1" ItemsSource="{Binding local:Ui.ToolNames()}" SelectedItem="{Binding VM.InspectTool}"/>
+            <ComboBox Grid.Column="1" ItemsSource="{x:Static local:Ui.ToolNames}" SelectedItem="{Binding VM.InspectTool}"/>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
               <Button Content="扫描本机" Command="{Binding VM.DiscoverCommand}"/>
               <Button Content="检查指定目录" Command="{Binding VM.InspectPathCommand}"/>
-              <Button Content="登记所选" Command="{Binding VM.RegisterCandidatesCommand}" IsEnabled="{Binding local:Ui.HasAny(VM.SelectedCandidateCount)}" Classes="AccentButtonStyle"/>
+              <Button Content="登记所选" Command="{Binding VM.RegisterCandidatesCommand}" IsEnabled="{Binding VM.HasCandidates}" Classes="AccentButtonStyle"/>
             </StackPanel>
           </Grid>
           <controls:NoticeBar Severity="Informational" IsClosable="False" IsOpen="{Binding VM.HasScanStatus}" Message="{Binding VM.ScanStatusLabel}"/>
@@ -224,7 +224,7 @@
                           </TextBlock>
                           <TextBlock Text="{Binding LocalHome}" Opacity="0.85" Classes="DtCodeText"/>
                         </StackPanel>
-                        <TextBlock Grid.Column="1" Text="{Binding local:Ui.AvailabilityText(Available)}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Available, Converter={x:Static local:UiConverters.AvailabilityText}}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
                       </Grid>
                     </Border>
                   </DataTemplate>
@@ -247,7 +247,7 @@
                       <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2">
-                      <TextBlock Text="{Binding local:Ui.LocalTime(ImportedAt)}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding ImportedAt, Converter={x:Static local:UiConverters.LocalTime}}" FontWeight="SemiBold"/>
                       <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                         <Run Text="新建 "/>
                         <Run Text="{Binding Created}"/>
@@ -259,7 +259,7 @@
                         <Run Text="{Binding Conflicts}"/>
                       </TextBlock>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Opacity="0.8" Text="{Binding local:Ui.Digest12(SourceDigest)}" VerticalAlignment="Center" Classes="DtCodeText"/>
+                    <TextBlock Grid.Column="1" Opacity="0.8" Text="{Binding SourceDigest, Converter={x:Static local:UiConverters.Digest12}}" VerticalAlignment="Center" Classes="DtCodeText"/>
                   </Grid>
                 </Border>
               </DataTemplate>
@@ -269,4 +269,16 @@
       </controls:CardGrid>
     </StackPanel>
   </ScrollViewer>
+  <UserControl.Resources>
+    <local:UiLocalTimeConverter x:Key="UiLocalTime"/>
+    <local:UiRequirementStatusConverter x:Key="UiRequirementStatus"/>
+    <local:UiPackageStateConverter x:Key="UiPackageState"/>
+    <local:UiPackageStateBrushConverter x:Key="UiPackageStateBrush"/>
+    <local:UiAvailabilityTextConverter x:Key="UiAvailabilityText"/>
+    <local:UiDigest12Converter x:Key="UiDigest12"/>
+    <local:UiToolAvailableTextConverter x:Key="UiToolAvailableText"/>
+    <local:UiToolAvailableBrushConverter x:Key="UiToolAvailableBrush"/>
+    <local:UiStatusBrushConverter x:Key="UiStatusBrush"/>
+    <local:UiAccentBrushConverter x:Key="UiAccentBrush"/>
+  </UserControl.Resources>
 </UserControl>

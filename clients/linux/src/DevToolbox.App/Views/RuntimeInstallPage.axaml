@@ -14,9 +14,9 @@
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <ComboBox MinWidth="150" ItemsSource="{Binding VM.Options}" SelectedItem="{Binding VM.CurrentOption}" IsEnabled="{Binding local:Ui.NotB(VM.TaskActive)}" PlaceholderText="工具"/>
-            <ComboBox Grid.Column="1" MinWidth="150" ItemsSource="{Binding VM.MirrorItems}" IsEnabled="{Binding local:Ui.NotB(VM.TaskActive)}" PlaceholderText="镜像" SelectedItem="{Binding VM.Mirror}"/>
-            <TextBox Grid.Column="2" Text="{Binding VM.Selector}" IsEnabled="{Binding local:Ui.NotB(VM.TaskActive)}" Watermark="版本或通道"/>
+            <ComboBox MinWidth="150" ItemsSource="{Binding VM.Options}" SelectedItem="{Binding VM.CurrentOption}" IsEnabled="{Binding !VM.TaskActive}" PlaceholderText="工具"/>
+            <ComboBox Grid.Column="1" MinWidth="150" ItemsSource="{Binding VM.MirrorItems}" IsEnabled="{Binding !VM.TaskActive}" PlaceholderText="镜像" SelectedItem="{Binding VM.Mirror}"/>
+            <TextBox Grid.Column="2" Text="{Binding VM.Selector}" IsEnabled="{Binding !VM.TaskActive}" Watermark="版本或通道"/>
           </Grid>
           <Grid>
             <Grid.ColumnDefinitions>
@@ -68,7 +68,7 @@
           <TextBlock Text="{Binding VM.PlanTargetText}" Classes="DtMutedText"/>
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Content="放弃" Command="{Binding VM.DropPlanCommand}"/>
-            <Button Content="开始安装" Command="{Binding VM.StartCommand}" IsEnabled="{Binding local:Ui.NotB(VM.PlanTargetExists)}" Classes="AccentButtonStyle"/>
+            <Button Content="开始安装" Command="{Binding VM.StartCommand}" IsEnabled="{Binding !VM.PlanTargetExists}" Classes="AccentButtonStyle"/>
           </StackPanel>
         </StackPanel>
       </controls:CardGrid>
@@ -89,7 +89,7 @@
               <Button Content="重新预览" Command="{Binding VM.RetryPreviewCommand}" IsVisible="{Binding VM.WhenCanRetry}"/>
             </StackPanel>
           </Grid>
-          <ProgressBar Maximum="100" Value="{Binding VM.ProgressPercent}" IsIndeterminate="{Binding local:Ui.Indeterminate(VM.HasDeterminiteProgress)}" IsVisible="{Binding VM.WhenShowProgress}"/>
+          <ProgressBar Maximum="100" Value="{Binding VM.ProgressPercent}" IsIndeterminate="{Binding !VM.HasDeterminiteProgress}" IsVisible="{Binding VM.WhenShowProgress}"/>
           <TextBlock Text="{Binding VM.ProgressText}" IsVisible="{Binding VM.HasTextProgressText}" Classes="DtMutedText"/>
           <ListBox ItemsSource="{Binding VM.TaskPackages}">
             <ListBox.ItemTemplate>
@@ -102,7 +102,7 @@
                       <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                    <TextBlock Grid.Column="1" Text="{Binding local:Ui.PackageState(State)}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding local:Ui.PackageStateBrush(State)}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding State, Converter={x:Static local:UiConverters.PackageState}}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding State, Converter={x:Static local:UiConverters.PackageStateBrush}}"/>
                     <TextBlock Grid.Column="2" Opacity="0.8" Text="{Binding ErrorText}" Classes="DtCodeText"/>
                   </Grid>
                 </Border>
@@ -115,4 +115,16 @@
       </controls:CardGrid>
     </StackPanel>
   </ScrollViewer>
+  <UserControl.Resources>
+    <local:UiLocalTimeConverter x:Key="UiLocalTime"/>
+    <local:UiRequirementStatusConverter x:Key="UiRequirementStatus"/>
+    <local:UiPackageStateConverter x:Key="UiPackageState"/>
+    <local:UiPackageStateBrushConverter x:Key="UiPackageStateBrush"/>
+    <local:UiAvailabilityTextConverter x:Key="UiAvailabilityText"/>
+    <local:UiDigest12Converter x:Key="UiDigest12"/>
+    <local:UiToolAvailableTextConverter x:Key="UiToolAvailableText"/>
+    <local:UiToolAvailableBrushConverter x:Key="UiToolAvailableBrush"/>
+    <local:UiStatusBrushConverter x:Key="UiStatusBrush"/>
+    <local:UiAccentBrushConverter x:Key="UiAccentBrush"/>
+  </UserControl.Resources>
 </UserControl>

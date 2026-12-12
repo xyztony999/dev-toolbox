@@ -54,7 +54,7 @@
                       <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    <Ellipse Grid.Column="1" Width="8" Height="8" Margin="6,0,0,0" Fill="{Binding local:Ui.StatusBrush(ScanStatus)}"/>
+                    <Ellipse Grid.Column="1" Width="8" Height="8" Margin="6,0,0,0" Fill="{Binding ScanStatus, Converter={x:Static local:UiConverters.StatusBrush}}"/>
                   </Grid>
                   <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ModuleSummaryText}"/>
                 </StackPanel>
@@ -85,11 +85,11 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                               <TextBlock Text="创建于" Classes="DtMutedText"/>
-                              <TextBlock Text="{Binding local:Ui.LocalTime(VM.Selected.CreatedAt)}"/>
+                              <TextBlock Text="{Binding VM.Selected.CreatedAt, Converter={x:Static local:UiConverters.LocalTime}}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1">
                               <TextBlock Text="上次扫描" Classes="DtMutedText"/>
-                              <TextBlock Text="{Binding local:Ui.LocalTime(VM.Selected.LastScanAt)}"/>
+                              <TextBlock Text="{Binding VM.Selected.LastScanAt, Converter={x:Static local:UiConverters.LocalTime}}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                               <TextBlock Text="revision" Classes="DtMutedText"/>
@@ -192,7 +192,7 @@
                                         <controls:RuntimeMark RuntimeName="{Binding Runtime}" Width="18" Height="18"/>
                                         <TextBlock Text="{Binding Runtime}" FontWeight="SemiBold"/>
                                       </StackPanel>
-                                      <TextBlock Grid.Column="1" Text="{Binding local:Ui.RequirementStatus(Status)}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource DtAccentStrongBrush}"/>
+                                      <TextBlock Grid.Column="1" Text="{Binding Status, Converter={x:Static local:UiConverters.RequirementStatus}}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource DtAccentStrongBrush}"/>
                                       <TextBlock Grid.Column="2" Opacity="0.85" Classes="DtCodeText">
                                         <Run Text="{Binding ConstraintLine}"/>
                                       </TextBlock>
@@ -225,33 +225,18 @@
         </Grid>
       </ScrollViewer>
       <!-- 扫描候选确认（preview-sheet → ContentDialog；主按钮=动作文字） -->
-      <Window x:Name="RegisterDialog" Title="登记项目">
-        <StackPanel Spacing="10" MinWidth="360">
-          <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.HasCandidateIssues}" IsClosable="False" Title="扫描提示" Message="{Binding VM.CandidateIssueText}"/>
-          <TextBlock Text="{Binding VM.CandidateRootPath}" Classes="DtCodeText"/>
-          <TextBox Text="{Binding VM.CandidateDisplayName}" Watermark="项目显示名称"/>
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*"/>
-              <ColumnDefinition Width="*"/>
-              <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel>
-              <TextBlock Text="Git 工作树" Classes="DtMutedText"/>
-              <TextBlock Text="{Binding VM.CandidateRepositoriesCount}" FontSize="18" FontWeight="SemiBold"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1">
-              <TextBlock Text="构建模块" Classes="DtMutedText"/>
-              <TextBlock Text="{Binding VM.CandidateModulesCount}" FontSize="18" FontWeight="SemiBold"/>
-            </StackPanel>
-            <StackPanel Grid.Column="2">
-              <TextBlock Text="扫描状态" Classes="DtMutedText"/>
-              <TextBlock Text="{Binding VM.CandidateStatus}" FontSize="18" FontWeight="SemiBold"/>
-            </StackPanel>
-          </Grid>
-          <TextBlock Text="扫描只读取构建清单和 Git 状态，不会改动项目文件、不会执行项目命令。" Classes="DtMutedText"/>
-        </StackPanel>
-      </Window>
     </Grid>
   </Border>
+  <UserControl.Resources>
+    <local:UiLocalTimeConverter x:Key="UiLocalTime"/>
+    <local:UiRequirementStatusConverter x:Key="UiRequirementStatus"/>
+    <local:UiPackageStateConverter x:Key="UiPackageState"/>
+    <local:UiPackageStateBrushConverter x:Key="UiPackageStateBrush"/>
+    <local:UiAvailabilityTextConverter x:Key="UiAvailabilityText"/>
+    <local:UiDigest12Converter x:Key="UiDigest12"/>
+    <local:UiToolAvailableTextConverter x:Key="UiToolAvailableText"/>
+    <local:UiToolAvailableBrushConverter x:Key="UiToolAvailableBrush"/>
+    <local:UiStatusBrushConverter x:Key="UiStatusBrush"/>
+    <local:UiAccentBrushConverter x:Key="UiAccentBrush"/>
+  </UserControl.Resources>
 </UserControl>

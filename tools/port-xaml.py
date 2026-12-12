@@ -60,6 +60,13 @@ def convert_file(src: Path, dst: Path):
             # Avalonia 用 clr-namespace: URI；丢掉别名会让 {StaticResource}/{Binding}
             # 里的前缀（models:/controls:）解析失败。
             nsmap[pfx] = "clr-namespace:" + uri[len("using:"):]
+    # 0) 内联 ContentDialog 整块移除（页内对话框；code-behind 已改用独立 Window+ShowDialog）。
+    #    必须在 RENAME（ContentDialog->Window）之前做，否则会产生嵌套 Window。
+    for cd in root.iter(qn(WINPRES, "ContentDialog")):
+        par = cd.getparent()
+        if par is not None and par is not root:
+            par.remove(cd)
+
     new_root = etree.Element(qn(AVPRES, RENAME.get(etree.QName(root).localname, etree.QName(root).localname)), nsmap={k: v for k, v in nsmap.items() if v})
     # 复制属性（跳过命名空间声明）
     for k, v in root.attrib.items():
@@ -84,14 +91,25 @@ def convert_file(src: Path, dst: Path):
                 target.set("IsVisible", v)
                 continue
             target.set(name, v)
-        # x:Bind -> {Binding}；ThemeResource -> DynamicResource（Avalonia 的标记扩展名）
+        # 值级替换：x:Bind→Binding / ThemeResource→DynamicResource / 函数绑定→Converter
         for k in list(target.attrib):
             v = target.attrib[k]
             v = v.replace("{ThemeResource ", "{DynamicResource ")
             if "{x:Bind" in v:
-                import re
                 v = re.sub(r"\{x:Bind\s+([^,}]+?)(?:,\s*Mode=\w+)?\}",
                            lambda m: "{Binding " + m.group(1).strip() + "}", v)
+            # WinUI x:Bind 函数绑定 → Avalonia Converter（Ui 静态方法的 IValueConverter 承载）
+            m = re.match(r"\{Binding local:Ui\.(\w+)\(([^)]*)\)\}", v)
+            if m:
+                fn, arg = m.group(1), m.group(2).strip()
+                if fn in ("NotB", "Indeterminate"):
+                    v = "{Binding !" + arg + "}"
+                elif fn == "HasAny":
+                    v = "{Binding " + arg.replace("VM.SelectedCandidateCount", "VM.HasCandidates") + "}"
+                elif fn == "ToolNames":
+                    v = "{x:Static local:Ui.ToolNames}"
+                else:
+                    v = "{Binding " + arg + ", Converter={x:Static local:UiConverters." + fn + "}}"
             target.attrib[k] = v
         for child in src_el:
             if isinstance(child.tag, str):
@@ -129,21 +147,15 @@ def convert_file(src: Path, dst: Path):
     # --- 3) 特殊承载 ---
     # 3a) 自定义控件/别名前缀：lxml 把前缀元素落进默认命名空间，Avalonia 解析不到。
     from lxml import etree as ET
+    NSC = "clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App"
+    NSV = "clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App"
+    NSM = "clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core"
     CUSTOM = {
-        "NoticeBar": "clr-namespace:DevToolbox.App.Controls",
-        "CardGrid": "clr-namespace:DevToolbox.App.Controls",
-        "RuntimeMark": "clr-namespace:DevToolbox.App.Controls",
-        "BrandMark": "clr-namespace:DevToolbox.App.Controls",
-        "ChangeTable": "clr-namespace:DevToolbox.App.Controls",
-        "KeygenPanelControl": "clr-namespace:DevToolbox.App.Controls",
-        "RemoteManagerControl": "clr-namespace:DevToolbox.App.Controls",
+        "NoticeBar": NSC, "CardGrid": NSC, "RuntimeMark": NSC, "BrandMark": NSC,
+        "ChangeTable": NSC, "KeygenPanelControl": NSC, "RemoteManagerControl": NSC,
     }
-    ALIAS = {
-        "controls": "clr-namespace:DevToolbox.App.Controls",
-        "local": "clr-namespace:DevToolbox.App.Views",
-        "vm": "clr-namespace:DevToolbox.App.ViewModels",
-        "models": "clr-namespace:DevToolbox.Client.Core.Models",
-    }
+    ALIAS = {"controls": NSC, "local": "clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App",
+             "vm": NSV, "models": NSM}
     for el in list(new_root.iter()):
         if not isinstance(el.tag, str):
             continue
@@ -370,6 +382,28 @@ def convert_file(src: Path, dst: Path):
             elif lk == "ToolTip" and local in ("Border", "Grid", "StackPanel"):
                 del el.attrib[k]
 
+    # 2b) 内联 ContentDialog（页内对话框）：Avalonia Window 是 TopLevel 不能作子元素。
+    #     这类对话框在 code-behind 已改为独立 Window（ShowDialog），整块移除。
+    for cd in list(new_root.iter(qn(AVPRES, "ContentDialog"))):
+        parent = cd.getparent()
+        if parent is not None and parent is not new_root:
+            parent.remove(cd)
+
+    # 2c) 函数绑定所在文件自动注册转换器资源
+    needs_res = any("UiConverters." in v
+                    for el in new_root.iter() if isinstance(el.tag, str)
+                    for v in el.attrib.values())
+    if needs_res and new_root.find(qn(AVPRES, "UserControl.Resources")) is None:
+        res = etree.Element(qn(AVPRES, "UserControl.Resources"))
+        for name in ["UiLocalTime", "UiRequirementStatus", "UiPackageState",
+                     "UiPackageStateBrush", "UiAvailabilityText", "UiDigest12",
+                     "UiToolAvailableText", "UiToolAvailableBrush",
+                     "UiStatusBrush", "UiAccentBrush"]:
+            c = etree.Element(qn("clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App", name + "Converter"))
+            c.set(qn(WINX, "Key"), name)
+            res.append(c)
+        new_root.insert(1, res)
+
     # 3c-0) WinUI 的 Style x:Key + TargetType -> Avalonia Selector（TargetType 属性不存在）
     for style in list(new_root.iter(qn(AVPRES, "Style"))):
         tt = style.get("TargetType")
@@ -524,7 +558,7 @@ def convert_file(src: Path, dst: Path):
 
 
 HANDWRITTEN = {"App.axaml", "NoticeBar.axaml", "ConfirmWindow.axaml",
-               "ThemeResources.axaml", "RegisterDialog.axaml"}
+               "ThemeResources.axaml", "RegisterDialog.axaml", "ProfileEditorDialog.axaml"}
 
 
 def main() -> int:

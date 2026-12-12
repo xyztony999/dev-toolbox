@@ -152,7 +152,7 @@ public static class Ui
 
     public static string Digest12(string digest) => digest.Length <= 12 ? digest : digest[..12];
 
-    public static IReadOnlyList<string> ToolNames() => new[]
+    public static IReadOnlyList<string> ToolNames { get; } = new[]
     {
         "node", "java", "maven", "gradle", "androidsdk", "golang", "python", "rust",
     };

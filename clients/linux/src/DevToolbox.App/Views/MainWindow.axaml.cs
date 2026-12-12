@@ -69,7 +69,19 @@ public sealed partial class MainWindow : Window
     /// <summary>刷新 rail 选中态：选中项=accent 左竖条 + rail-on 底色 + accent-strong 文字（旧 .rail-btn.on）。</summary>
     private void UpdateRailSelection(string tag)
     {
-        var rail = (Grid)ContentHost.Children[0];
+        // converter 给带视觉属性的 Grid 包了 Border（Avalonia Grid 无 Border*/Padding），
+        // ContentHost.Children[0] 可能是 Border(Grid) 或直接 Grid——按实际类型解包。
+        var railHost = ContentHost.Children[0];
+        var rail = railHost switch
+        {
+            Border b when b.Child is Grid g => g,
+            Grid g => g,
+            _ => null,
+        };
+        if (rail is null)
+        {
+            return;
+        }
         foreach (var child in rail.Children)
         {
             if (child is not Button button || button.Tag is not string buttonTag)
@@ -87,7 +99,14 @@ public sealed partial class MainWindow : Window
             // 描边图标设 Stroke；fill 圆点（关于页 info 的 dot）设 Fill；TextBlock 随 Foreground 自动继承
             SyncIconBrushes(button, button.Foreground);
             // 旧 .rail-btn.on::before：左侧 2px accent 竖条（top/bottom 12 内缩），首次选中时注入，之后只切可见性
-            if (button.Content is Grid host)
+            if (button.Content is Border wrap && wrap.Child is Grid hostB)
+            {
+                if (hostB.Children.Count == 2 && hostB.Children[0] is Border barB)
+                {
+                    barB.IsVisible = on;
+                }
+            }
+            else if (button.Content is Grid host)
             {
                 if (host.Children.Count == 2 && host.Children[0] is Border bar)
                 {

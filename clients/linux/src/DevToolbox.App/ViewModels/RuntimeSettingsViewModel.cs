@@ -55,6 +55,9 @@ public sealed partial class RuntimeSettingsViewModel : PageViewModelBase
     [ObservableProperty]
     private int _selectedCandidateCount;
 
+    /// <summary>候选区有无条目（按钮可用性）。</summary>
+    public bool HasCandidates => SelectedCandidateCount > 0;
+
     /// <summary>候选勾选行（checkbox 组）。</summary>
     public ObservableCollection<CandidateRow> SelectedCandidates { get; } = new();
 

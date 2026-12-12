@@ -35,7 +35,7 @@
               </Grid.ColumnDefinitions>
               <TextBox Text="{Binding VM.AccentDraft}" Watermark="自定义强调色（#rrggbb）"/>
               <Button Grid.Column="1" Content="应用" VerticalAlignment="Bottom" Command="{Binding VM.ApplyAccentCommand}" Classes="AccentButtonStyle"/>
-              <Border Grid.Column="2" Width="34" Height="34" CornerRadius="6" VerticalAlignment="Bottom" Background="{Binding local:Ui.AccentBrush(VM.AccentDisplay)}" BorderBrush="{DynamicResource DtBorderBrush}" BorderThickness="1"/>
+              <Border Grid.Column="2" Width="34" Height="34" CornerRadius="6" VerticalAlignment="Bottom" Background="{Binding VM.AccentDisplay, Converter={x:Static local:UiConverters.AccentBrush}}" BorderBrush="{DynamicResource DtBorderBrush}" BorderThickness="1"/>
             </Grid>
             <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.AccentInvalid}" IsClosable="False" Title="颜色格式不对" Message="应为 #rrggbb，例如 #a34b2a。"/>
           </StackPanel>
@@ -117,7 +117,7 @@
                         </TextBlock>
                         <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Home}" TextTrimming="CharacterEllipsis"/>
                       </StackPanel>
-                      <TextBlock Grid.Column="2" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding local:Ui.ToolAvailableText(Available)}" Foreground="{Binding local:Ui.ToolAvailableBrush(Available)}"/>
+                      <TextBlock Grid.Column="2" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Available, Converter={x:Static local:UiConverters.ToolAvailableText}}" Foreground="{Binding Available, Converter={x:Static local:UiConverters.ToolAvailableBrush}}"/>
                     </Grid>
                   </Border>
                 </DataTemplate>
@@ -250,4 +250,16 @@
       </ScrollViewer>
     </Grid>
   </Border>
+  <UserControl.Resources>
+    <local:UiLocalTimeConverter x:Key="UiLocalTime"/>
+    <local:UiRequirementStatusConverter x:Key="UiRequirementStatus"/>
+    <local:UiPackageStateConverter x:Key="UiPackageState"/>
+    <local:UiPackageStateBrushConverter x:Key="UiPackageStateBrush"/>
+    <local:UiAvailabilityTextConverter x:Key="UiAvailabilityText"/>
+    <local:UiDigest12Converter x:Key="UiDigest12"/>
+    <local:UiToolAvailableTextConverter x:Key="UiToolAvailableText"/>
+    <local:UiToolAvailableBrushConverter x:Key="UiToolAvailableBrush"/>
+    <local:UiStatusBrushConverter x:Key="UiStatusBrush"/>
+    <local:UiAccentBrushConverter x:Key="UiAccentBrush"/>
+  </UserControl.Resources>
 </UserControl>

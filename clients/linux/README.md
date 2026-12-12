@@ -96,3 +96,27 @@ self-contained publish）在 WSL 内对跑：
   （本次冒烟中发现并修复：此前恒打印 Windows 管道名，Linux 上误导排障）
 
 未覆盖（留待真机桌面）：客户端窗口 UI 冒烟、三档窗口尺寸实测、敏感操作审计。
+
+## GUI 冒烟（2026-12-12，WSLg + Windows 桌面实测）
+
+`DevToolbox.App`（linux-x64 self-contained publish）经 WSLg 在 Windows 桌面渲染成功：
+
+- 窗口存活（进程常驻，非会话内闪退）；chrome-bar + rail + stage 壳层渲染
+- 服务进程被客户端自动拉起（`dev-toolbox serve`），`service.hello` 握手
+  `kind=client version=0.2.0` 一次通过
+- **RuntimeSettingsPage 全页渲染正常**（发现与登记 / DevSwitch 迁移区块 /
+  运行时条目表头 / 确认导入流）——该页正是首轮 GUI 冒烟的崩溃点，
+  修复函数绑定后渲染通过
+- 运行期 0 Unhandled 异常
+
+**GUI 冒烟揪出并修复的三处缺陷**（首轮 14/14 方法冒烟覆盖不到 UI 层）：
+1. WinUI x:Bind 函数绑定（`{Binding local:Ui.X(args)}`，20 处）→ Avalonia
+   `IValueConverter` 资源 / `!` 取反 / `x:Static`（规则已入 converter）
+2. 页内联 `ContentDialog` → `Window` 嵌套非法（TopLevel 不能作子元素）→
+   删除死代码块，改用独立 Window `ShowDialog`（converter 规则：RENAME 前整块移除）
+3. rail 壳层 `Grid` 被 converter 包 `Border` 后 code-behind 强转崩溃 →
+   按实际类型解包
+
+修复过程中 converter 增补 6 组规则（函数绑定转换、内联对话框移除、转换器资源
+自动注册、Style Selector 化保留 x:Key、StackPanel 视觉属性剥离、NumberBox/
+MenuFlyoutSeparator/MenuItem.Text 等 WinUI 专有映射），移植工具具备可重复执行性。
