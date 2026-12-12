@@ -141,7 +141,16 @@ func (s *Service) Serve(ctx context.Context) error {
 	// 监听就绪即处于「零出口」状态：空闲宽限立即计时；首个握手连接
 	// 取消之（§4.2 ready --refs=0--> idle-exiting；PRD §10 规则 8）。
 	s.lifecycle.evaluateIdle()
-	s.debugf("listening on %s", s.opts.PipeName)
+	// 诊断日志显示真实端点：Windows 为管道名，Linux 为 socket 路径
+	// （此前恒打印 PipeName，Linux 上误导排障——D-LNX-2）。
+	endpoint := s.opts.PipeName
+	// 类型switch（listenPipe 在各平台返回具体监听器类型，非接口）
+	if d, ok := ln.(endpointDescriber); ok {
+		if ep := d.Endpoint(); ep != "" {
+			endpoint = ep
+		}
+	}
+	s.debugf("listening on %s", endpoint)
 	acceptErrs := make(chan error, 1)
 	go func() {
 		for {

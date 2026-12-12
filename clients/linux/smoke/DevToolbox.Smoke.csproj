@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Linux 侧真实 RPC 往返冒烟（specs 验收清单第 3 项）：连真实 dev-toolbox serve，
+    逐域调用只读方法，输出每项 PASS/FAIL 与稳定码。只读方法集合，不改用户状态。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>DevToolbox.Smoke</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DevToolbox.Smoke</AssemblyName>
+    <!-- 自包含 linux-x64：WSL 里没有 .NET 运行时也能跑 -->
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\DevToolbox.Client.Core\DevToolbox.Client.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -112,6 +112,9 @@ func (l *unixListener) Accept() (io.ReadWriteCloser, error) {
 
 func (l *unixListener) Close() error { return l.ln.Close() }
 
+// Endpoint 返回本监听端的 socket 绝对路径（诊断与错误消息用，D-LNX-2）。
+func (l *unixListener) Endpoint() string { return l.path }
+
 // listenPipe 在 Unix domain socket 上监听（D-LNX-1~4）。
 //
 // 单实例语义：net.Listen 对已存在的 socket 文件返回 EADDRINUSE，此时先

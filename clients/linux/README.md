@@ -77,3 +77,22 @@ NDJSON 帧协议（往返/顺序/超限/EOF/空行）、主题归一化。**39/3
 - 对真实 Go 服务的 RPC 往返冒烟（启动 `dev-toolbox serve` 后逐域跑通）；客户端窗口尺寸实测。
 - Linux 打包链（`tools/packaging/build-linux-packages.sh` 的 GUI 依赖行按 Avalonia 运行时重写）。
 - release.yml 的 Linux 目标恢复（GUI + CLI）。
+
+## 真实链路冒烟（2026-12-12，WSL2 Ubuntu-24.04 真内核实测）
+
+交叉编译 `dev-toolbox serve`（linux/amd64）与自包含冒烟客户端（`smoke/`，linux-x64
+self-contained publish）在 WSL 内对跑：
+
+- **14/14 方法往返 PASS**：service.hello（frame=1 compat=compatible）/ app.info /
+  settings.get / settings.toolStatuses / project.list / runtime.getUserState /
+  git.listProfiles / git.keyList / git.bootstrap / git.scanRepos / runtime.discover /
+  runtime.install.options / channel.subscribe / channel.unsubscribe
+- **稳定业务错误也正确传达**：git.keyList 未带 keyType → `GIT_KEYGEN_PARAMS_INVALID`
+  （证明 error.data.code 在链路上完好）
+- **权限实证**：socket 文件 `600`、目录 `700`（D-LNX-3）
+- **单实例实证**：第二实例打印 `dev-toolbox service already running` 并**退出码 0**秒退，
+  首实例不受影响（D-LNX-4）
+- **诊断日志**：`listening on /home/<user>/.local/state/dev-toolbox/service.sock`
+  （本次冒烟中发现并修复：此前恒打印 Windows 管道名，Linux 上误导排障）
+
+未覆盖（留待真机桌面）：客户端窗口 UI 冒烟、三档窗口尺寸实测、敏感操作审计。

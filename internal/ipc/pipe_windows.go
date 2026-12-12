@@ -68,7 +68,8 @@ func createPipeInstance(name string, sa *windows.SecurityAttributes, firstInstan
 }
 
 // listenPipe 创建监听端首实例；管道已存在返回 ErrAlreadyRunning。
-func listenPipe(name string) (*pipeListener, error) {
+// 返回 listener 接口（与另两个平台一致，便于 Serve 层做端点自述断言）。
+func listenPipe(name string) (listener, error) {
 	sid, err := currentUserSID()
 	if err != nil {
 		return nil, fmt.Errorf("resolve current user sid: %w", err)

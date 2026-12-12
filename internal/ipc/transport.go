@@ -24,3 +24,9 @@ type listener interface {
 type pipeDisconnecter interface {
 	Disconnect() error
 }
+
+// endpointDescriber：监听端可自述真实端点（Windows=管道名，Linux=socket 路径）。
+// 仅供诊断日志与错误消息使用（D-LNX-2）。
+type endpointDescriber interface {
+	Endpoint() string
+}
