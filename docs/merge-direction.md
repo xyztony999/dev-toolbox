@@ -39,7 +39,7 @@
 
 ### 第二批：可靠应用与兼容迁移
 
-从项目视图打开指定上下文的终端/子进程；多个项目同时运行时互不切换全局默认。PowerShell/cmd/Git Bash/Linux shell 分别设计并验证。
+从项目视图打开指定上下文的终端/子进程；多个项目同时运行时互不切换全局默认。终端探测当前只覆盖 Windows（PowerShell / cmd / Git Bash；internal/session/terminal.go 的 GOOS 分支），非 Windows 平台仅保留编译桩与通用启动路径（sys_other.go）——未验证、也暂无交付面，待 Linux 桌面客户端立项时再补齐。
 
 GUI 不能改变已有父 shell 的环境；shim 能力和 JAVA_HOME 等会话环境刷新分别展示，不承诺“所有已开程序立即生效”。项目一键应用先计划、后执行，结果逐步记录；跨 Git/配置/安装过程不宣称原子事务，部分失败有可重试与尽力回退的明确边界。
 
