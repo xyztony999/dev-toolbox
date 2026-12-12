@@ -202,6 +202,10 @@
 | A-4 | codegen NRE 规避 | WinUI3 §10 两处规避（classic Binding / ComboBox 替代 RadioButton）在本平台不需要，绑定可全功能使用 |
 | A-5 | 文件选择器 | FolderPicker/FileSavePicker → `TopLevel.StorageProvider` 三 API |
 | A-6 | 跟随系统监听 | `UISettings` → Avalonia 平台设置等价物（实现期核对并备案实际 API） |
+| A-7 | 壳层 stage | WinUI3 `Frame.Navigate` → `ContentControl` + CurrentPage 切换（Avalonia 无 Frame） |
+| A-8 | 剪贴板 | WinRT `DataPackage` → `TopLevel.Clipboard.SetTextAsync` |
+| A-9 | 单实例 | 命名 Mutex（Windows `Local\` 语义在 Linux 不可移植） |
+| A-10 | **Java 图标特例** | 原 Vue `RuntimeMark.vue` 的 java 分支（手绘咖啡杯 5 元素）移植时遗漏 → 回退首字母「J」（用户实测）。已在 RuntimeMark.axaml.cs 按原版 5 元素等价补齐（蒸汽×3 橙描边+杯身蓝+把手蓝描边+咖啡橙+托盘蓝） |
 
 **逐条核查说明**：FX 逐条清单源文件未随 payload 分发；本阶段执行其九个维度自查（§1~§16 按维组织），逐条核查由 Gate 1 validation skill 汇总执行，如实标注**本阶段未逐条运行**（与 WinUI3 侧 W5 备案同口径）。
 
