@@ -58,106 +58,15 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>rail 按钮点击（旧 .rail-btn @click="view = ..." 语义）。</summary>
-    private void OnRailClick(object sender, RoutedEventArgs e)
+    /// <summary>rail 选中（RadioButton checked = 旧 .rail-btn.on 语义；视觉由样式驱动）。</summary>
+    private void OnRailCheck(object? sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: string tag })
+        if (sender is RadioButton { Tag: string tag })
         {
             NavigateToCore(tag);
         }
     }
 
-    /// <summary>
-    /// 解析主题词典画刷：按窗口当前变体查找，Default 兜底。
-    /// 此前 Resources["key"] 顶层索引不搜索 ThemeDictionaries，恒返回 null——
-    /// 点击 rail 后 Foreground/Stroke 被清 null，按钮整体隐形（用户实测）。
-    /// </summary>
-    private Brush? ThemedBrush(string key)
-    {
-        var app = Application.Current;
-        if (app is null)
-        {
-            return null;
-        }
-        if (app.Resources.TryGetResource(key, ActualThemeVariant, out var v) && v is Brush b1)
-        {
-            return b1;
-        }
-        if (app.Resources.TryGetResource(key, ThemeVariant.Default, out var v2) && v2 is Brush b2)
-        {
-            return b2;
-        }
-        return null;
-    }
-
-    /// <summary>刷新 rail 选中态：选中项=accent 左竖条 + rail-on 底色 + accent-strong 文字（旧 .rail-btn.on）。</summary>
-    private void UpdateRailSelection(string tag)
-    {
-        // converter 给带视觉属性的 Grid 包了 Border（Avalonia Grid 无 Border*/Padding），
-        // ContentHost.Children[0] 可能是 Border(Grid) 或直接 Grid——按实际类型解包。
-        var railHost = ContentHost.Children[0];
-        var rail = railHost switch
-        {
-            Border b when b.Child is Grid g => g,
-            Grid g => g,
-            _ => null,
-        };
-        if (rail is null)
-        {
-            return;
-        }
-        foreach (var child in rail.Children)
-        {
-            if (child is not Button button || button.Tag is not string buttonTag)
-            {
-                continue;
-            }
-            var on = buttonTag == tag;
-            button.Background = on
-                ? ThemedBrush("DtRailOnBrush")
-                : new SolidColorBrush(Colors.Transparent);
-            button.Foreground = on
-                ? ThemedBrush("DtAccentStrongBrush")
-                : ThemedBrush("DtRailInkBrush");
-            // 自绘 SVG 图标（rail 五项均为 Viewbox+Path）同步颜色：
-            // 描边图标设 Stroke；fill 圆点（关于页 info 的 dot）设 Fill；TextBlock 随 Foreground 自动继承
-            SyncIconBrushes(button, button.Foreground);
-            // 旧 .rail-btn.on::before：左侧 2px accent 竖条（top/bottom 12 内缩），首次选中时注入，之后只切可见性
-            if (button.Content is Border wrap && wrap.Child is Grid hostB)
-            {
-                if (hostB.Children.Count == 2 && hostB.Children[0] is Border barB)
-                {
-                    barB.IsVisible = on;
-                }
-            }
-            else if (button.Content is Grid host)
-            {
-                if (host.Children.Count == 2 && host.Children[0] is Border bar)
-                {
-                    bar.IsVisible = on;
-                }
-            }
-            else
-            {
-                var grid = new Grid();
-                var bar = new Border
-                {
-                    Width = 2,
-                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Stretch,
-                    HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left,
-                    Margin = new Thickness(-6, 12, 0, 12),
-                    CornerRadius = new CornerRadius(2),
-                    Background = (IBrush)Application.Current!.Resources["DtAccentBrush"]!,
-                    IsVisible = on,
-                };
-                grid.Children.Add(bar);
-                var content = button.Content;
-                button.Content = null;
-                grid.Children.Add((Control)content!);
-                button.Content = grid;
-            }
-        }
-    }
 
     private void NavigateToCore(string tag)
     {
@@ -186,7 +95,17 @@ public sealed partial class MainWindow : Window
             fe.DataContext = fe;
         }
         RootFrame.Content = page;
-        UpdateRailSelection(tag);
+        // rail 同步：IsChecked 驱动 :checked 样式（背景/文字），选中栏可见性随 IsChecked
+        RailProjects.IsChecked = tag == "projects";
+        RailRuntime.IsChecked = tag == "runtime";
+        RailGit.IsChecked = tag == "git";
+        RailSettings.IsChecked = tag == "settings";
+        RailAbout.IsChecked = tag == "about";
+        BarProjects.IsVisible = tag == "projects";
+        BarRuntime.IsVisible = tag == "runtime";
+        BarGit.IsVisible = tag == "git";
+        BarSettings.IsVisible = tag == "settings";
+        BarAbout.IsVisible = tag == "about";
         ChromePlace.Text = tag switch
         {
             "runtime" => "运行时",
