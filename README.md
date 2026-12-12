@@ -50,7 +50,7 @@
 预构建产物见 [Releases](https://github.com/xyztony999/dev-toolbox/releases)：
 
 - **Windows 桌面客户端**：Inno Setup 安装包（用户级安装、无需管理员、不改 PATH、不自动执行配置）或便携版 zip。
-- **Linux 桌面客户端（Avalonia）**：Debian/Ubuntu 的 deb 与 Fedora/RHEL 的 rpm，或 tar.gz 便携包（自包含，含桌面客户端与静态 CLI）；安装后命令行为 `dev-toolbox`、桌面入口为 `dev-toolbox-gui`。
+- **Linux 桌面客户端（Avalonia）**：Debian/Ubuntu 的 deb，或 tar.gz 便携包（自包含，含桌面客户端与静态 CLI）；安装后命令行为 `dev-toolbox`、桌面入口为 `dev-toolbox-gui`（rpm 暂不提供，Fedora/RHEL 可用 tar.gz）。
 - 全部产物附 SHA256SUMS 校验和。
 
 ## 构建

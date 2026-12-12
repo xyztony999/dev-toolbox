@@ -157,7 +157,7 @@ jobs:
         shell: bash
         run: |
           cd release
-          sha256sum *.zip *.exe *.tar.gz *.deb *.rpm > SHA256SUMS.txt
+          sha256sum *.zip *.exe *.tar.gz *.deb > SHA256SUMS.txt
       - name: 创建 Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -169,7 +169,7 @@ jobs:
 
           ### 下载说明
           - **Windows 桌面客户端**：\`dev-toolbox-gui-*-windows-amd64-setup.exe\`（用户级安装，无需管理员；不修改 PATH、不自动执行任何配置）。便携版用 \`dev-toolbox-gui-*-windows-amd64.zip\`（内含同名静态 CLI）。
-          - **Linux 桌面客户端（Avalonia）**：Debian/Ubuntu 用 \`dev-toolbox-gui_*_<架构>.deb\`，Fedora/RHEL 用 \`dev-toolbox-<版本>-1.<架构>.rpm\`（GUI rpm 暂不打包），或 \`dev-toolbox-<版本>-linux-<架构>.tar.gz\` 便携包；安装包含桌面客户端与静态 CLI（自包含，系统依赖仅 X11/fontconfig 层）。
+          - **Linux 桌面客户端（Avalonia）**：Debian/Ubuntu 用 \`dev-toolbox-gui_*_<架构>.deb\`（含桌面客户端与静态 CLI，自包含），或 \`dev-toolbox-<版本>-linux-<架构>.tar.gz\` 便携包；rpm 暂不提供，Fedora/RHEL 可用 tar.gz。
           - \`SHA256SUMS.txt\`：全部产物的 SHA-256 校验和。
 
           完整变更见下方 commits；设计与验证报告见仓库 workspace/。"

@@ -50,7 +50,7 @@ Driven by the ai-project-engine pipeline: design → Gate 1 → implement → Ga
 Prebuilt artifacts: [Releases](https://github.com/xyztony999/dev-toolbox/releases)
 
 - **Windows desktop client**: Inno Setup installer (per-user, no admin, no PATH edits, no auto config) or portable zip.
-- **Linux desktop client (Avalonia)**: deb (Debian/Ubuntu) or rpm (Fedora/RHEL), or portable tar.gz (self-contained; ships the desktop client and the static CLI). Commands install as `dev-toolbox` (CLI) and `dev-toolbox-gui` (desktop).
+- **Linux desktop client (Avalonia)**: deb (Debian/Ubuntu) or portable tar.gz (self-contained; ships the desktop client and the static CLI). Commands install as `dev-toolbox` (CLI) and `dev-toolbox-gui` (desktop); rpm not provided for now (Fedora/RHEL can use the tar.gz).
 - All artifacts ship with SHA256SUMS.
 
 ## Build
