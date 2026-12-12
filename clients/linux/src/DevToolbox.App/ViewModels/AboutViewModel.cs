@@ -29,8 +29,11 @@ public sealed partial class AboutViewModel : PageViewModelBase
         }
     }
 
-    /// <summary>宿主行：旧客户端是「Go WebView」，WinUI3 客户端如实标注。</summary>
-    public string HostText => "WinUI3 原生客户端（Windows App SDK）";
+    /// <summary>宿主行：按运行平台如实标注（WinUI3 侧为 Windows App SDK，本侧为 Avalonia）。</summary>
+    public string HostText =>
+        System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Linux)
+            ? "Avalonia 原生客户端（Linux，X11/Wayland）"
+            : "Avalonia 原生客户端";
 
     public Task LoadAsync() => RunExclusiveAsync(async () =>
     {

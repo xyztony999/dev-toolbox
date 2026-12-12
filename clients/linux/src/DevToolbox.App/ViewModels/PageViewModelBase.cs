@@ -76,7 +76,7 @@ public static class ErrorTexts
             var s when s.Contains("GIT_CREDENTIAL_REJECTED", StringComparison.Ordinal)
                 => "凭据没有被接受：请检查 host、用户名、令牌是否填写正确，然后重试",
             var s when s.Contains("GIT_CREDENTIAL_HELPER_UNAVAILABLE", StringComparison.Ordinal)
-                => "本机还没有配置凭据 helper（git config credential.helper），请配置一个（如 Git for Windows 自带的 manager）再试",
+                => "本机还没有配置凭据 helper（git config credential.helper），请配置一个（如 libsecret、store 等）再试",
             var s when s.Contains("CONFIRMATION_REQUIRED", StringComparison.Ordinal) => "这个操作需要确认后才能执行",
             _ => raw,
         };

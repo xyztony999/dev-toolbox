@@ -136,3 +136,14 @@ MenuFlyoutSeparator/MenuItem.Text 等 WinUI 专有映射），移植工具具备
 恒返回 null → Foreground/Stroke 被清空 → 点击任一 rail 按钮后**全部按钮隐形**
 （用户实测）。修复：`ThemedBrush(key)` 经 `TryGetResource(key, ActualThemeVariant)`
 按变体解析，Default 兜底。
+
+## rail 选中态实现说明（2026-12-12 四轮修复）
+
+rail 按钮为 RadioButton（GroupName=DtRail）+ 模板覆写（去 Fluent 圆形指示器）：
+选中态视觉完全由样式驱动——`:checked` 伪类设背景/文字色，内容内 accent 竖条
+`IsVisible` 绑 `IsChecked`。code-behind 只做导航，不操作画刷
+（此前 Resources 顶层索引/TryGetResource 取主题词典画刷两条路都不可靠，已弃用）。
+
+窗口基线：Width=1200/Height=800，MinWidth=1024/MinHeight=680。
+WSLg 不透传 Windows 深色偏好与 DPI 缩放（系统主题解析为 Light、DPI 96）——
+真机 Linux 桌面会跟随系统；深浅色也可在设置页手动切换。

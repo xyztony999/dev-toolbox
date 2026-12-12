@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Views.MainWindow">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Views.MainWindow" Width="1200" Height="800" MinWidth="1024" MinHeight="680">
   <Border Background="{DynamicResource DtPageBackgroundBrush}">
     <Grid x:Name="RootGrid">
       <Grid.Styles>
@@ -16,6 +16,19 @@
           <Setter Property="FontWeight" Value="Medium"/>
           <Setter Property="HorizontalContentAlignment" Value="Center"/>
           <Setter Property="VerticalContentAlignment" Value="Center"/>
+          <!-- 覆写模板去掉 Fluent RadioButton 的圆形指示器（用户实测「奇怪的 radio button」），
+               仅呈现背景+内容；选中态视觉由 :checked 背景与内容内 accent 竖条承载 -->
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Border Background="{TemplateBinding Background}"
+                      CornerRadius="{TemplateBinding CornerRadius}">
+                <ContentPresenter Content="{TemplateBinding Content}"
+                                  Margin="{TemplateBinding Padding}"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center"/>
+              </Border>
+            </ControlTemplate>
+          </Setter>
         </Style>
         <!-- 选中态：纯样式驱动（DynamicResource），code-behind 不再操作画刷 -->
         <Style Selector="RadioButton.DtRailButton:checked">

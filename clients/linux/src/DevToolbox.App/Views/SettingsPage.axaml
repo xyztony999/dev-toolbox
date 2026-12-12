@@ -26,7 +26,7 @@
               <RadioButton GroupName="ThemePref" Content="浅色" IsChecked="{Binding VM.IsThemeLight}"/>
               <RadioButton GroupName="ThemePref" Content="深色" IsChecked="{Binding VM.IsThemeDark}"/>
             </StackPanel>
-            <TextBlock Text="「跟随系统」随 Windows 深浅色自动切换；填自定义强调色后点「应用」即切换为自定义。" Classes="DtMutedText"/>
+            <TextBlock Text="「跟随系统」随系统深浅色自动切换；填自定义强调色后点「应用」即切换为自定义。" Classes="DtMutedText"/>
             <Grid Margin="0,4,0,0">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="260"/>
