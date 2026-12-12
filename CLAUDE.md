@@ -1,6 +1,6 @@
 # DevToolbox
 
-多技术栈项目开发环境与 Git 身份管理工具箱。技术路线：Go 共用核心 + Go WebView + Vue 3 + TypeScript + Ant Design Vue。
+多技术栈项目开发环境与 Git 身份管理工具箱。技术路线：Go 共用核心 + Windows 桌面客户端（WinUI3，位于 clients/windows）；旧 Go WebView 宿主与 Vue 前端已移除，本仓不提供 Linux。
 
 初始化依据和范围见 `README.md`、`docs/project-inventory.md`、`docs/merge-direction.md`。Profile 绑定节由 engine-cli use/off 维护。
 

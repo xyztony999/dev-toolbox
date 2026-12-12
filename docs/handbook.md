@@ -19,9 +19,7 @@
 
 | 文件 | 说明 |
 |------|------|
-| Windows 安装包 / 便携 zip | 装到当前用户，不改 PATH，也不自动改系统配置 |
-| Linux 桌面 tar.gz / deb | 需要系统里有 `libwebkit2gtk-4.1` |
-| Linux 命令行 deb / rpm / tar.gz | 依赖 `git` |
+| Windows 安装包 / 便携 zip | 装到当前用户，不改 PATH，也不自动改系统配置（桌面客户端为 Windows 原生 WinUI3 应用） |
 
 下载后对照同目录的 `SHA256SUMS` 校验一下。
 

@@ -1,6 +1,6 @@
 # DevToolbox 项目指令
 
-本仓是 Go 核心 + Go WebView + Vue 3 + TypeScript + Ant Design Vue 的新产品。当前处于初始化与设计准备阶段。
+本仓是 Go 核心 + Windows 桌面客户端（WinUI3，位于 clients/windows）的新产品；旧 Go WebView 宿主与 Vue 前端已移除，本仓不提供 Linux。Windows 客户端（clients/windows）已交付并通过 Gate 1/2。
 
 ## 引擎入口
 

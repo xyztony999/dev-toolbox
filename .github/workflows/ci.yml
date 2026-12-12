@@ -11,19 +11,16 @@ concurrency:
 
 jobs:
   backend:
-    name: Go 核心（gofmt / vet / test）— ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
+    name: Go 核心（gofmt / vet / test）
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: gofmt 检查（仅 Linux 执行，避免换行差异）
-        if: matrix.os == 'ubuntu-latest'
+      # .gitattributes 固定 *.go eol=lf（原「仅 Linux 执行」的换行差异规避已不适用）
+      - name: gofmt 检查
+        shell: bash
         run: test -z "$(gofmt -l internal cmd tools)"
       - name: go vet
         run: go vet ./...

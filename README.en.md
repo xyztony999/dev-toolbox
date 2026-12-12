@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/xyztony999/dev-toolbox?display_name=tag)](https://github.com/xyztony999/dev-toolbox/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)](https://github.com/xyztony999/dev-toolbox/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/xyztony999/dev-toolbox/releases)
 
 **Languages:** [中文](./README.md) · English
 
@@ -16,9 +16,9 @@ Website: https://dev-toolbox.tonyxyz.com
 A toolbox for multi-stack project runtimes and Git identity. Start from a project, see which runtime and which Git identity it should use, then confirm the change explicitly.
 
 - Shared Go application service used by CLI and desktop.
-- Go WebView host (Windows WebView2 / Linux WebKitGTK)—no Electron, and Node is not the Git core.
-- Vue 3 + TypeScript + Ant Design Vue UI, built with Vite and embedded by Go.
-- Driven by the ai-project-engine pipeline: design → Gate 1 → implement → Gate 2 (`profiles/dev-toolbox/workspace/`).
+- Windows desktop client (WinUI3 native app, located at `clients/windows`); the old Go WebView host and Vue frontend are removed; no Linux.
+
+Driven by the ai-project-engine pipeline: design → Gate 1 → implement → Gate 2 (`workspace/`).
 
 ## Capabilities
 
@@ -41,34 +41,29 @@ A toolbox for multi-stack project runtimes and Git identity. Start from a projec
 
 ### Desktop client
 
-- Go WebView2 host + embedded single-file frontend; bridge exposes a whitelist only; async work does not freeze the window.
-- Light / dark theme follows the system; app icon matches brand assets.
+- The Windows desktop client is a .NET WinUI3 XAML native app (`clients/windows`): navigation shell + feature pages (Projects, Runtime, Git Identity, Settings, About, etc.) + embedded regions (RemoteManager, KeygenPanel, ProfileEditorDialog) + light/dark theme.
+- The desktop client and CLI access the same Go service over the named-pipe JSON-RPC channel; the bridge exposes a whitelist only; async work does not freeze the window.
+- Distribution: Inno Setup installer (per-user, no admin, no PATH edits, no auto config) or portable zip.
 
 ## Downloads
 
 Prebuilt artifacts: [Releases](https://github.com/xyztony999/dev-toolbox/releases)
 
-- **Windows desktop**: Inno Setup installer (per-user, no admin, no PATH edits, no auto config) or portable zip.
-- **Linux desktop** (amd64): portable tar.gz and deb; needs system `libwebkit2gtk-4.1` (Ubuntu 24.04+ / recent Fedora).
-- **Linux CLI**: deb (Debian/Ubuntu), rpm (Fedora/RHEL/openSUSE), plus manual tar.gz/zip. Depends on git.
+- **Windows desktop client**: Inno Setup installer (per-user, no admin, no PATH edits, no auto config) or portable zip.
 - All artifacts ship with SHA256SUMS.
 
 ## Build
 
-Requires Go ≥ 1.24, Node (frontend build only), and on Windows MinGW-w64 (CGO) plus WebView2 Runtime.
+Requires Go ≥ 1.24; on Windows, the .NET SDK is also required for the WinUI3 client.
 
 ```powershell
 # Static CLI (no CGO)
 go build -o dist/dev-toolbox.exe ./cmd/dev-toolbox
 
-# Desktop client
-npm --prefix frontend run build:desktop   # writes internal/desktop/ui/index.html
-$env:CGO_ENABLED = '1'                    # needs MinGW-w64 gcc
-go build -tags gui -ldflags="-H windowsgui" -o dist/dev-toolbox-gui.exe ./cmd/dev-toolbox
-
-# Frontend demo mode (mock data, no disk writes)
-npm --prefix frontend install
-npm --prefix frontend run dev
+# Windows desktop client (WinUI3)
+dotnet build clients/windows/src/DevToolbox.App/DevToolbox.App.csproj `
+  -c Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 `
+  -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -p:WindowsPackageType=None
 ```
 
 CLI examples:
@@ -94,18 +89,19 @@ More detail: [Security notes](./docs/security.en.md) · [User handbook](./docs/h
 
 ## Repository layout
 
-- `cmd/` `internal/`: CLI, desktop host, and core (project / runtimecatalog / runtimeinstall / userstate / gitidentity / desktop).
-- `frontend/`: Vue 3 + Ant Design Vue sources and build scripts.
-- `profiles/`: ai-project-engine assets—business knowledge, D0–D4 design, Gate reports, module index.
+- `cmd/` `internal/`: CLI and core (project / runtimecatalog / runtimeinstall / userstate / gitidentity / ipc / session).
+- `clients/`: Windows WinUI3 desktop client (`clients/windows`).
+- `profiles/`: ai-project-engine assets—business knowledge (business / design / service / architecture), profile contracts and doc-center data, plus the historical design archive of the Oct–Nov 2026 modules.
 - `docs/`: handbook, security, merge direction, inventory.
 - `website/`: marketing site (Cloudflare Workers Static Assets).
 - `tools/`: inventory scripts and icon generator.
+- `workspace/`: the active design workspace—D0–D4 design, enum pool and module index ({ws.index}).
 
 ## Origins & acknowledgements
 
 Git identity semantics come from [gitid](https://github.com/xyztony999/gitid); runtime management and download providers from [DevSwitch](https://github.com/xyztony999/devswitch) (same author, MIT). Migration is validated against original sandbox behavior specs; upstream projects stay independent. See [NOTICE](./NOTICE).
 
-Third-party: [webview_go](https://github.com/webview/webview_go) (MIT), [ulikunitz/xz](https://github.com/ulikunitz/xz) (BSD-3-Clause), Vue / Ant Design Vue / Vite (respective licenses).
+Third-party: [ulikunitz/xz](https://github.com/ulikunitz/xz) (BSD-3-Clause).
 
 ## License
 

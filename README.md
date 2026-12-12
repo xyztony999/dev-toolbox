@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/xyztony999/dev-toolbox?display_name=tag)](https://github.com/xyztony999/dev-toolbox/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)](https://github.com/xyztony999/dev-toolbox/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/xyztony999/dev-toolbox/releases)
 
 **语言：** 中文 · [English](./README.en.md)
 
@@ -16,9 +16,9 @@
 多技术栈项目的开发环境与 Git 身份管理工具箱。以项目为入口，把"这个项目用哪套运行时、哪个 Git 身份"变成一眼可见、显式确认的一键操作。
 
 - Go 共用业务核心：CLI 与桌面客户端调用同一应用服务。
-- Go WebView 桌面宿主（Windows WebView2 / Linux WebKitGTK），不用 Electron，也不以 Node 承载最终 Git 核心。
-- Vue 3 + TypeScript + Ant Design Vue 前端，Vite 构建后由 Go 内嵌。
-- 由 ai-project-engine 工程流水线驱动：设计 → Gate 1 → 实现 → Gate 2，设计与验证报告随仓库维护（`profiles/dev-toolbox/workspace/`）。
+- Windows 桌面客户端（WinUI3 原生应用，位于 `clients/windows`）；旧 Go WebView 宿主与 Vue 前端已移除；本仓库不提供 Linux。
+
+由 ai-project-engine 工程流水线驱动：设计 → Gate 1 → 实现 → Gate 2，设计与验证报告随仓库维护（`workspace/`）。
 
 ## 当前能力
 
@@ -41,34 +41,29 @@
 
 ### 桌面客户端
 
-- Go WebView2 宿主 + 内嵌单文件前端；桥接只开放白名单操作，异步执行不冻结窗口。
-- 深浅主题跟随系统；应用图标与品牌同源。
+- Windows 桌面客户端为 .NET WinUI3 XAML 原生应用（`clients/windows`）：导航壳 + 功能页（项目、运行时、Git 身份、设置、关于等）+ 内嵌区（远程管理、密钥面板、配置编辑器）+ 深浅色主题。
+- 桌面客户端与 CLI 经命名管道 JSON-RPC 访问同一 Go 服务；桥接只开放白名单操作，异步执行不冻结窗口。
+- 交付：Inno Setup 安装包（用户级，无需管理员、不改 PATH、不自动执行配置）或便携版 zip。
 
 ## 下载
 
 预构建产物见 [Releases](https://github.com/xyztony999/dev-toolbox/releases)：
 
 - **Windows 桌面客户端**：Inno Setup 安装包（用户级安装、无需管理员、不改 PATH、不自动执行配置）或便携版 zip。
-- **Linux 桌面客户端**（amd64）：tar.gz 便携包与 deb 包，运行依赖系统 `libwebkit2gtk-4.1`（Ubuntu 24.04+/新版 Fedora 原生提供）。
-- **Linux CLI 包**：Debian/Ubuntu 的 deb 与 Fedora/RHEL/openSUSE 的 rpm（依赖 git），另有手动安装的 tar.gz/zip。
 - 全部产物附 SHA256SUMS 校验和。
 
 ## 构建
 
-要求：Go ≥ 1.24、Node（仅前端构建）、Windows 下另需 MinGW-w64（CGO）与 WebView2 Runtime。
+要求：Go ≥ 1.24；Windows 下另需 .NET SDK（WinUI3 客户端）。
 
 ```powershell
 # 静态 CLI（无 CGO 依赖）
 go build -o dist/dev-toolbox.exe ./cmd/dev-toolbox
 
-# 桌面客户端
-npm --prefix frontend run build:desktop   # 生成 internal/desktop/ui/index.html
-$env:CGO_ENABLED = '1'                    # 需 MinGW-w64 的 gcc
-go build -tags gui -ldflags="-H windowsgui" -o dist/dev-toolbox-gui.exe ./cmd/dev-toolbox
-
-# 前端开发模式（演示数据，不触磁盘）
-npm --prefix frontend install
-npm --prefix frontend run dev
+# Windows 桌面客户端（WinUI3）
+dotnet build clients/windows/src/DevToolbox.App/DevToolbox.App.csproj `
+  -c Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 `
+  -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -p:WindowsPackageType=None
 ```
 
 CLI 入口示例：
@@ -94,18 +89,19 @@ dev-toolbox git legacy preview|import
 
 ## 仓库结构
 
-- `cmd/` `internal/`：CLI、桌面宿主与业务核心（project / runtimecatalog / runtimeinstall / userstate / gitidentity / desktop）。
-- `frontend/`：Vue 3 + Ant Design Vue 前端源码与构建脚本。
-- `profiles/`：ai-project-engine 工程资产——业务知识、D0–D4 设计、Gate 报告、模块状态索引。
+- `cmd/` `internal/`：CLI 与业务核心（project / runtimecatalog / runtimeinstall / userstate / gitidentity / ipc / session）。
+- `clients/`：Windows WinUI3 桌面客户端（`clients/windows`）。
+- `profiles/`：ai-project-engine 工程资产——业务知识（business / design / service / architecture 四类）、profile 契约与 doc-center 数据源，以及 2026-10~11 旧模块的历史设计归档。
 - `docs/`：用户手册、安全说明、合并方向与技术栈盘点。
 - `website/`：官网（Cloudflare Workers Static Assets）。
 - `tools/`：静态盘点脚本与应用图标生成器。
+- `workspace/`：现行设计工作区——D0–D4 设计、枚举池与模块状态索引（{ws.index}）。
 
 ## 迁移来源与致谢
 
 本项目的 Git 身份语义来自 [gitid](https://github.com/xyztony999/gitid)，运行时管理与下载 provider 行为来自 [DevSwitch](https://github.com/xyztony999/devswitch)（均为同作者的先行项目，MIT）。迁移以原沙箱行为规格做对比回归，原项目保持独立可用。详见 [NOTICE](./NOTICE)。
 
-第三方依赖：[webview_go](https://github.com/webview/webview_go)（MIT）、[ulikunitz/xz](https://github.com/ulikunitz/xz)（BSD-3-Clause）、Vue/Ant Design Vue/Vite（各自许可）。
+第三方依赖：[ulikunitz/xz](https://github.com/ulikunitz/xz)（BSD-3-Clause）。
 
 ## 许可
 

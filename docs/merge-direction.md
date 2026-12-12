@@ -54,7 +54,7 @@ Rust/rustup/Tauri 与 ARM GCC/Make 检测和已有工具链导入；保留 provi
 - 原有沙箱测试是行为证据；逐能力搬迁并对比，不直接重用原项目“Gate PASS”作为新项目结论。
 - Git 的全量覆盖、配置来源、目录绑定、per-repo 镜像与凭据通道必须保持。
 - 运行时选择、下载 provider、shell hook、环境清理必须分别验证；卸载仅清理本产品拥有且未被用户改写的资产。
-- 静态 CLI 与 GUI 分开构建；Windows WebView2、Linux GTK/WebKitGTK/托盘依赖列入真实矩阵，GUI 产物不能声称完全无系统依赖。
+- 静态 CLI 与 GUI 分开构建；桌面 GUI 为 Windows 原生（WinUI3），依赖 Windows App SDK 运行库；本仓不提供 Linux 分发。
 - 各版本依赖以实施时的实际清单和验证结果锁定；本轮不引入依赖或执行原项目构建/安装。
 
 ## 后续工作

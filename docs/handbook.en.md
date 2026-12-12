@@ -19,9 +19,7 @@ Download from [Releases](https://github.com/xyztony999/dev-toolbox/releases):
 
 | Artifact | Notes |
 |----------|--------|
-| Windows installer / portable zip | Per-user install; no PATH edits; no automatic system config |
-| Linux desktop tar.gz / deb | Needs `libwebkit2gtk-4.1` |
-| Linux CLI deb / rpm / tar.gz | Depends on `git` |
+| Windows installer / portable zip | Per-user install; no PATH edits; no automatic system config (desktop client is a Windows-native WinUI3 app) |
 
 Verify against `SHA256SUMS` in the same release.
 

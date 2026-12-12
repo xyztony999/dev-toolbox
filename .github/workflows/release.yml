@@ -19,8 +19,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: linux, arch: amd64 }
-          - { os: linux, arch: arm64 }
           - { os: windows, arch: amd64 }
           - { os: windows, arch: arm64 }
     steps:
@@ -35,7 +33,7 @@ jobs:
           ext='' ; if [ '${{ matrix.os }}' = windows ]; then ext='.exe'; fi
           CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} \
             go build -trimpath -o "dist/dev-toolbox${ext}" ./cmd/dev-toolbox
-      - name: 打包（Windows 用 zip，Linux 用 tar.gz）
+      - name: 打包（Windows 用 zip）
         shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -43,49 +41,12 @@ jobs:
           mkdir -p "pack/$stage"
           cp -r dist/. "pack/$stage/"
           cp LICENSE NOTICE README.md "pack/$stage/"
-          if [ '${{ matrix.os }}' = windows ]; then
-            (cd pack && 7z a "../${stage}.zip" "$stage")
-          else
-            tar -czf "${stage}.tar.gz" -C pack "$stage"
-          fi
+          (cd pack && 7z a "../${stage}.zip" "$stage")
       - uses: actions/upload-artifact@v4
         with:
           name: cli-${{ matrix.os }}-${{ matrix.arch }}
           path: |
-            dev-toolbox-*.tar.gz
             dev-toolbox-*.zip
-
-  linux-packages:
-    name: Linux 包（deb / rpm）— ${{ matrix.arch }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [amd64, arm64]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: 安装打包工具
-        run: sudo apt-get update && sudo apt-get install -y rpm
-      - name: 交叉编译静态 CLI
-        shell: bash
-        run: |
-          mkdir -p dist
-          CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.arch }} \
-            go build -trimpath -o dist/dev-toolbox ./cmd/dev-toolbox
-      - name: 构建 deb 与 rpm
-        shell: bash
-        run: |
-          chmod +x tools/packaging/build-linux-packages.sh
-          tools/packaging/build-linux-packages.sh "${GITHUB_REF_NAME#v}" ${{ matrix.arch }} dist/dev-toolbox
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux-packages-${{ matrix.arch }}
-          path: |
-            dev-toolbox_*.deb
-            dev-toolbox-*.rpm
 
   gui-windows:
     name: 桌面客户端（安装包 + 便携版）— windows/amd64
@@ -140,7 +101,7 @@ jobs:
 
   release:
     name: 发布 GitHub Release
-    needs: [cli-portable, linux-packages, gui-windows]
+    needs: [cli-portable, gui-windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -152,7 +113,7 @@ jobs:
         shell: bash
         run: |
           cd release
-          sha256sum *.tar.gz *.zip *.exe *.deb *.rpm > SHA256SUMS.txt
+          sha256sum *.zip *.exe > SHA256SUMS.txt
       - name: 创建 Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -164,11 +125,9 @@ jobs:
 
           ### 下载说明
           - **Windows 桌面客户端**：\`dev-toolbox-gui-*-windows-amd64-setup.exe\`（用户级安装，无需管理员；不修改 PATH、不自动执行任何配置）。便携版用 \`dev-toolbox-gui-*-windows-amd64.zip\`（内含同名静态 CLI）。
-          - **Linux CLI 包**：Debian/Ubuntu 用 \`dev-toolbox_*_<架构>.deb\`，Fedora/RHEL/openSUSE 用 \`dev-toolbox-*-1.<架构>.rpm\`（依赖 git）；\`dev-toolbox-*-linux-*.tar.gz\` 为手动安装的便携包。
           - \`SHA256SUMS.txt\`：全部产物的 SHA-256 校验和。
-          - Linux 桌面客户端暂未预构建（依赖 WebKitGTK，需自行构建，见 README）。
 
-          完整变更见下方 commits；设计与验证报告见仓库 profiles/dev-toolbox/workspace/。"
+          完整变更见下方 commits；设计与验证报告见仓库 workspace/。"
           gh release create "$GITHUB_REF_NAME" release/* \
             --title "DevToolbox ${GITHUB_REF_NAME}" \
             --notes "$notes"
