@@ -1,0 +1,118 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" x:Class="DevToolbox.App.Views.RuntimeInstallPage">
+  <ScrollViewer Padding="32,14,32,20">
+    <StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left">
+      <TextBlock Text="获取运行时" Classes="DtPageTitleText"/>
+      <TextBlock Text="选一个运行时和版本，先生成安装计划再看要不要装。安装只登记到本机清单，不切换全局默认，也不改 PATH、注册表或已打开的终端。" Classes="DtMutedText"/>
+      <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
+      <!-- ① 选择 -->
+      <controls:CardGrid>
+        <StackPanel Spacing="10">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox MinWidth="150" ItemsSource="{Binding VM.Options}" SelectedItem="{Binding VM.CurrentOption}" IsEnabled="{Binding local:Ui.NotB(VM.TaskActive)}" PlaceholderText="工具"/>
+            <ComboBox Grid.Column="1" MinWidth="150" ItemsSource="{Binding VM.MirrorItems}" IsEnabled="{Binding local:Ui.NotB(VM.TaskActive)}" PlaceholderText="镜像" SelectedItem="{Binding VM.Mirror}"/>
+            <TextBox Grid.Column="2" Text="{Binding VM.Selector}" IsEnabled="{Binding local:Ui.NotB(VM.TaskActive)}" Watermark="版本或通道"/>
+          </Grid>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding VM.UnsupportedReason}" TextWrapping="Wrap" IsVisible="{Binding VM.HasTextUnsupportedReason}" Classes="DtMutedText"/>
+            <Button Grid.Column="1" Content="查询并预览" Command="{Binding VM.PreviewPlanCommand}" IsEnabled="{Binding VM.CanPreview}" Classes="AccentButtonStyle"/>
+          </Grid>
+        </StackPanel>
+      </controls:CardGrid>
+      <!-- 平台不支持提示 -->
+      <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.HasUnsupported}" IsClosable="False" Title="当前平台不支持所选工具" Message="{Binding VM.UnsupportedReason}"/>
+      <!-- ② 计划卡（plan-card） -->
+      <controls:CardGrid IsVisible="{Binding VM.WhenHasPlan}">
+        <StackPanel Spacing="8">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <controls:RuntimeMark RuntimeName="{Binding VM.PlanTool}" Width="18" Height="18"/>
+              <TextBlock Text="{Binding VM.PlanTitleText}" FontWeight="SemiBold"/>
+            </StackPanel>
+            <Border Grid.Column="1" CornerRadius="4" Padding="6,1" Background="{DynamicResource DtChipBackgroundBrush}" IsVisible="{Binding VM.WhenPlanTargetExists}">
+              <TextBlock Text="目标已存在" FontSize="11"/>
+            </Border>
+          </Grid>
+          <TextBlock Text="{Binding VM.PlanMeta}" Classes="DtMutedText"/>
+          <ListBox ItemsSource="{Binding VM.PlanPackages}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:InstallPackageInfo">
+                <Border Padding="0,4">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="180"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Column="1" Text="{Binding FileName}" Classes="DtCodeText"/>
+                    <TextBlock Grid.Column="2" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="{Binding VM.PlanTargetText}" Classes="DtMutedText"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="放弃" Command="{Binding VM.DropPlanCommand}"/>
+            <Button Content="开始安装" Command="{Binding VM.StartCommand}" IsEnabled="{Binding local:Ui.NotB(VM.PlanTargetExists)}" Classes="AccentButtonStyle"/>
+          </StackPanel>
+        </StackPanel>
+      </controls:CardGrid>
+      <!-- ③ 任务卡（task-card） -->
+      <controls:CardGrid IsVisible="{Binding VM.WhenHasTask}">
+        <StackPanel Spacing="8">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding VM.TaskTitleText}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding VM.TaskStateText}" Classes="DtMutedText"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Content="取消安装" Command="{Binding VM.CancelCommand}" IsVisible="{Binding VM.WhenTaskActive}"/>
+              <Button Content="重新预览" Command="{Binding VM.RetryPreviewCommand}" IsVisible="{Binding VM.WhenCanRetry}"/>
+            </StackPanel>
+          </Grid>
+          <ProgressBar Maximum="100" Value="{Binding VM.ProgressPercent}" IsIndeterminate="{Binding local:Ui.Indeterminate(VM.HasDeterminiteProgress)}" IsVisible="{Binding VM.WhenShowProgress}"/>
+          <TextBlock Text="{Binding VM.ProgressText}" IsVisible="{Binding VM.HasTextProgressText}" Classes="DtMutedText"/>
+          <ListBox ItemsSource="{Binding VM.TaskPackages}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:InstallPackageResult">
+                <Border Padding="0,4">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="180"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Column="1" Text="{Binding local:Ui.PackageState(State)}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding local:Ui.PackageStateBrush(State)}"/>
+                    <TextBlock Grid.Column="2" Opacity="0.8" Text="{Binding ErrorText}" Classes="DtCodeText"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasTaskError}" IsClosable="False" Title="{Binding VM.TaskErrorCode}" Message="{Binding VM.AdviceText}"/>
+          <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.HasPartialText}" IsClosable="False" Title="部分成功" Message="{Binding VM.PartialText}"/>
+        </StackPanel>
+      </controls:CardGrid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

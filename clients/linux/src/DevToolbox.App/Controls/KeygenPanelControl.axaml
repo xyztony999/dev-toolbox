@@ -1,0 +1,142 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" x:Class="DevToolbox.App.Controls.KeygenPanelControl">
+  <StackPanel Spacing="12">
+    <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
+    <controls:NoticeBar Severity="Success" IsOpen="{Binding VM.HasInfoMessage}" Message="{Binding VM.InfoMessage}" IsClosable="True"/>
+    <!-- ══ 生成密钥（旧 drawer mode=generate 区块） ══ -->
+    <controls:CardGrid>
+      <StackPanel Spacing="10">
+        <TextBlock Text="生成密钥" Classes="DtSectionTitleText"/>
+        <!-- 目标档案（页签宿主形态的档案上下文；旧版由抽屉入口注入） -->
+        <ComboBox MinWidth="280" HorizontalAlignment="Left" ItemsSource="{Binding VM.Profiles}" SelectedItem="{Binding VM.SelectedProfile}" PlaceholderText="写入哪个档案"/>
+        <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.GenerateToolMissing}" Message="{Binding VM.GenerateToolMissingText}" IsClosable="False"/>
+        <controls:NoticeBar Severity="Informational" IsOpen="{Binding VM.ShowOpenpgpNameHint}" Message="档案需要姓名和邮箱才能生成 OpenPGP 密钥" IsClosable="False"/>
+        <!-- 密钥类型（D4 §10：keyType ComboBox ssh/openpgp） -->
+        <ComboBox MinWidth="280" HorizontalAlignment="Left" ItemsSource="{Binding VM.KeyTypeChoices}" SelectedItem="{Binding VM.KeyType}" PlaceholderText="密钥类型"/>
+        <!-- 算法 / 有效期 -->
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding VM.AlgorithmChoices}" SelectedItem="{Binding VM.Algorithm}" PlaceholderText="算法"/>
+          <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding VM.ExpiryChoices}" SelectedItem="{Binding VM.Expiry}" IsEnabled="{Binding VM.NotIsSsh}" PlaceholderText="有效期"/>
+        </Grid>
+        <TextBlock Text="SSH 密钥没有到期时间" IsVisible="{Binding VM.IsSsh}" Classes="DtMutedText"/>
+        <!-- 口令（凭据纪律：仅进请求帧，不缓存不落盘） -->
+        <StackPanel Spacing="4">
+          <TextBox MinWidth="280" HorizontalAlignment="Left" Watermark="口令（可留空；不会写入本地存储）" PasswordChar="•"/>
+        </StackPanel>
+        <CheckBox Content="打开提交签名" IsChecked="{Binding VM.EnableGpgSign}"/>
+        <!-- SSH 输出路径（仅 ssh） -->
+        <Grid IsVisible="{Binding VM.IsSsh}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBox Text="{Binding VM.OutputPath}" Watermark="SSH 输出路径"/>
+          <Button Grid.Column="1" Content="浏览…" Click="OnBrowseOutputClick" VerticalAlignment="Bottom"/>
+        </Grid>
+        <!-- 预览盒（旧 .preview-box） -->
+        <Border BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="1" CornerRadius="8" Padding="12" IsVisible="{Binding VM.HasPlan}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="预览" FontWeight="SemiBold"/>
+            <TextBlock Classes="DtMutedText">
+              <Run Text="工具："/>
+              <Run Text="{Binding VM.PlanToolPath}"/>
+            </TextBlock>
+            <ItemsControl ItemsSource="{Binding VM.PlanSteps}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Padding="12,1,0,1" Text="{Binding}" Classes="DtCodeText"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="DtMutedText">
+              <Run Text="口令："/>
+              <Run Text="{Binding VM.PassphraseText}"/>
+            </TextBlock>
+            <TextBlock Classes="DtMutedText">
+              <Run Text="将写入 gpg.format="/>
+              <Run Text="{Binding VM.PlanGpgFormat}"/>
+              <Run Text="，gpgSign="/>
+              <Run Text="{Binding VM.PlanGpgSignText}"/>
+            </TextBlock>
+            <ItemsControl ItemsSource="{Binding VM.PlanWarnings}" IsVisible="{Binding VM.HasPlanWarnings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <controls:NoticeBar Severity="Warning" IsOpen="True" IsClosable="False" Message="{Binding}" Margin="0,2"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasPlanWouldFail}" Message="{Binding VM.PlanWouldFail}" IsClosable="False"/>
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="预览" Command="{Binding VM.PreviewCommand}" IsEnabled="{Binding VM.GenerateNotBusy}"/>
+          <Button Content="生成" Click="OnCreateClick" IsEnabled="{Binding VM.CanGenerate}" Classes="AccentButtonStyle"/>
+        </StackPanel>
+        <!-- 结果盒（旧 .result-box） -->
+        <Border BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="1" CornerRadius="8" Padding="12" IsVisible="{Binding VM.HasResult}">
+          <StackPanel Spacing="6">
+            <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.ResultHasWarning}" Message="{Binding VM.ResultWarningText}" IsClosable="False"/>
+            <TextBlock TextWrapping="Wrap" Classes="DtCodeText">
+              <Run Text="指纹："/>
+              <Run Text="{Binding VM.ResultFingerprint}"/>
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Classes="DtCodeText">
+              <Run Text="公钥路径："/>
+              <Run Text="{Binding VM.ResultPublicKeyPath}"/>
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Classes="DtCodeText">
+              <Run Text="signingKey："/>
+              <Run Text="{Binding VM.ResultSigningKey}"/>
+            </TextBlock>
+          </StackPanel>
+        </Border>
+        <!-- 部分失败：密钥已生成但档案写入失败（D4 §10；重试走 keySelect 路径） -->
+        <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.HasPartialFailure}" Title="密钥已经生成到本机，但写进档案时失败了" Message="可以重试写入档案，或稍后在「选用本机密钥」里手动选用。" IsClosable="False"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding VM.HasPartialFailure}">
+          <Button Content="重试写档案" Click="OnRetryProfileWriteClick" Classes="AccentButtonStyle"/>
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="DtCodeText">
+            <Run Text="{Binding VM.PartialFingerprint}"/>
+          </TextBlock>
+        </StackPanel>
+      </StackPanel>
+    </controls:CardGrid>
+    <!-- ══ 选用本机密钥（旧 drawer mode=select 区块） ══ -->
+    <controls:CardGrid>
+      <StackPanel Spacing="10">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="选用本机密钥" VerticalAlignment="Center" Classes="DtSectionTitleText"/>
+          <Button Grid.Column="1" Content="刷新" Click="OnReloadKeysClick"/>
+        </Grid>
+        <!-- 类型切换（旧 a-tabs OpenPGP/SSH 的等价形态；切类型自动刷新清单） -->
+        <ComboBox MinWidth="280" HorizontalAlignment="Left" ItemsSource="{Binding VM.KeyTypeChoices}" SelectedItem="{Binding VM.SelectKeyType}" PlaceholderText="密钥类型"/>
+        <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.SelectToolMissing}" Message="{Binding VM.SelectToolMissingText}" IsClosable="False"/>
+        <TextBlock TextWrapping="Wrap" Text="未找到可用密钥。可先生成，或检查本机是否已安装 gpg / 是否已有 ~/.ssh 下的公钥。" IsVisible="{Binding VM.ShowKeyEmpty}" Classes="DtMutedText"/>
+        <!-- 旧 .key-list：行=指纹/注释/创建时间 + 选用/复制/导出 -->
+        <ListBox ItemsSource="{Binding VM.Keys}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:LocalKeySummary">
+              <StackPanel Spacing="4">
+                <TextBlock TextWrapping="Wrap" Text="{Binding Fingerprint}" Classes="DtCodeText"/>
+                <TextBlock TextWrapping="Wrap" Text="{Binding UidOrComment}" Classes="DtMutedText"/>
+                <TextBlock Text="{Binding CreatedAt}" Classes="DtMutedText"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Content="选用" Click="OnSelectKeyClick" Classes="AccentButtonStyle"/>
+                  <Button Content="复制" Click="OnCopyKeyClick"/>
+                  <Button Content="导出" Click="OnExportKeyClick"/>
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </controls:CardGrid>
+  </StackPanel>
+</UserControl>

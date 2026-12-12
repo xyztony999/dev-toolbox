@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" x:Class="DevToolbox.App.Controls.ChangeTable">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ChangeHeaderTemplate">
+      <Border Padding="0,4,0,6" BorderBrush="{DynamicResource DtBorderBrush}" BorderThickness="0,0,0,1">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="28"/>
+            <ColumnDefinition Width="3*"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="配置项" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+          <TextBlock Grid.Column="1" Text="当前值" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+          <TextBlock Grid.Column="3" Text="应用后" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="ChangeRowTemplate" x:DataType="models:GitConfigChange">
+      <Border Padding="0,6,0,6" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,0,0,1">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="28"/>
+            <ColumnDefinition Width="3*"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Key}" Classes="DtCodeText"/>
+          <TextBlock Grid.Column="1" Opacity="0.8" Text="{Binding FromText}" Classes="DtCodeText"/>
+          <TextBlock Grid.Column="2" Text="→" HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+          <TextBlock Grid.Column="3" Text="{Binding ToText}" Classes="DtCodeText"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <ContentControl ContentTemplate="{StaticResource ChangeHeaderTemplate}"/>
+    <ListBox x:Name="RowsList" Grid.Row="1" ItemTemplate="{StaticResource ChangeRowTemplate}"/>
+  </Grid>
+</UserControl>

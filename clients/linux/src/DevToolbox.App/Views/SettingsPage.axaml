@@ -1,0 +1,253 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" x:Class="DevToolbox.App.Views.SettingsPage">
+  <Border Padding="32,14,32,20">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <!-- 顶栏 -->
+      <StackPanel Orientation="Vertical" Spacing="4">
+        <TextBlock Text="设置" Classes="DtPageTitleText"/>
+        <TextBlock Text="外观、源项目清单、运行时状态与会话快照。" Classes="DtMutedText"/>
+      </StackPanel>
+      <StackPanel Grid.Row="1" Spacing="8">
+        <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
+        <controls:NoticeBar Severity="Success" IsOpen="{Binding VM.HasInfoMessage}" Message="{Binding VM.InfoMessage}" IsClosable="True"/>
+      </StackPanel>
+      <ScrollViewer Grid.Row="2" Padding="0,4,4,4">
+        <StackPanel Spacing="0" MaxWidth="860" HorizontalAlignment="Left">
+          <!-- 外观 -->
+          <StackPanel Spacing="10">
+            <TextBlock Text="外观" Classes="DtSectionTitleText"/>
+            <StackPanel Spacing="8">
+              <RadioButton GroupName="ThemePref" Content="跟随系统" IsChecked="{Binding VM.IsThemeSystem}"/>
+              <RadioButton GroupName="ThemePref" Content="浅色" IsChecked="{Binding VM.IsThemeLight}"/>
+              <RadioButton GroupName="ThemePref" Content="深色" IsChecked="{Binding VM.IsThemeDark}"/>
+            </StackPanel>
+            <TextBlock Text="「跟随系统」随 Windows 深浅色自动切换；填自定义强调色后点「应用」即切换为自定义。" Classes="DtMutedText"/>
+            <Grid Margin="0,4,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBox Text="{Binding VM.AccentDraft}" Watermark="自定义强调色（#rrggbb）"/>
+              <Button Grid.Column="1" Content="应用" VerticalAlignment="Bottom" Command="{Binding VM.ApplyAccentCommand}" Classes="AccentButtonStyle"/>
+              <Border Grid.Column="2" Width="34" Height="34" CornerRadius="6" VerticalAlignment="Bottom" Background="{Binding local:Ui.AccentBrush(VM.AccentDisplay)}" BorderBrush="{DynamicResource DtBorderBrush}" BorderThickness="1"/>
+            </Grid>
+            <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.AccentInvalid}" IsClosable="False" Title="颜色格式不对" Message="应为 #rrggbb，例如 #a34b2a。"/>
+          </StackPanel>
+          <Border Classes="DtRuleLine"/>
+          <!-- 源项目清单 -->
+          <StackPanel Spacing="10">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Spacing="4">
+                <TextBlock Text="源项目清单" Classes="DtSectionTitleText"/>
+                <TextBlock Text="登记过的项目文件夹会作为扫描与迁移的来源。移除只影响本机设置，不会删磁盘文件。" Classes="DtMutedText"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                  <Run Text="本地 "/>
+                  <Run Text="{Binding VM.LocalProjectCount}"/>
+                  <Run Text=" · 共享 "/>
+                  <Run Text="{Binding VM.SharedProjectCount}"/>
+                </TextBlock>
+                <Button Content="登记源项目" Command="{Binding VM.AddSourceProjectCommand}"/>
+              </StackPanel>
+            </Grid>
+            <ListBox ItemsSource="{Binding VM.SourceProjects}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:SourceProject">
+                  <Border Padding="0,9">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" Classes="DtCodeText"/>
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                          <Run Text="{Binding Binding}"/>
+                          <Run Text=" · "/>
+                          <Run Text="{Binding Label}"/>
+                          <Run Text=" "/>
+                          <Run Text="{Binding Note}"/>
+                        </TextBlock>
+                      </StackPanel>
+                      <Button Grid.Column="1" Content="移除" Click="OnRemoveProjectClick"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+          <Border Classes="DtRuleLine"/>
+          <!-- 运行时工具状态 -->
+          <StackPanel Spacing="10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="运行时工具状态" Classes="DtSectionTitleText"/>
+              <TextBlock Text="本机检测到的运行时；实例管理与全局默认在「运行时」页操作。" Classes="DtMutedText"/>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding VM.ToolStatuses}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:ToolStatus">
+                  <Border Padding="0,9">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:RuntimeMark RuntimeName="{Binding Tool}" Width="18" Height="18"/>
+                        <TextBlock Text="{Binding Tool}" FontWeight="SemiBold"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock FontSize="12" Classes="DtCodeText">
+                          <Run Text="版本 "/>
+                          <Run Text="{Binding Version}"/>
+                          <Run Text=" · 来源 "/>
+                          <Run Text="{Binding Source}"/>
+                        </TextBlock>
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Home}" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding local:Ui.ToolAvailableText(Available)}" Foreground="{Binding local:Ui.ToolAvailableBrush(Available)}"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+          <Border Classes="DtRuleLine"/>
+          <!-- 会话快照 -->
+          <StackPanel Spacing="10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="会话快照" Classes="DtSectionTitleText"/>
+              <TextBlock Text="快照记录本机设置（含源项目与全局选择）的完整状态。导出后可在另一台机器导入，恢复同样的环境。" Classes="DtMutedText"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="导出快照（含本地绑定）" Command="{Binding VM.ExportWithLocalCommand}"/>
+              <Button Content="导出共享快照" Command="{Binding VM.ExportSharedCommand}"/>
+              <Button Content="从文件导入…" Command="{Binding VM.PickImportCommand}"/>
+            </StackPanel>
+            <StackPanel Spacing="8" IsVisible="{Binding VM.HasImportPayload}">
+              <controls:NoticeBar Severity="Informational" IsOpen="True" IsClosable="False" Title="已读入快照文件" Message="{Binding VM.ImportDigestPreview}"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="确认导入" Command="{Binding VM.ConfirmImportSnapshotCommand}" Classes="AccentButtonStyle"/>
+                <Button Content="放弃" Click="OnCancelImportClick"/>
+              </StackPanel>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding VM.Snapshots}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:SnapshotRecord">
+                  <Border Padding="0,9">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Spacing="3">
+                        <TextBlock Classes="DtCodeText">
+                          <Run Text="{Binding SourceDigest}"/>
+                          <Run Text="  "/>
+                          <Run Text="{Binding Label}"/>
+                        </TextBlock>
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                          <Run Text="导入于 "/>
+                          <Run Text="{Binding ImportedAt}"/>
+                          <Run Text=" · 应用 "/>
+                          <Run Text="{Binding Applied}"/>
+                          <Run Text=" · 跳过 "/>
+                          <Run Text="{Binding Skipped}"/>
+                        </TextBlock>
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" FontSize="11" MaxWidth="260" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding BackupPath}"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+          <Border Classes="DtRuleLine"/>
+          <!-- 本机数据 -->
+          <StackPanel Spacing="10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="本机数据" Classes="DtSectionTitleText"/>
+              <TextBlock Text="这些路径由 DevToolbox 管理；Git 配置和系统环境由它们自己的机制解析，本产品不会代改。" Classes="DtMutedText"/>
+            </StackPanel>
+            <controls:CardGrid>
+              <StackPanel Spacing="8">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="数据目录" VerticalAlignment="Center" Classes="DtMutedText"/>
+                  <TextBlock Grid.Column="1" Text="{Binding VM.Info.ConfigDir}" TextTrimming="CharacterEllipsis" Classes="DtCodeText"/>
+                  <Button Grid.Column="2" Content="复制" Tag="{Binding VM.ConfigDir}" Click="OnCopyPathClick"/>
+                </Grid>
+                <Border Classes="DtRuleLine"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="项目清单" VerticalAlignment="Center" Classes="DtMutedText"/>
+                  <TextBlock Grid.Column="1" Text="{Binding VM.Info.ProjectStore}" TextTrimming="CharacterEllipsis" Classes="DtCodeText"/>
+                  <Button Grid.Column="2" Content="复制" Tag="{Binding VM.Info.ProjectStore}" Click="OnCopyPathClick"/>
+                </Grid>
+                <Border Classes="DtRuleLine"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="运行时状态" VerticalAlignment="Center" Classes="DtMutedText"/>
+                  <TextBlock Grid.Column="1" Text="{Binding VM.Info.RuntimeState}" TextTrimming="CharacterEllipsis" Classes="DtCodeText"/>
+                  <Button Grid.Column="2" Content="复制" Tag="{Binding VM.Info.RuntimeState}" Click="OnCopyPathClick"/>
+                </Grid>
+                <Border Classes="DtRuleLine"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="Git 身份目录" VerticalAlignment="Center" Classes="DtMutedText"/>
+                  <TextBlock Grid.Column="1" Text="{Binding VM.Info.GitIdentity}" TextTrimming="CharacterEllipsis" Classes="DtCodeText"/>
+                  <Button Grid.Column="2" Content="复制" Tag="{Binding VM.Info.GitIdentity}" Click="OnCopyPathClick"/>
+                </Grid>
+                <Border Classes="DtRuleLine"/>
+                <StackPanel Orientation="Horizontal" Spacing="18">
+                  <TextBlock FontSize="12">
+                    <Run Text="客户端 "/>
+                    <Run Text="{Binding VM.Info.Version}"/>
+                    <Run Text=" · 扫描器 "/>
+                    <Run Text="{Binding VM.Info.ScanToolVersion}"/>
+                  </TextBlock>
+                  <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                    <Run Text="{Binding VM.Info.Os}"/>
+                    <Run Text=" / "/>
+                    <Run Text="{Binding VM.Info.Arch}"/>
+                  </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                  <Button Content="打开数据目录" Command="{Binding VM.OpenConfigDirCommand}"/>
+                </StackPanel>
+              </StackPanel>
+            </controls:CardGrid>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Border>
+</UserControl>

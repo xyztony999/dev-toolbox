@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Controls.BrandMark">
+  <Viewbox Stretch="Uniform">
+    <Path Width="116" Height="58" Fill="{Binding ForegroundBrush}" HorizontalAlignment="Left">
+      <Path.Data>
+        <GeometryGroup FillRule="EvenOdd">
+          <EllipseGeometry Center="28,28" RadiusX="22" RadiusY="22"/>
+          <EllipseGeometry Center="28,28" RadiusX="10" RadiusY="10"/>
+          <EllipseGeometry Center="28,28" RadiusX="4" RadiusY="4"/>
+          <RectangleGeometry Rect="42,21,62,14"/>
+          <RectangleGeometry Rect="82,30,8,16"/>
+          <RectangleGeometry Rect="96,30,8,20"/>
+        </GeometryGroup>
+      </Path.Data>
+    </Path>
+  </Viewbox>
+</UserControl>

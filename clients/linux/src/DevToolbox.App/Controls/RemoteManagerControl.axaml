@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Controls.RemoteManagerControl">
+  <StackPanel Spacing="12">
+    <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
+    <controls:NoticeBar Severity="Success" IsOpen="{Binding VM.HasInfoMessage}" Message="{Binding VM.InfoMessage}" IsClosable="True"/>
+    <!-- 远程 -->
+    <controls:CardGrid>
+      <StackPanel Spacing="10">
+        <TextBlock Text="Remote 管理" Classes="DtSectionTitleText"/>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBox Text="{Binding VM.RepoPath}" Watermark="仓库路径"/>
+          <Button Grid.Column="1" Content="刷新清单" VerticalAlignment="Bottom" Click="OnReloadClick"/>
+        </Grid>
+        <TextBlock Text="尚未配置 remote" IsVisible="{Binding VM.HasNoRemotes}" Classes="DtMutedText"/>
+        <ListBox ItemsSource="{Binding VM.Remotes}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RemoteRow">
+              <StackPanel Spacing="4">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button Content="改 fetch 地址" Click="OnSetUrlClick"/>
+                    <Button Content="重命名" Click="OnRenameClick"/>
+                    <Button Content="设置镜像推送" Click="OnMirrorClick" IsVisible="{Binding NotMirrorVis}"/>
+                    <Button Content="取消镜像推送" Click="OnUnmirrorClick" IsVisible="{Binding MirrorVis}"/>
+                    <Button Content="删除 remote" Click="OnRemoveClick"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock TextWrapping="Wrap" Classes="DtCodeText">
+                  <Run Text="fetch  "/>
+                  <Run Text="{Binding UrlText}"/>
+                </TextBlock>
+                <TextBlock Opacity="0.85" TextWrapping="Wrap" Text="{Binding PushUrlsText}" IsVisible="{Binding PushUrlsVis}" Classes="DtCodeText"/>
+                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" IsVisible="{Binding AccountVis}">
+                  <Run Text="账号 "/>
+                  <Run Text="{Binding Account}"/>
+                </TextBlock>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Content="+ 新增 Remote" Click="OnAddClick" HorizontalAlignment="Left" Classes="AccentButtonStyle"/>
+      </StackPanel>
+    </controls:CardGrid>
+    <!-- 模态表单（add/setUrl/rename/mirror 共用） -->
+    <controls:CardGrid IsVisible="{Binding VM.DialogCardVis}">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding VM.DialogTitle}" FontWeight="SemiBold"/>
+        <TextBox Text="{Binding VM.FormName}" IsVisible="{Binding VM.DialogField1Vis}" Watermark="名字（字母数字与 . _ -，不含空格）"/>
+        <TextBox Text="{Binding VM.FormUrl}" IsVisible="{Binding VM.DialogField2Vis}" Watermark="fetch 地址（https / ssh / git 协议）"/>
+        <TextBox Text="{Binding VM.FormTo}" IsVisible="{Binding VM.DialogField3Vis}" Watermark="新名字"/>
+        <TextBlock Text="开启后 git push 会同时推送到原目标与镜像地址。" IsVisible="{Binding VM.DialogField2Vis}" Classes="DtMutedText"/>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="{Binding VM.DialogAction}" Click="OnSubmitClick" Classes="AccentButtonStyle"/>
+          <Button Content="取消" Click="OnCancelDialogClick"/>
+        </StackPanel>
+      </StackPanel>
+    </controls:CardGrid>
+    <!-- 凭据（无密文清单；PasswordBox 一次性通道） -->
+    <controls:CardGrid>
+      <StackPanel Spacing="10">
+        <TextBlock Text="凭据账号" Classes="DtSectionTitleText"/>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="160"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBox Text="{Binding VM.CredHost}" Watermark="host（如 github.com）"/>
+          <TextBox Grid.Column="1" Text="{Binding VM.CredUsername}" Watermark="用户名"/>
+          <Button Grid.Column="2" Content="刷新清单" VerticalAlignment="Bottom" Click="OnReloadCredentialsClick"/>
+        </Grid>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBox x:Name="TokenBox" Watermark="访问令牌（粘贴后不会显示也不会保存原文）" PasswordChar="•"/>
+          <Button Grid.Column="1" Content="写入 helper" VerticalAlignment="Bottom" Click="OnCredentialSetClick"/>
+        </Grid>
+        <ListBox ItemsSource="{Binding VM.Credentials}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:CredentialRow">
+              <Border Padding="0,6" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding Name}" Classes="DtCodeText"/>
+                    <TextBlock Text="{Binding Username}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button Content="helper 登录" Tag="{Binding Name}" Click="OnCredentialLoginClick"/>
+                    <Button Content="擦除" Click="OnCredentialRemoveClick"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </controls:CardGrid>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,417 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Views.GitIdentityPage">
+  <Border Padding="32,14,32,20">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <StackPanel Spacing="2">
+        <TextBlock Text="Git 身份" Classes="DtPageTitleText"/>
+        <TextBlock Text="档案、生效范围与仓库审计。" Classes="DtMutedText"/>
+      </StackPanel>
+      <StackPanel Grid.Row="1" Spacing="8">
+        <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
+        <controls:NoticeBar Severity="Success" IsOpen="{Binding VM.HasInfoMessage}" Message="{Binding VM.InfoMessage}" IsClosable="True"/>
+      </StackPanel>
+      <TabControl x:Name="GitTabs" Grid.Row="2" Background="Transparent" SelectionChanged="OnMainTabChanged">
+        <TabControl.Items>
+          <!-- 1 档案 -->
+          <TabItem Header="档案">
+            <ScrollViewer Padding="4,10,4,4">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="收编当前全局身份" Command="{Binding VM.ImportGlobalCommand}"/>
+                  <Button Content="新建档案" Click="OnNewProfileClick" Classes="AccentButtonStyle"/>
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Text="还没有身份档案。点「收编当前全局身份」把现在 git 里的全局身份存成档案，或者「新建档案」。" IsVisible="{Binding VM.NoItemsProfiles}" Classes="DtMutedText"/>
+                <ListBox ItemsSource="{Binding VM.Profiles}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:GitProfile">
+                      <Border Padding="0,10" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <Border Width="36" Height="36" CornerRadius="6" Background="{DynamicResource DtAccentSoftBrush}">
+                            <TextBlock Text="{Binding InitialText}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource DtAccentStrongBrush}"/>
+                          </Border>
+                          <StackPanel Grid.Column="1" Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding Id}" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                              <Run Text="{Binding Name}"/>
+                              <Run Text=" &lt;"/>
+                              <Run Text="{Binding Email}"/>
+                              <Run Text="&gt;"/>
+                            </TextBlock>
+                            <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding MetaText}"/>
+                            <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{Binding ScopeText}"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Content="编辑" Tag="{Binding Id}" Click="OnEditProfileClick"/>
+                            <Button Content="删除" Tag="{Binding Id}" Click="OnRemoveProfileClick"/>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <!-- 2 全局默认（D4 §7.2）：bootstrap.marks.globalId 只读卡 + ComboBox 换档案（applyProfile scope=global，dryRun 预览→confirm 应用） -->
+          <TabItem Header="全局默认">
+            <ScrollViewer Padding="4,10,4,4">
+              <StackPanel Spacing="12">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="当前全局身份" Classes="DtSectionTitleText"/>
+                  <TextBlock Text="{Binding VM.GlobalProfileText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding VM.GlobalProfileHint}" TextWrapping="Wrap" Classes="DtMutedText"/>
+                  <Button Content="更换默认" Click="OnStartGlobalClick" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <StackPanel Spacing="10" IsVisible="{Binding VM.WhenChangingGlobal}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox ItemsSource="{Binding VM.ProfileChoices}" SelectedItem="{Binding VM.GlobalPick}" HorizontalAlignment="Stretch" PlaceholderText="换成哪个档案"/>
+                    <Button Grid.Column="1" Content="预览变更" Command="{Binding VM.PreviewGlobalCommand}" VerticalAlignment="Bottom"/>
+                  </Grid>
+                  <StackPanel Spacing="4" IsVisible="{Binding VM.WhenHasGlobalPreview}">
+                    <TextBlock Text="{Binding VM.GlobalPreviewEmptyText}" TextWrapping="Wrap" Classes="DtMutedText"/>
+                    <TextBlock TextWrapping="Wrap" Text="应用是全量覆盖：档案里没有的受管键会被清除（包括签名、gpg.format、URL 重写）。" Classes="DtMutedText"/>
+                    <ListBox ItemsSource="{Binding VM.GlobalPreview}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:GitConfigChange">
+                          <TextBlock Padding="0,4" TextWrapping="Wrap" Classes="DtCodeText">
+                            <Run Text="{Binding Action}"/>
+                            <Run Text=" "/>
+                            <Run Text="{Binding Key}"/>
+                            <Run Text="："/>
+                            <Run Text="{Binding FromText}"/>
+                            <Run Text=" → "/>
+                            <Run Text="{Binding ToText}"/>
+                          </TextBlock>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="确认更换" Command="{Binding VM.ConfirmGlobalCommand}" IsEnabled="{Binding VM.HasGlobalPreview}" Classes="AccentButtonStyle"/>
+                    <Button Content="取消" Click="OnCancelGlobalClick"/>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <!-- 3 写入仓库（D4 §7.3）：多行路径 + ComboBox 档案 → applyProfile scope=local dryRun 预览（逐仓库 changes）→ confirm 应用 -->
+          <TabItem Header="写入仓库">
+            <ScrollViewer Padding="4,10,4,4">
+              <StackPanel Spacing="10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <ComboBox ItemsSource="{Binding VM.ProfileChoices}" SelectedItem="{Binding VM.RepoApplyId}" HorizontalAlignment="Stretch" PlaceholderText="把哪个档案写进去"/>
+                  <Button Grid.Column="1" Content="浏览…" Command="{Binding VM.BrowseRepoPathCommand}" VerticalAlignment="Bottom"/>
+                </Grid>
+                <TextBox Text="{Binding VM.RepoPathsText}" TextWrapping="Wrap" MinHeight="72" Watermark="仓库路径（可以填多个，用换行或逗号分隔）"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="预览变更" Command="{Binding VM.PreviewRepoCommand}" IsEnabled="{Binding VM.CanPreviewRepo}"/>
+                  <Button Content="应用改动" Command="{Binding VM.ConfirmRepoCommand}" IsEnabled="{Binding VM.CanConfirmRepo}" Classes="AccentButtonStyle"/>
+                  <Button Content="重新选择" Command="{Binding VM.ResetRepoCommand}"/>
+                </StackPanel>
+                <ListBox ItemsSource="{Binding VM.RepoPreview}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:GitApplyTargetResult">
+                      <StackPanel Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Target}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                          <TextBlock Text="{Binding StatusLine}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Changes}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:GitConfigChange">
+                              <TextBlock Padding="0,2" TextWrapping="Wrap" Classes="DtCodeText">
+                                <Run Text="{Binding Action}"/>
+                                <Run Text=" "/>
+                                <Run Text="{Binding Key}"/>
+                                <Run Text="："/>
+                                <Run Text="{Binding FromText}"/>
+                                <Run Text=" → "/>
+                                <Run Text="{Binding ToText}"/>
+                              </TextBlock>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <!-- 4 查询生效身份（D4 §7.4）：effectiveIdentity prompt=true，Git 自身解析，只读展示来源 -->
+          <TabItem Header="查询生效身份">
+            <ScrollViewer Padding="4,10,4,4">
+              <StackPanel Spacing="10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox Text="{Binding VM.QueryPath}" Watermark="仓库或目录路径"/>
+                  <Button Grid.Column="1" Content="浏览…" Click="OnBrowseQueryClick" VerticalAlignment="Bottom"/>
+                </Grid>
+                <Button Content="查询" Command="{Binding VM.LookupCommand}" HorizontalAlignment="Left"/>
+                <StackPanel Spacing="4" IsVisible="{Binding VM.WhenHasEffective}">
+                  <TextBlock Text="{Binding VM.EffectiveTitle}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding VM.EffectiveNote}" TextWrapping="Wrap" Classes="DtMutedText"/>
+                  <ListBox ItemsSource="{Binding VM.EffectiveKeys}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="models:GitKeyOrigin">
+                        <TextBlock Padding="0,4" TextWrapping="Wrap" Classes="DtCodeText">
+                          <Run Text="{Binding Key}"/>
+                          <Run Text=" = "/>
+                          <Run Text="{Binding Value}"/>
+                          <Run Text="（来源："/>
+                          <Run Text="{Binding Source}"/>
+                          <Run Text="）"/>
+                        </TextBlock>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <!-- 5 目录规则（D4 §7.5）：bindProfile 增 / 规则表查+unbindProfile 删 / clearIdentity 清除身份配置 -->
+          <TabItem Header="目录规则">
+            <ScrollViewer Padding="4,10,4,4">
+              <StackPanel Spacing="12">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="绑定新规则" Classes="DtSectionTitleText"/>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="160"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding VM.NewRuleDir}" Watermark="目录路径（它下面的仓库都用这个身份）"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding VM.ProfileChoices}" SelectedItem="{Binding VM.NewRuleProfile}" VerticalAlignment="Bottom" PlaceholderText="档案"/>
+                    <Button Grid.Column="2" Content="浏览…" Command="{Binding VM.BrowseRuleDirCommand}" VerticalAlignment="Bottom"/>
+                  </Grid>
+                  <Button Content="绑定" Command="{Binding VM.BindCommand}" IsEnabled="{Binding VM.CanBind}" HorizontalAlignment="Left" Classes="AccentButtonStyle"/>
+                </StackPanel>
+                <TextBlock Text="{Binding VM.RulesIntro}" TextWrapping="Wrap" Classes="DtMutedText"/>
+                <ListBox ItemsSource="{Binding VM.DirectoryRules}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DirectoryRule">
+                      <StackPanel Spacing="2">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Dir}" TextWrapping="Wrap" Classes="DtCodeText"/>
+                            <TextBlock Text="{Binding ProfileId}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock Text="{Binding WarningLabel}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                          </StackPanel>
+                          <Button Grid.Column="1" Content="解除" Click="OnUnbindClick"/>
+                        </Grid>
+                        <TextBlock Text="{Binding WarningDetail}" TextWrapping="Wrap" IsVisible="{Binding WarningVis}" Classes="DtMutedText"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Spacing="8">
+                  <TextBlock Text="清除身份配置" Classes="DtSectionTitleText"/>
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="范围" VerticalAlignment="Center"/>
+                    <RadioButton Content="仓库本地" GroupName="ClearScope" IsChecked="True" Checked="OnClearScopeLocal"/>
+                    <RadioButton Content="全局" GroupName="ClearScope" Checked="OnClearScopeGlobal"/>
+                  </StackPanel>
+                  <TextBox Text="{Binding VM.ClearPath}" Watermark="仓库路径（范围为仓库本地时用它；全局清除不需要）"/>
+                  <Button Content="清除这里的身份" Click="OnClearIdentityClick" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <!-- 6 扫描与体检（D4 §7.6；W-1 恢复：扫描根保存 git.saveScanRoot confirm + 扫描/收编/审计/体检） -->
+          <TabItem Header="扫描与体检">
+            <ScrollViewer Padding="4,10,4,4">
+              <StackPanel Spacing="12">
+                <!-- 扫描根（git.saveScanRoot confirm：保存后重启继续沿用；扫描只读透传） -->
+                <StackPanel Spacing="10">
+                  <TextBlock Text="扫描根" Classes="DtSectionTitleText"/>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="110"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding VM.ScanRoot}" Watermark="扫描根目录"/>
+                    <NumericUpDown Grid.Column="1" VerticalAlignment="Bottom" Watermark="深度"/>
+                    <Button Grid.Column="2" Content="浏览…" Command="{Binding VM.BrowseScanRootCommand}" VerticalAlignment="Bottom"/>
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="扫描" Command="{Binding VM.ScanCommand}"/>
+                    <Button Content="保存扫描根" Command="{Binding VM.SaveScanRootCommand}" Classes="AccentButtonStyle"/>
+                    <TextBlock Text="保存后重启仍会从上次的范围继续。" VerticalAlignment="Center" Classes="DtMutedText"/>
+                  </StackPanel>
+                </StackPanel>
+                <!-- 扫描结果（git.scanRepos 只读；手配身份可收编） -->
+                <StackPanel Spacing="8" IsVisible="{Binding VM.WhenHasScan}">
+                  <TextBlock FontWeight="SemiBold">
+                    <Run Text="扫描 "/>
+                    <Run Text="{Binding VM.ScanTotal}"/>
+                    <Run Text=" 个仓库"/>
+                  </TextBlock>
+                  <TextBlock TextWrapping="Wrap" Classes="DtMutedText">
+                    <Run Text="本地覆盖 "/>
+                    <Run Text="{Binding VM.ScanWithLocal}"/>
+                    <Run Text="，绑定生效 "/>
+                    <Run Text="{Binding VM.ScanWithIncludeIf}"/>
+                    <Run Text="，缺失 "/>
+                    <Run Text="{Binding VM.ScanMissing}"/>
+                    <Run Text="，手配 "/>
+                    <Run Text="{Binding VM.ScanManual}"/>
+                    <Run Text="，镜像 "/>
+                    <Run Text="{Binding VM.ScanMirrored}"/>
+                  </TextBlock>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="ImportSelectedButton" Content="导入所选" Click="OnImportSelectedClick" IsEnabled="False" Classes="AccentButtonStyle"/>
+                    <TextBlock Text="勾选要收编的手配身份行，先预览将建的档案，确认后才会写入。" VerticalAlignment="Center" TextWrapping="Wrap" Classes="DtMutedText"/>
+                  </StackPanel>
+                  <ListBox x:Name="ScanRowsList" ItemsSource="{Binding VM.ScanRows}" SelectionChanged="OnScanSelectionChanged">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ScanRow">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Relative}" VerticalAlignment="Center" Classes="DtCodeText"/>
+                          <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                          <TextBlock Text="{Binding ExtraText}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+                <!-- 提交审计（git.auditRepo 只读） -->
+                <StackPanel Spacing="10">
+                  <TextBlock Text="提交审计" Classes="DtSectionTitleText"/>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="160"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding VM.AuditRepo}" Watermark="仓库路径"/>
+                    <TextBox Grid.Column="1" Text="{Binding VM.AuditExpect}" Watermark="期望档案 id（可空）"/>
+                    <ToggleSwitch Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,8,0" IsChecked="{Binding VM.AuditStrict}"/>
+                    <Button Grid.Column="3" Content="审计" Command="{Binding VM.AuditCommand}" VerticalAlignment="Bottom"/>
+                  </Grid>
+                  <StackPanel Spacing="4" IsVisible="{Binding VM.WhenHasAudit}">
+                    <TextBlock Text="{Binding VM.AuditRepoPath}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <ListBox ItemsSource="{Binding VM.AuditAuthors}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:GitAuditAuthor">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock VerticalAlignment="Center">
+                              <Run Text="{Binding Name}"/>
+                              <Run Text=" &lt;"/>
+                              <Run Text="{Binding Email}"/>
+                              <Run Text="&gt;"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding AuthorLine}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock TextWrapping="Wrap" Text="{Binding VM.AuditMailmapSuggestion}" IsVisible="{Binding VM.HasTextAuditMailmapSuggestion}" Classes="DtMutedText"/>
+                  </StackPanel>
+                </StackPanel>
+                <!-- Git 体检（git.gitDoctor 只读） -->
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Git 体检" Classes="DtSectionTitleText"/>
+                  <Button Content="开始体检" Command="{Binding VM.DoctorCommand}" HorizontalAlignment="Left"/>
+                  <StackPanel Spacing="4" IsVisible="{Binding VM.WhenHasDoctor}">
+                    <TextBlock Text="{Binding VM.DoctorHookText}" FontWeight="SemiBold"/>
+                    <ListBox ItemsSource="{Binding VM.DoctorFindings}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:GitDoctorFinding">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Level}" FontSize="12" FontWeight="SemiBold" Width="48" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
+                              <Run Text="{Binding Check}"/>
+                              <Run Text="："/>
+                              <Run Text="{Binding Detail}"/>
+                            </TextBlock>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <!-- 7 迁移（D4 §7.7）：legacyPreview 只读探测（进入页签自动触发）→ 预览/sourceDigest → 备份确认 → legacyImport 两步确认 -->
+          <TabItem x:Name="MigrateTab" Header="迁移">
+            <ScrollViewer Padding="4,10,4,4">
+              <StackPanel Spacing="10">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="从 gitid 导入旧档案" Classes="DtSectionTitleText"/>
+                  <TextBlock TextWrapping="Wrap" Text="进入这个页签会自动探测旧 gitid 配置；探测是只读的，不会改动旧文件。" Classes="DtMutedText"/>
+                  <Button Content="重新探测" Command="{Binding VM.PreviewLegacyCommand}" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <StackPanel Spacing="8" IsVisible="{Binding VM.WhenHasLegacy}">
+                  <controls:NoticeBar Severity="Informational" IsOpen="{Binding VM.LegacyMissing}" Message="这台机器上没有发现 gitid 旧档案，不需要迁移。" IsClosable="False"/>
+                  <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.LegacyInvalid}" Message="旧档案来源存在但格式无效，原文件保持不动。" IsClosable="False"/>
+                  <StackPanel Spacing="6" IsVisible="{Binding VM.LegacyValidVis}">
+                    <TextBlock Text="{Binding VM.LegacySourcePath}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding VM.LegacyDigestText}" TextWrapping="Wrap" IsVisible="{Binding VM.LegacyDigestVis}" Classes="DtCodeText"/>
+                    <TextBlock TextWrapping="Wrap" Classes="DtMutedText">
+                      <Run Text="可导入 "/>
+                      <Run Text="{Binding VM.LegacyProfilesCount}"/>
+                      <Run Text=" 个档案，id 冲突 "/>
+                      <Run Text="{Binding VM.LegacyIdConflictsCount}"/>
+                      <Run Text="，重复邮箱 "/>
+                      <Run Text="{Binding VM.LegacyDuplicateEmailsCount}"/>
+                      <Run Text="，备份目录 "/>
+                      <Run Text="{Binding VM.LegacyBackupDirectory}"/>
+                    </TextBlock>
+                    <ListBox ItemsSource="{Binding VM.LegacyProfileLines}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Padding="0,2" TextWrapping="Wrap" Classes="DtCodeText"/>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Button Content="确认导入" Command="{Binding VM.ImportLegacyCommand}" HorizontalAlignment="Left" Classes="AccentButtonStyle"/>
+                  </StackPanel>
+                </StackPanel>
+                <TextBlock Text="{Binding VM.LegacyRecordText}" TextWrapping="Wrap" IsVisible="{Binding VM.WhenHasLegacyRecord}" Classes="DtMutedText"/>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <!-- 8 远程与凭据（RemoteManager 内嵌区，D4 §9） -->
+          <TabItem Header="远程与凭据">
+            <controls:RemoteManagerControl Margin="4,10,4,4"/>
+          </TabItem>
+          <!-- 9 密钥（KeygenPanel 内嵌区，D4 §10） -->
+          <TabItem Header="密钥">
+            <controls:KeygenPanelControl Margin="4,10,4,4"/>
+          </TabItem>
+        </TabControl.Items>
+      </TabControl>
+    </Grid>
+  </Border>
+</UserControl>

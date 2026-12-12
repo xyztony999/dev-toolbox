@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows && !linux
 
 package ipc
 
@@ -8,8 +8,9 @@ import (
 	"time"
 )
 
-// 非 Windows 平台桩（GC-02：无 GUI/桌面依赖泄漏；D1 §1.3——macOS/Linux
-// 仅留架构位不实现）。命名管道服务层仅 Windows 可运行。
+// 非 Windows 且非 Linux 平台桩（GC-02：无 GUI/桌面依赖泄漏；D1 §1.3——
+// macOS 仅留架构位不实现）。命名管道与 Unix socket 服务层均不可运行；
+// Linux 侧的 Unix domain socket 具现见 sock_unix.go（D-LNX-1~9）。
 
 // ErrNamedPipeUnsupported 表示当前平台无命名管道适配器。
 var ErrNamedPipeUnsupported = errors.New("named pipe IPC is implemented on windows only")
@@ -25,10 +26,4 @@ func listenPipe(name string) (listener, error) {
 
 func dialPipe(name string, timeout time.Duration) (io.ReadWriteCloser, error) {
 	return nil, ErrNamedPipeUnsupported
-}
-
-// pipeDisconnecter 的非 Windows 桩：连接层 hangup 路径引用该接口（windows
-// 侧由命名管道实例实现）；其它平台的 rwc 恒为 nil/unsupported，断言不可达。
-type pipeDisconnecter interface {
-	Disconnect() error
 }

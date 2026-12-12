@@ -1,0 +1,272 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Views.RuntimeSettingsPage">
+  <ScrollViewer Padding="32,14,32,20">
+    <StackPanel Spacing="12" MaxWidth="860" HorizontalAlignment="Left">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="2">
+          <TextBlock Text="运行时" Classes="DtPageTitleText"/>
+          <TextBlock Text="安装、默认版本与环境变量。" Classes="DtMutedText"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="获取运行时" Click="OnOpenRuntimeInstallClick"/>
+          <Button Content="刷新" Command="{Binding VM.RefreshCommand}"/>
+        </StackPanel>
+      </Grid>
+      <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
+      <controls:NoticeBar Severity="Success" IsOpen="{Binding VM.HasInfoMessage}" Message="{Binding VM.InfoMessage}" IsClosable="True"/>
+      <!-- 工具 Expander 列表 -->
+      <ItemsControl ItemsSource="{Binding VM.Tools}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ToolRow">
+            <Expander Margin="0,3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:RuntimeMark RuntimeName="{Binding Name}" Width="18" Height="18"/>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding SelectionLabel}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                </Grid>
+              </Expander.Header>
+              <StackPanel Spacing="12">
+                <!-- 版本管理 -->
+                <TextBlock Text="版本管理" Classes="DtSectionTitleText"/>
+                <controls:NoticeBar Severity="Informational" IsClosable="False" IsOpen="{Binding HasNoInstallationRows}" Message="{Binding EmptyText}"/>
+                <ListBox ItemsSource="{Binding InstallationRows}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InstallationRow">
+                      <Border Padding="0,8" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel Spacing="2">
+                            <TextBlock FontWeight="SemiBold">
+                              <Run Text="{Binding ModelRuntime}"/>
+                              <Run Text=" "/>
+                              <Run Text="{Binding DisplayName}"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding ModelLocalHome}" Opacity="0.85" Classes="DtCodeText"/>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <Border Background="{DynamicResource DtChipBackgroundBrush}" CornerRadius="4" Padding="6,1">
+                                <TextBlock Text="{Binding SourceLabel}" FontSize="11"/>
+                              </Border>
+                              <Border CornerRadius="4" Padding="6,1" Background="{DynamicResource DtAccentBrush}" IsVisible="{Binding IsDefaultVis}">
+                                <TextBlock Text="全局默认" FontSize="11"/>
+                              </Border>
+                            </StackPanel>
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Content="设为默认" Click="OnSetDefaultClick" IsEnabled="{Binding CanSetDefault}"/>
+                            <Button Content="{Binding RemoveLabel}" Click="OnRemoveClick"/>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <!-- 环境配置 -->
+                <TextBlock Text="环境配置" Classes="DtSectionTitleText"/>
+                <TextBlock Text="{Binding ConfigNote}" TextWrapping="Wrap" IsVisible="{Binding ConfigNoteVis}" Classes="DtMutedText"/>
+                <controls:NoticeBar Severity="Informational" IsClosable="False" IsOpen="{Binding HasNoConfigRows}" Message="该工具暂无可管理的环境配置。"/>
+                <ItemsControl ItemsSource="{Binding ConfigRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ToolConfigItemRow">
+                      <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
+                          <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                            <Run Text="当前 "/>
+                            <Run Text="{Binding CurrentValue}"/>
+                            <Run Text=" · "/>
+                            <Run Text="{Binding Source}"/>
+                          </TextBlock>
+                        </StackPanel>
+                        <Grid IsVisible="{Binding EditableVis}">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <TextBox Text="{Binding Draft}"/>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Content="预览" Click="OnPreviewConfigClick"/>
+                            <Button Content="应用" Click="OnApplyConfigClick" Classes="AccentButtonStyle"/>
+                            <Button Content="恢复默认" Click="OnUnsetConfigClick" IsEnabled="{Binding HasValue}"/>
+                          </StackPanel>
+                        </Grid>
+                        <TextBlock Opacity="0.8" Text="{Binding PreviewText}" TextWrapping="Wrap" IsVisible="{Binding PreviewTextVis}" Classes="DtCodeText"/>
+                        <TextBlock Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding NoteVis}" Classes="DtMutedText"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Expander>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <!-- 发现与登记 -->
+      <controls:CardGrid Margin="0,6,0,0">
+        <StackPanel Spacing="10">
+          <TextBlock Text="发现与登记" Classes="DtSectionTitleText"/>
+          <TextBlock TextWrapping="Wrap" Text="扫描只读取目录与版本号，不会执行任何工具程序。可以指定目录，也可以留空扫描常用位置。" Classes="DtMutedText"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="160"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Text="{Binding VM.DiscoveryRoot}" Watermark=""/>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding local:Ui.ToolNames()}" SelectedItem="{Binding VM.InspectTool}"/>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+              <Button Content="扫描本机" Command="{Binding VM.DiscoverCommand}"/>
+              <Button Content="检查指定目录" Command="{Binding VM.InspectPathCommand}"/>
+              <Button Content="登记所选" Command="{Binding VM.RegisterCandidatesCommand}" IsEnabled="{Binding local:Ui.HasAny(VM.SelectedCandidateCount)}" Classes="AccentButtonStyle"/>
+            </StackPanel>
+          </Grid>
+          <controls:NoticeBar Severity="Informational" IsClosable="False" IsOpen="{Binding VM.HasScanStatus}" Message="{Binding VM.ScanStatusLabel}"/>
+          <TextBlock Text="尚无待登记候选" IsVisible="{Binding VM.CandidatesVis}" Classes="DtMutedText"/>
+          <ListBox ItemsSource="{Binding VM.Candidates}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:CandidateRow">
+                <Border Padding="0,8" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding Picked}"/>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:RuntimeMark RuntimeName="{Binding ModelTool}" Width="16" Height="16"/>
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Headline}"/>
+                      </StackPanel>
+                      <TextBlock Text="{Binding ModelHome}" Opacity="0.85" Classes="DtCodeText"/>
+                      <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding EvidenceText}"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" CornerRadius="4" Padding="6,1" VerticalAlignment="Center" Background="{DynamicResource DtChipBackgroundBrush}">
+                      <TextBlock Text="{Binding AvailabilityText}" FontSize="11"/>
+                    </Border>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </controls:CardGrid>
+      <!-- DevSwitch 迁移区块（Gate 1 W2 补；D4 §5） -->
+      <controls:CardGrid Margin="0,6,0,0">
+        <StackPanel Spacing="10">
+          <TextBlock Text="从 DevSwitch 迁移" Classes="DtSectionTitleText"/>
+          <TextBlock Text="旧数据全程只读发现，不自动改写；导入前会先备份，旧文件与运行时目录不会被修改。" Classes="DtMutedText"/>
+          <TextBlock Text="{Binding VM.LegacyNotFoundText}" IsVisible="{Binding VM.WhenLegacyMissing}" Classes="DtMutedText"/>
+          <StackPanel Spacing="10" IsVisible="{Binding VM.WhenLegacyFound}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding VM.LegacySourcePath}" Classes="DtCodeText"/>
+                <TextBlock Text="{Binding VM.LegacySourceTag}" Classes="DtMutedText"/>
+              </StackPanel>
+              <Button Grid.Column="1" Content="预览要导入的内容" Command="{Binding VM.PreviewLegacyCommand}" IsEnabled="{Binding VM.LegacyValid}" VerticalAlignment="Center" Classes="AccentButtonStyle"/>
+            </Grid>
+            <controls:NoticeBar Severity="Warning" IsClosable="False" IsOpen="{Binding VM.LegacyInvalid}" Message="当前来源不能导入，请保留旧状态文件并先处理格式问题。"/>
+            <StackPanel Spacing="8" IsVisible="{Binding VM.HasLegacyPreviewVis}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Text="运行时条目" Classes="DtMutedText"/>
+                  <TextBlock Text="{Binding VM.LegacyInstallationsCount}" FontSize="17" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="待重新关联" Classes="DtMutedText"/>
+                  <TextBlock Text="{Binding VM.LegacyUnresolvedCount}" FontSize="17" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Text="重复条目" Classes="DtMutedText"/>
+                  <TextBlock Text="{Binding VM.LegacyDuplicateCount}" FontSize="17" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel Grid.Column="3">
+                  <TextBlock Text="未支持条目" Classes="DtMutedText"/>
+                  <TextBlock Text="{Binding VM.LegacyUnsupportedCount}" FontSize="17" FontWeight="SemiBold"/>
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="{Binding VM.LegacyBackupText}" Classes="DtMutedText"/>
+              <ListBox ItemsSource="{Binding VM.LegacyInstallations}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="models:Installation">
+                    <Border Padding="0,6" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                          <TextBlock FontWeight="SemiBold">
+                            <Run Text="{Binding VersionLine}"/>
+                          </TextBlock>
+                          <TextBlock Text="{Binding LocalHome}" Opacity="0.85" Classes="DtCodeText"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding local:Ui.AvailabilityText(Available)}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Content="确认导入" Command="{Binding VM.ImportLegacyCommand}" VerticalAlignment="Bottom" Classes="AccentButtonStyle"/>
+                <Button Content="取消" VerticalAlignment="Bottom" Click="OnCancelLegacyClick"/>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+          <controls:NoticeBar Severity="Success" IsClosable="False" IsOpen="{Binding VM.HasLegacyImportResult}" Message="{Binding VM.LegacyImportResultText}"/>
+          <ListBox ItemsSource="{Binding VM.LegacyImportRecords}" IsVisible="{Binding VM.HasLegacyImportRecordsVis}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:LegacyImportRecord">
+                <Border Padding="0,6" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding local:Ui.LocalTime(ImportedAt)}" FontWeight="SemiBold"/>
+                      <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                        <Run Text="新建 "/>
+                        <Run Text="{Binding Created}"/>
+                        <Run Text="，关联 "/>
+                        <Run Text="{Binding Linked}"/>
+                        <Run Text="，待处理 "/>
+                        <Run Text="{Binding Unresolved}"/>
+                        <Run Text="，冲突 "/>
+                        <Run Text="{Binding Conflicts}"/>
+                      </TextBlock>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Opacity="0.8" Text="{Binding local:Ui.Digest12(SourceDigest)}" VerticalAlignment="Center" Classes="DtCodeText"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </controls:CardGrid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

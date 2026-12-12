@@ -1,9 +1,10 @@
-//go:build !windows
+//go:build !windows && !linux
 
 package ipc
 
-// 非 Windows 平台会话追踪桩：服务层在这些平台无管道监听器（见
-// pipe_other.go），会话追踪不会被触发；保留编译位。
+// 非 Windows 且非 Linux 平台会话追踪桩：这些平台无 IPC 监听器（见
+// pipe_other.go），会话追踪不会被触发；保留编译位。Linux 侧具现见
+// tracker_unix.go（INV-3 会话优先）。
 type platformSessionTracker struct{}
 
 func newPlatformSessionTracker() SessionTracker { return &platformSessionTracker{} }

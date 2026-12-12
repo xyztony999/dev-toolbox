@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DevToolbox.App.Controls.NoticeBar"
+             IsVisible="{Binding IsOpen, RelativeSource={RelativeSource Self}}">
+  <!--
+    InfoBar 的 Avalonia 等价承载（D4 §0 差异备案 A-3）：Severity 四态
+    （Error/Warning/Informational/Success）+ IsOpen + Message + IsClosable。
+  -->
+  <Border x:Name="Root" Padding="12,8" CornerRadius="6" Margin="0,2"
+          Background="{DynamicResource DtChipBackgroundBrush}"
+          BorderBrush="{DynamicResource DtBorderBrush}" BorderThickness="1">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <Border x:Name="Dot" Grid.Column="0" Width="8" Height="8" CornerRadius="4" Margin="0,6,8,0" />
+      <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+        <TextBlock x:Name="TitleText" Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="13" />
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="13" />
+      </StackPanel>
+      <Button Grid.Column="2" Content="✕" Classes="plain" FontSize="12"
+              IsVisible="{Binding IsClosable, RelativeSource={RelativeSource AncestorType=UserControl}}"
+              Click="OnCloseClicked" />
+    </Grid>
+  </Border>
+</UserControl>

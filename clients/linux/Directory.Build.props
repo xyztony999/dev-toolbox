@@ -1,0 +1,11 @@
+<Project>
+  <!-- 客户端公共构建属性（D1 裁定：clients/linux/ 为 Linux 客户端解决方案根） -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Product>DevToolbox</Product>
+    <Authors>DevToolbox</Authors>
+    <Version>0.2.0</Version>
+  </PropertyGroup>
+</Project>

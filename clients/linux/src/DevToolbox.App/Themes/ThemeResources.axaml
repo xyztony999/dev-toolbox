@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="SystemAccentColor">#00000000</Color>
+      <SolidColorBrush x:Key="DtAccentBrush" Color="#a34b2a"/>
+      <SolidColorBrush x:Key="DtAccentStrongBrush" Color="#75361e"/>
+      <SolidColorBrush x:Key="DtAccentSoftBrush" Color="#e8d6cb"/>
+      <Color x:Key="DtPageBackgroundColor">#00000000</Color>
+      <Color x:Key="DtCardBackgroundColor">#00000000</Color>
+      <Color x:Key="DtChipBackgroundColor">#00000000</Color>
+      <Color x:Key="DtBorderColor">#00000000</Color>
+      <SolidColorBrush x:Key="DtPageBackgroundBrush" Color="#f7f4ee"/>
+      <SolidColorBrush x:Key="DtCardBackgroundBrush" Color="#f3eee4"/>
+      <SolidColorBrush x:Key="DtChipBackgroundBrush" Color="#e7dfd0"/>
+      <SolidColorBrush x:Key="DtBorderBrush" Color="#d9d0c0"/>
+      <SolidColorBrush x:Key="DtBorderSoftBrush" Color="#e4dccb"/>
+      <!-- 左窄 rail（旧 .rail 暖沙）+ 选中底（旧 .rail-btn.on）+ chrome-bar（旧 .chrome-bar） -->
+      <SolidColorBrush x:Key="DtRailBackgroundBrush" Color="#e3dccb"/>
+      <!-- 旧 .rail 语义：rail 底色 / rail-ink 文字 / rail-on 选中底色 -->
+      <SolidColorBrush x:Key="DtRailBrush" Color="#e3dccb"/>
+      <SolidColorBrush x:Key="DtRailInkBrush" Color="#5c5348"/>
+      <SolidColorBrush x:Key="DtRailOnBrush" Color="#fffaf3"/>
+      <SolidColorBrush x:Key="DtChromeBarBrush" Color="#efe8da"/>
+      <SolidColorBrush x:Key="DtPageBackgroundBrush2" Color="#f7f4ee"/>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Default">
+      <Color x:Key="SystemAccentColor">#00000000</Color>
+      <SolidColorBrush x:Key="DtAccentBrush" Color="#e39a6a"/>
+      <SolidColorBrush x:Key="DtAccentStrongBrush" Color="#efb185"/>
+      <SolidColorBrush x:Key="DtAccentSoftBrush" Color="#35302a"/>
+      <Color x:Key="DtPageBackgroundColor">#00000000</Color>
+      <Color x:Key="DtCardBackgroundColor">#00000000</Color>
+      <Color x:Key="DtChipBackgroundColor">#00000000</Color>
+      <Color x:Key="DtBorderColor">#00000000</Color>
+      <SolidColorBrush x:Key="DtPageBackgroundBrush" Color="#1c1a17"/>
+      <SolidColorBrush x:Key="DtCardBackgroundBrush" Color="#23201c"/>
+      <SolidColorBrush x:Key="DtChipBackgroundBrush" Color="#2e2a24"/>
+      <SolidColorBrush x:Key="DtBorderBrush" Color="#3d372f"/>
+      <SolidColorBrush x:Key="DtBorderSoftBrush" Color="#332e27"/>
+      <SolidColorBrush x:Key="DtRailBackgroundBrush" Color="#262119"/>
+      <!-- 旧 .rail 语义（暗色）：rail #181614 / rail ink #b7ab9d / rail on #2c261f -->
+      <SolidColorBrush x:Key="DtRailBrush" Color="#181614"/>
+      <SolidColorBrush x:Key="DtRailInkBrush" Color="#b7ab9d"/>
+      <SolidColorBrush x:Key="DtRailOnBrush" Color="#2c261f"/>
+      <SolidColorBrush x:Key="DtChromeBarBrush" Color="#26211b"/>
+      <SolidColorBrush x:Key="DtPageBackgroundBrush2" Color="#1c1a17"/>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <!-- 卡片 / 分区（旧 .section/.plan-card/.task-card 语义） -->
+  <Thickness x:Key="DtCardPadding">0</Thickness>
+  <CornerRadius x:Key="DtCardCornerRadius">0</CornerRadius>
+  <Style x:Key="DtCardGrid" Selector="Border.DtCardGrid"><!-- 卡片视觉（旧 .section 语义） -->
+    <Setter Property="Background" Value="{DynamicResource DtCardBackgroundBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource DtBorderSoftBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource DtCardCornerRadius}"/>
+    <Setter Property="Padding" Value="{DynamicResource DtCardPadding}"/>
+  </Style>
+  <!-- 页面标题区（旧 .commandbar/.command-title-row 语义） -->
+  <Style x:Key="DtPageTitleText" Selector="TextBlock.DtPageTitleText">
+    <Setter Property="FontSize" Value="21"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="DtSectionTitleText" Selector="TextBlock.DtSectionTitleText">
+    <Setter Property="FontSize" Value="15"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="DtMutedText" Selector="TextBlock.DtMutedText">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <!-- 代码/键值文本（旧 code 样式） -->
+  <Style x:Key="DtCodeText" Selector="TextBlock.DtCodeText">
+    <Setter Property="FontFamily" Value="Consolas, Cascadia Mono, monospace"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <!-- 旧 .linkish（AboutView 来源链接）：普通按钮外观（边框+正常文字色），不是暗色超链接 -->
+  <Style x:Key="DtLinkishButton" Selector="Button.DtLinkishButton">
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource DtBorderBrush}"/>
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="Background" Value="{DynamicResource DtCardBackgroundBrush}"/>
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <!-- 行分隔（旧 .runtime-pref-row/.candidate-row border-top 语义） -->
+  <Style x:Key="DtRuleLine" Selector="Border.DtRuleLine">
+    <Setter Property="BorderBrush" Value="{DynamicResource DtBorderSoftBrush}"/>
+    <Setter Property="BorderThickness" Value="0,1,0,0"/>
+  </Style>
+  <!-- 列表容器：去除选择高亮的纯展示行（表格型列表复用） -->
+  <Style x:Key="DtListNoSelectContainer" Selector="ListBoxItem.DtListNoSelectContainer">
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+</ResourceDictionary>

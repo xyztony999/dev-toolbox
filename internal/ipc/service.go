@@ -9,14 +9,6 @@ import (
 	"time"
 )
 
-// listener 是管道监听器的平台抽象（GC-02：OS 差异经小型适配器隔离）。
-type listener interface {
-	// Accept 阻塞接受一条客户端连接；停机后返回错误。
-	Accept() (io.ReadWriteCloser, error)
-	// Close 关闭监听端（已排队未 Accept 的实例一并释放）。
-	Close() error
-}
-
 // SessionTracker 追踪由服务进程启动的会话终端子进程（INV-3：会话优先）。
 // 平台实现见 tracker_windows.go / tracker_other.go；测试可注入替身
 // （GC-04 依赖注入点）。

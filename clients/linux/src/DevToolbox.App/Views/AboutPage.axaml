@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Views.AboutPage">
+  <ScrollViewer Padding="32,14,32,20">
+    <StackPanel Spacing="12" MaxWidth="640" HorizontalAlignment="Left">
+      <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
+      <controls:CardGrid>
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <controls:BrandMark Width="72" Height="36"/>
+          <StackPanel Spacing="4" VerticalAlignment="Center">
+            <TextBlock Text="{Binding VM.VersionText}" FontSize="18" FontWeight="SemiBold"/>
+            <TextBlock Text="管理项目用哪套运行时、提交用哪个 Git 身份。" Classes="DtMutedText"/>
+          </StackPanel>
+        </StackPanel>
+      </controls:CardGrid>
+      <controls:CardGrid>
+        <StackPanel Spacing="8">
+          <TextBlock Text="这台机器" Classes="DtSectionTitleText"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="96"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="客户端" Classes="DtMutedText"/>
+            <TextBlock Grid.Column="1" Text="{Binding VM.Info.Version}"/>
+            <TextBlock Grid.Row="1" Text="扫描器" Classes="DtMutedText"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding VM.Info.ScanToolVersion}"/>
+            <TextBlock Grid.Row="2" Text="系统" Classes="DtMutedText"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding VM.OsArch}"/>
+            <TextBlock Grid.Row="3" Text="界面宿主" Classes="DtMutedText"/>
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding VM.HostText}"/>
+            <TextBlock Grid.Row="4" Text="数据目录" Classes="DtMutedText"/>
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding VM.Info.ConfigDir}" TextWrapping="Wrap"/>
+            <TextBlock Grid.Row="5" Text="服务进程" Classes="DtMutedText"/>
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding VM.ServiceText}" TextWrapping="Wrap"/>
+          </Grid>
+        </StackPanel>
+      </controls:CardGrid>
+      <controls:CardGrid>
+        <StackPanel Spacing="8">
+          <TextBlock Text="来源" Classes="DtSectionTitleText"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="96"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="仓库" Classes="DtMutedText"/>
+            <Button Grid.Column="1" Content="github.com/xyztony999/dev-toolbox" Click="OnOpenRepoClick" HorizontalAlignment="Left" Classes="DtLinkishButton"/>
+            <TextBlock Grid.Row="1" Text="发布" Classes="DtMutedText"/>
+            <Button Grid.Row="1" Grid.Column="1" Content="Releases" Click="OnOpenReleasesClick" HorizontalAlignment="Left" Classes="DtLinkishButton"/>
+            <TextBlock Grid.Row="2" Text="许可" Classes="DtMutedText"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="MIT"/>
+          </Grid>
+        </StackPanel>
+      </controls:CardGrid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

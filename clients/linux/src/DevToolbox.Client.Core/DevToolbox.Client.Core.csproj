@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DevToolbox Linux 客户端核心层（D3 契约的客户端实现，无 UI 依赖）：
+    Unix domain socket JSON-RPC 客户端（握手/保活/订阅/重连/取消）+ 领域 DTO + 主题归一化。
+    与 Windows 侧（clients/windows/src/DevToolbox.Client.Core）为等价实现而非共享工程
+    ——D1 附录D 裁定（Gate 1 W1 终裁）：OS 差异经小型适配器隔离（GC-02）。
+    目标框架 net8.0：可被 net10.0 的 App 项目引用（向前兼容），且可独立构建与测试。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>DevToolbox.Client.Core</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Description>DevToolbox Linux 客户端核心：Unix domain socket JSON-RPC 客户端层（D3 契约）</Description>
+  </PropertyGroup>
+
+</Project>

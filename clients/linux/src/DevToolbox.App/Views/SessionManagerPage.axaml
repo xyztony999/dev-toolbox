@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" x:Class="DevToolbox.App.Views.SessionManagerPage">
+  <ScrollViewer Padding="32,14,32,20">
+    <StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
+      <StackPanel Spacing="2">
+        <TextBlock Text="会话" Classes="DtPageTitleText"/>
+        <TextBlock TextWrapping="Wrap" Text="按「用户级运行时设置」的全局选择，把 PATH/JAVA_HOME 注入到一个新终端窗口。注入只影响这一个窗口，不修改全局默认，也不改变任何已打开的终端。" Classes="DtMutedText"/>
+      </StackPanel>
+      <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
+      <controls:NoticeBar Severity="Success" IsOpen="{Binding VM.HasResult}" Message="{Binding VM.ResultText}" IsClosable="True"/>
+      <!-- 启动位置与终端 -->
+      <controls:CardGrid>
+        <StackPanel Spacing="10">
+          <TextBlock Text="启动位置与终端" Classes="DtSectionTitleText"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox MinWidth="380" ItemsSource="{Binding VM.PathChoices}" SelectedItem="{Binding VM.Cwd}" IsVisible="{Binding VM.WhenHasChoices}" PlaceholderText="工作目录"/>
+            <TextBox MinWidth="380" Text="{Binding VM.Cwd}" IsVisible="{Binding VM.NotHasChoices}" Watermark="工作目录"/>
+            <Button Grid.Column="1" Content="浏览…" VerticalAlignment="Bottom" Click="OnBrowseClick"/>
+          </Grid>
+          <ComboBox MinWidth="380" ItemsSource="{Binding VM.Terminals}" SelectedItem="{Binding VM.SelectedTerminal}" PlaceholderText="终端类型"/>
+          <Button Content="预览环境" Click="OnPreviewClick"/>
+        </StackPanel>
+      </controls:CardGrid>
+      <!-- 只读环境卡（D4 确认项 6：会话预览=只读环境卡） -->
+      <controls:CardGrid IsVisible="{Binding VM.WhenHasPreview}">
+        <StackPanel Spacing="10">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="运行时注入预览" Classes="DtSectionTitleText"/>
+            <TextBlock Grid.Column="1" Text="{Binding VM.InjectSummary}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+          </Grid>
+          <ListBox ItemsSource="{Binding VM.Preview.Tools}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:SessionToolState">
+                <Border Padding="0,6" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="140"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <controls:RuntimeMark RuntimeName="{Binding Tool}" Width="16" Height="16"/>
+                      <TextBlock Text="{Binding Tool}" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource DtAccentStrongBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="{Binding BinDir}" Opacity="0.8" VerticalAlignment="Center" Classes="DtCodeText"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
+            <Run Text="JAVA_HOME："/>
+            <Run Text="{Binding VM.Preview.JavaHomeText}"/>
+          </TextBlock>
+          <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
+            <Run Text="PATH 前置 "/>
+            <Run Text="{Binding VM.Preview.PathPrepends.Count}"/>
+            <Run Text=" 项"/>
+          </TextBlock>
+          <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
+            <Run Text="Git 身份："/>
+            <Run Text="{Binding VM.GitIdentityText}"/>
+          </TextBlock>
+          <controls:NoticeBar Severity="Warning" IsClosable="False" IsOpen="{Binding VM.HasNoTerminal}" Title="未探测到可用终端" Message="系统需至少存在 PowerShell 或 Git Bash；请先安装后再试。"/>
+          <Button Content="打开终端" Click="OnOpenTerminalClick" IsEnabled="{Binding VM.HasTerminal}" Classes="AccentButtonStyle"/>
+          <TextBlock Text="新窗口由 DevToolbox 直接启动，注入环境在服务端重新求值，不信任界面传入的值。" Classes="DtMutedText"/>
+        </StackPanel>
+      </controls:CardGrid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -105,6 +105,8 @@ Web 形态桌面客户端（webview_go 宿主）退役为 Windows 原生客户�
 
 **继承稳定码（机制沿承，首 token 即码）**：INVALID_REQUEST、CONFIRMATION_REQUIRED、OPERATION_FAILED（兜底）、CLIENT_SETTINGS_PATH_INVALID、GIT_SCAN_ROOT_INVALID、GIT_CREDENTIAL_REJECTED、GIT_KEYGEN_PROFILE_WRITE_FAILED（部分失败）、PROJECT_INVALID_PATH、PROJECT_INVALID_REQUEST、PROJECT_SCAN_*、PROJECT_PERMISSION_*、REVISION/DIGEST 类冲突码（各业务包所有，business 包为唯一事实源；本契约要求其「首 token 稳定」机制不变）。`FOLDER_PICK_CANCELLED` 随 app.pickFolder 退役。
 
+**平台传输层扩展码（2026-12-12 登记，仅 Linux 具现可达，Windows 命名管道不产生）**：Unix domain socket 适配器新增三个稳定码（定义见 `workspace/02-detailed/api/linux-client/api-linux-client.md` §4.3，D-LNX-9）：`IPC_ENDPOINT_BUSY`（端点被占用且不可清理 / 删除失败）、`IPC_ENDPOINT_PATH_TOO_LONG`（sun_path 108 字节上限且无法回退）、`IPC_TRANSPORT_UNSUPPORTED`（平台无传输适配器，泛化既有 `ErrNamedPipeUnsupported` 语义）。三者均为**增量登记**，不改动上表既有码的语义与数值；客户端呈现口径=D-LNX-9 表格。
+
 **枚举**：本契约引用枚举均在 `workspace/01-solution/common-spec/enum-pool.md` 登记（ipc.lifecycleState / ipc.connectionState / ipc.clientKind / ipc.compatResult / ipc.eventType / client.themeMode / install.packageState）；业务状态值（install.taskState、progress.phase 等）透传不登记。
 
 **配置项（配置事实源）**：管道名 `\\.\pipe\dev-toolbox`（常量）；空闲宽限期 30s（服务进程常量，PRD §10 规则 8）；保活间隔 15s/判死 45s（客户端/服务端常量）；事件队列 256（服务端常量）。均为编译期常量，无用户可改配置文件。
@@ -419,5 +421,6 @@ MQ 映射：不适用（本地通道无 MQ）。仓储契约：无持久化。�
 | v1.0 | 2026-12-10 | interface_removed | 4.4.4 | −app.pickFolder（客户端原生气泡）、−runtime.install.events、−5 个窗口机制绑定（invoke/cancel/heartbeat/reportError/window） |
 | v1.0 | 2026-12-10 | interface_changed | 4.4.1/4.4.3 | 69 个继承方法：传输由 WebView 绑定（desktop.go __devToolboxInvoke）改为管道 JSON-RPC；方法名/参数/结果/稳定错误码逐一等价不变 |
 | v1.0 | 2026-12-10 | rule_added | 3.1/3.4/4.1 | +单实例互斥（INV-1）、ACL 限当前用户（INV-4/D-IPC-9）、保活与判死阈值（D-IPC-6）、空闲退出 30s 且会话阻止（INV-3）、事件背压策略（D-IPC-7）、取消幂等（D-IPC-8）、CLI 退出码 6（D-IPC-11）、部分失败 error.data.partial 形态（D-IPC-4） |
+| v1.1 | 2026-12-12 | rule_added | 3.4 | +平台传输层扩展码三枚（IPC_ENDPOINT_BUSY / IPC_ENDPOINT_PATH_TOO_LONG / IPC_TRANSPORT_UNSUPPORTED），为 linux-client 模块 Unix domain socket 传输层增量登记（Gate 1 W2 补齐）；不改动既有码语义与数值 |
 | v1.0 | 2026-12-10 | state_added | 4.2 | +ipc.lifecycleState、ipc.connectionState 技术状态机（无业务状态流新增，沿 PRD §7） |
 | v1.0 | 2026-12-10 | event_added | 4.5 | event.install/event.settings 事件契约登记（含背压与必达语义） |

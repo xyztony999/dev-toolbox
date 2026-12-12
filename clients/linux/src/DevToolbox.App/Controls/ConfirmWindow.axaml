@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DevToolbox.App.Services.ConfirmWindow"
+        Title="确认" Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanResize="False">
+  <Border Padding="20,16">
+    <StackPanel Spacing="14">
+      <TextBlock Text="{Binding Body}" TextWrapping="Wrap" FontSize="13" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Classes="plain" Content="取消" Click="OnCancelClick" />
+        <Button Classes="accent" Content="{Binding PrimaryText}" Click="OnPrimaryClick" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

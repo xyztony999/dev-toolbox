@@ -11,6 +11,11 @@
 - { id: repo-docs-d2, title: repo-docs PRD, path: workspace/02-detailed/prd/repo-docs/, status: complete, depends_on: [repo-docs-d1] }
 - { id: repo-docs-d3, title: repo-docs API 设计, path: workspace/02-detailed/api/repo-docs/, status: complete, depends_on: [repo-docs-d2] }
 - { id: repo-docs-d4, title: repo-docs 交互设计, path: workspace/02-detailed/interaction/repo-docs/, status: complete, depends_on: [repo-docs-d3] }
+- { id: linux-client-d0, title: linux-client 需求澄清, path: workspace/00-architecture/linux-client/00-requirement-clarification.md, status: complete }
+- { id: linux-client-d1, title: linux-client 架构设计, path: workspace/00-architecture/linux-client/, status: complete, depends_on: [linux-client-d0] }
+- { id: linux-client-d2, title: linux-client PRD, path: workspace/02-detailed/prd/linux-client/, status: complete, depends_on: [linux-client-d1] }
+- { id: linux-client-d3, title: linux-client API 设计, path: workspace/02-detailed/api/linux-client/, status: complete, depends_on: [linux-client-d2] }
+- { id: linux-client-d4, title: linux-client 交互设计, path: workspace/02-detailed/interaction/local-developer/linux-client/, status: complete, depends_on: [linux-client-d3] }
 
 ## reference
 
@@ -45,3 +50,15 @@
   gates:
     gate1: { status: pass, note: "Gate 1 判定 PASS（2026-12-12）：G1-01~G1-11 全过、S1~S8 全过，无 CRITICAL、无建议项；报告：workspace/05-reports/gate1-repo-docs-2026-12-12.md" }
     gate2: { status: todo, note: "Gate 2 待 backend/frontend 阶段" }
+
+- name: linux-client
+  domain: platform
+  stages:
+    requirement:  { status: complete, note: "D0 完成（2026-12-12 /pipeline 冷启动，用户逐项确认 6 项决策）：Avalonia 客户端 + Unix domain socket 传输；一次到位全量等价（14 视图无空窗）；服务端同改（internal/ipc 增加 Unix socket 适配器，契约零改名）；分发 deb/rpm/tar.gz 并恢复 release.yml Linux 目标；D3 73 方法 + 2 通知零改名沿用" }
+    api:          { status: complete, note: "D3 完成（2026-12-12）：Unix domain socket JSON-RPC 契约（D-LNX-1~10）——端点路径 XDG_RUNTIME_DIR 优先、0600/0700 权限、单实例 Dial 语义（僵尸文件仅限本产品目录内清理）、生命周期/保活/背压与 Windows 逐条一致、传输层 3 个新增错误码；73 方法 + 2 通知零改名引用 api-client-framework.md" }
+    interaction:  { status: complete, note: "D4 完成（2026-12-12）：Avalonia PageSpec 与 WinUI3 PageSpec v1.4 逐项等价（壳 + 9 页 + 3 内嵌区/对话框 + 4 控件）；组件映射表 + 6 项差异备案（A-1 表格承载 / A-2 对话框 / A-3 通知条 / A-4 无 codegen NRE 雷 / A-5 StorageProvider / A-6 系统主题监听）；Action↔API 脚本核对 73/73 distinct、110 次出现、零臆造、退役方法零误用；FX 逐条未跑（W3）" }
+    backend:      { status: todo, note: "B 阶段：internal/ipc 增加 sock_unix.go（listener/dialPipe 具现 + 0600/0700 + 单实例 Dial 语义 + EOF 断开），serve 可在 Linux 运行；回归 GC-10~16 与 D3 等价性；测试须 Linux 真机/容器执行（不得用 Windows 结论冒充）" }
+    frontend:     { status: complete, note: "F1-F4 完成（2026-12-12）：clients/linux Avalonia 11.2.3 + net8.0 解决方案——Core（UnixTransport/DevToolboxRpcClient/FrameIO/Operations 73 常量/ServiceLauncher/DTO/AccentPalette）+ App（MainWindow 壳 chrome-bar+rail+ContentControl stage + 7 页 + 4 内嵌区/控件 + RegisterDialog/ProfileEditorDialog/ConfirmWindow + Services[Rpc/Theme/FilePicker/SingleInstance/WindowHost/Dialog] + ThemeResources ThemeVariants）；与 WinUI3 侧逐文件对应，9 项差异备案 A-1~A-9 写入 clients/linux/README.md 与 D4 §17；Core 单测 39/39 通过；WinUI3→Avalonia 机械转换器落库 tools/port-xaml.py（lxml XML 感知 + 前缀/Style Selector/Grid→Border 包裹等 10 组确定性规则，可复核）；踩坑记录：Avalonia NameGenerator 只认 WinFX URI 的 xmlns:x、不识别 lxml 编的 ns0 内联命名空间、Style 无 TargetType 需 Selector、Grid 无视觉属性需 Border 包裹、x:DataType 前缀需 assembly 限定、AvaloniaProperty.Register 无 notifying 回调需 OnPropertyChanged 覆写；客户端全解决方案 0 错误编译；对真实 Go serve 的 RPC 往返冒烟未执行（留 Gate 2）" }
+  gates:
+    gate1: { status: pass, note: "Gate 1 判定 WARN（2026-12-12）：G1-01~G1-11 全过、S1~S6 全过、S7 一项 ⚠️；3 组建议项待确认——W1 Core 层共享方式（倾向两侧等价实现，待终裁留痕）/W2 传输层 3 个错误码需上游契约登记/W3 FX 逐条待 Avalonia 栈资产转正；报告 workspace/05-reports/gate1-linux-client-2026-12-12.md" }
+    gate2: { status: todo, note: "Gate 2 待 B/F 完成" }

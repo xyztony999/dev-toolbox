@@ -229,12 +229,6 @@ func overlappedIO(handle windows.Handle, write bool, p []byte) (int, error) {
 	return int(n), nil
 }
 
-// pipeDisconnecter 由连接关闭路径检测：立即断开实例，避免对端断开后
-// 的宽限期内新客户端静默重连到已无读循环的实例（实例级再连接竞态）。
-type pipeDisconnecter interface {
-	Disconnect() error
-}
-
 // Disconnect 断开实例并取消挂起 IO（对端下次操作得到断开错误，须重连
 // 新实例）。
 func (c *pipeConn) Disconnect() error {

@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DevToolbox.App.Views;assembly=DevToolbox.App" xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App" xmlns:vm="clr-namespace:DevToolbox.App.ViewModels;assembly=DevToolbox.App" xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core" x:Class="DevToolbox.App.Dialogs.ProfileEditorDialog" Title="新建档案">
+  <ScrollViewer MaxHeight="520" MinWidth="480" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="12" Margin="0,8,0,0">
+      <controls:NoticeBar x:Name="ErrorBar" Severity="Error" IsOpen="False" IsClosable="False"/>
+      <TextBlock Text="档案" Classes="DtSectionTitleText"/>
+      <TextBox IsEnabled="{Binding NotLockingId}" MaxLength="64" Text="{Binding ProfileId}" Watermark="档案 ID（用于目录规则引用）"/>
+      <TextBlock Text="已有档案不能改 ID。字母、数字、点、下划线或短横线。" TextWrapping="Wrap" Classes="DtMutedText"/>
+      <TextBox MaxLength="120" Text="{Binding Name}" Watermark="姓名（user.name）"/>
+      <TextBox MaxLength="254" Text="{Binding Email}" Watermark="邮箱（user.email）"/>
+      <TextBlock Text="提交签名" Classes="DtSectionTitleText"/>
+      <ToggleSwitch IsChecked="{Binding GpgSign}"/>
+      <TextBox MaxLength="256" Text="{Binding SigningKey}" Watermark="签名密钥（user.signingkey，留空则不设置）"/>
+      <ComboBox MinWidth="220" SelectedIndex="-1" x:Name="GpgFormatBox" SelectionChanged="OnGpgFormatChanged" PlaceholderText="签名格式（gpg.format，留空则不设置）">
+        <ComboBoxItem Content="GPG（openpgp）" Tag="openpgp"/>
+        <ComboBoxItem Content="SSH 密钥（ssh）" Tag="ssh"/>
+        <ComboBoxItem Content="X.509 证书（x509）" Tag="x509"/>
+      </ComboBox>
+      <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <Expander.Header>
+          <TextBlock Text="高级（URL 重写 / 账号选择器 / 自定义键值 / 目录列表）"/>
+        </Expander.Header>
+        <StackPanel Spacing="12">
+          <!-- customKv -->
+          <TextBlock Text="自定义键值（customKv）" FontWeight="SemiBold"/>
+          <TextBox MinHeight="60" Text="{Binding CustomKvText}" ScrollViewer.VerticalScrollBarVisibility="Auto" Watermark="每行一个：key=value"/>
+          <!-- insteadOf -->
+          <TextBlock Text="URL 重写（url.&lt;替换为&gt;.insteadOf）" FontWeight="SemiBold"/>
+          <TextBlock TextWrapping="Wrap" Text="Git 访问以左边地址开头的仓库时，改用右边的地址。每行一条：原始地址 → 替换为。" Classes="DtMutedText"/>
+          <TextBox MinHeight="60" Text="{Binding InsteadOfText}" ScrollViewer.VerticalScrollBarVisibility="Auto" Watermark=""/>
+          <!-- accounts -->
+          <TextBlock Text="账号选择器（credential.&lt;主机&gt;.username）" FontWeight="SemiBold"/>
+          <TextBlock TextWrapping="Wrap" Text="推送到这个主机时使用这个用户名。每行一条：主机=用户名。" Classes="DtMutedText"/>
+          <TextBox MinHeight="60" Text="{Binding AccountsText}" ScrollViewer.VerticalScrollBarVisibility="Auto" Watermark=""/>
+          <!-- gitdirs -->
+          <TextBlock Text="目录列表（gitdirs）" FontWeight="SemiBold"/>
+          <TextBox MinHeight="60" Text="{Binding GitdirsText}" ScrollViewer.VerticalScrollBarVisibility="Auto" Watermark="每行一个目录路径"/>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

@@ -1,0 +1,143 @@
+namespace DevToolbox.Client.Core.Rpc;
+
+/// <summary>
+/// D3 契约（workspace/02-detailed/api/client-framework/api-client-framework.md §4.4.1）
+/// 的 73 个 RPC 方法名常量。继承操作名原样保留（迁移基线零改名），新增方法同规则。
+/// app.pickFolder 与 runtime.install.events 已退役，不在此列。
+/// </summary>
+public static class Op
+{
+    // 通道与服务（新增 4）
+    public const string ServiceHello = "service.hello";
+    public const string ServicePing = "service.ping";
+    public const string ChannelSubscribe = "channel.subscribe";
+    public const string ChannelUnsubscribe = "channel.unsubscribe";
+
+    // settings（7）
+    public const string SettingsGet = "settings.get";
+    public const string SettingsToolStatuses = "settings.toolStatuses";
+    public const string SettingsSetTheme = "settings.setTheme";
+    public const string SettingsAddSourceProject = "settings.addSourceProject";
+    public const string SettingsRemoveSourceProject = "settings.removeSourceProject";
+    public const string SettingsExportSnapshot = "settings.exportSnapshot";
+    public const string SettingsImportSnapshot = "settings.importSnapshot";
+
+    // project（7）
+    public const string ProjectList = "project.list";
+    public const string ProjectScanToolVersion = "project.scanToolVersion";
+    public const string ProjectScanPreview = "project.scanPreview";
+    public const string ProjectRegister = "project.register";
+    public const string ProjectGet = "project.get";
+    public const string ProjectRescan = "project.rescan";
+    public const string ProjectUnregister = "project.unregister";
+
+    // app（2；app.pickFolder 退役）
+    public const string AppInfo = "app.info";
+    public const string AppOpen = "app.open";
+
+    // runtime（14）
+    public const string RuntimeGetUserState = "runtime.getUserState";
+    public const string RuntimeDiscover = "runtime.discover";
+    public const string RuntimeInspectPath = "runtime.inspectPath";
+    public const string RuntimeRegister = "runtime.register";
+    public const string RuntimeSetGlobalDefault = "runtime.setGlobalDefault";
+    public const string RuntimeToolConfigRead = "runtime.toolConfigRead";
+    public const string RuntimeToolConfigWrite = "runtime.toolConfigWrite";
+    public const string RuntimeRemoveInstallation = "runtime.removeInstallation";
+    public const string RuntimeInstallOptions = "runtime.install.options";
+    public const string RuntimeInstallPreview = "runtime.install.preview";
+    public const string RuntimeInstallStart = "runtime.install.start";
+    public const string RuntimeInstallStatus = "runtime.install.status";
+    public const string RuntimeInstallCancel = "runtime.install.cancel";
+
+    // legacy（3）
+    public const string LegacyInspectDevSwitch = "legacy.inspectDevSwitch";
+    public const string LegacyPreviewDevSwitchImport = "legacy.previewDevSwitchImport";
+    public const string LegacyImportDevSwitch = "legacy.importDevSwitch";
+
+    // git（35）
+    public const string GitBootstrap = "git.bootstrap";
+    public const string GitListProfiles = "git.listProfiles";
+    public const string GitSaveProfile = "git.saveProfile";
+    public const string GitRemoveProfile = "git.removeProfile";
+    public const string GitImportGlobalIdentity = "git.importGlobalIdentity";
+    public const string GitApplyProfile = "git.applyProfile";
+    public const string GitEffectiveIdentity = "git.effectiveIdentity";
+    public const string GitBindProfile = "git.bindProfile";
+    public const string GitUnbindProfile = "git.unbindProfile";
+    public const string GitClearIdentity = "git.clearIdentity";
+    public const string GitScanRepos = "git.scanRepos";
+    public const string GitSaveScanRoot = "git.saveScanRoot";
+    public const string GitImportScanFindings = "git.importScanFindings";
+    public const string GitAuditRepo = "git.auditRepo";
+    public const string GitGitDoctor = "git.gitDoctor";
+    public const string GitRemoteList = "git.remoteList";
+    public const string GitRemoteAdd = "git.remoteAdd";
+    public const string GitRemoteRemove = "git.remoteRemove";
+    public const string GitRemoteRename = "git.remoteRename";
+    public const string GitRemoteSetUrl = "git.remoteSetUrl";
+    public const string GitMirrorList = "git.mirrorList";
+    public const string GitMirrorSet = "git.mirrorSet";
+    public const string GitMirrorUnset = "git.mirrorUnset";
+    public const string GitCredentialList = "git.credentialList";
+    public const string GitCredentialLogin = "git.credentialLogin";
+    public const string GitCredentialSet = "git.credentialSet";
+    public const string GitCredentialRemove = "git.credentialRemove";
+    public const string GitLegacyPreview = "git.legacyPreview";
+    public const string GitLegacyImport = "git.legacyImport";
+    public const string GitKeygenOptions = "git.keygenOptions";
+    public const string GitKeygenPreview = "git.keygenPreview";
+    public const string GitKeygenCreate = "git.keygenCreate";
+    public const string GitKeyList = "git.keyList";
+    public const string GitKeySelect = "git.keySelect";
+    public const string GitKeyExport = "git.keyExport";
+
+    // session（2）
+    public const string SessionPreview = "session.preview";
+    public const string SessionOpen = "session.open";
+
+    /// <summary>事件通知（服务→客户端，须订阅）。</summary>
+    public const string EventInstall = "event.install";
+    public const string EventSettings = "event.settings";
+
+    /// <summary>全部 73 个方法名（契约对齐自检用）。</summary>
+    public static IReadOnlyList<string> All { get; } = new[]
+    {
+        ServiceHello, ServicePing, ChannelSubscribe, ChannelUnsubscribe,
+        SettingsGet, SettingsToolStatuses, SettingsSetTheme, SettingsAddSourceProject,
+        SettingsRemoveSourceProject, SettingsExportSnapshot, SettingsImportSnapshot,
+        ProjectList, ProjectScanToolVersion, ProjectScanPreview, ProjectRegister,
+        ProjectGet, ProjectRescan, ProjectUnregister,
+        AppInfo, AppOpen,
+        RuntimeGetUserState, RuntimeDiscover, RuntimeInspectPath, RuntimeRegister,
+        RuntimeSetGlobalDefault, RuntimeToolConfigRead, RuntimeToolConfigWrite,
+        RuntimeRemoveInstallation, RuntimeInstallOptions, RuntimeInstallPreview,
+        RuntimeInstallStart, RuntimeInstallStatus, RuntimeInstallCancel,
+        LegacyInspectDevSwitch, LegacyPreviewDevSwitchImport, LegacyImportDevSwitch,
+        GitBootstrap, GitListProfiles, GitSaveProfile, GitRemoveProfile,
+        GitImportGlobalIdentity, GitApplyProfile, GitEffectiveIdentity, GitBindProfile,
+        GitUnbindProfile, GitClearIdentity, GitScanRepos, GitSaveScanRoot,
+        GitImportScanFindings, GitAuditRepo, GitGitDoctor,
+        GitRemoteList, GitRemoteAdd, GitRemoteRemove, GitRemoteRename, GitRemoteSetUrl,
+        GitMirrorList, GitMirrorSet, GitMirrorUnset,
+        GitCredentialList, GitCredentialLogin, GitCredentialSet, GitCredentialRemove,
+        GitLegacyPreview, GitLegacyImport, GitKeygenOptions, GitKeygenPreview,
+        GitKeygenCreate, GitKeyList, GitKeySelect, GitKeyExport,
+        SessionPreview, SessionOpen,
+    };
+}
+
+/// <summary>通道层稳定错误码（D3 §3.4：本契约新增的通道级码；继承码首 token 直出）。</summary>
+public static class RpcErrorCodes
+{
+    public const string VersionMismatch = "VERSION_MISMATCH";
+    public const string AccessDenied = "ACCESS_DENIED";
+    public const string HelloRequired = "HELLO_REQUIRED";
+    public const string SubscriptionNotFound = "SUBSCRIPTION_NOT_FOUND";
+    public const string FrameTooLarge = "FRAME_TOO_LARGE";
+    public const string InvalidRequest = "INVALID_REQUEST";
+    public const string ConfirmationRequired = "CONFIRMATION_REQUIRED";
+    public const string OperationFailed = "OPERATION_FAILED";
+    /// <summary>服务进程拉起失败且管道不可达（D-IPC-11 退出码 6 的客户端对应）。</summary>
+    public const string ServiceUnavailable = "IPC_SERVICE_UNAVAILABLE";
+}

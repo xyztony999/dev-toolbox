@@ -20,3 +20,7 @@ coverage.out
 # .NET 构建产物（clients/windows）
 clients/windows/**/bin/
 clients/windows/**/obj/
+
+# .NET 构建产物（clients/linux）
+clients/linux/**/bin/
+clients/linux/**/obj/
