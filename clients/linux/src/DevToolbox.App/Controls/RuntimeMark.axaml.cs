@@ -34,7 +34,10 @@ namespace DevToolbox.App.Controls
         public RuntimeMark()
         {
             InitializeComponent();
-            DataContext = this;   // 自绘控件：XAML 绑定自属性
+            // 注意：不得设 DataContext = this——外部以 RuntimeName="{Binding Name}"
+            // 绑定工具名，Self 化会让该绑定找 RuntimeMark 自身（无 Name 属性）
+            // 而失败，图标恒为空（GUI 冒烟实测）。本控件 XAML 无绑定，Render()
+            // 由 RuntimeName 属性变更与 Loaded 驱动。
             Loaded += (_, _) => Render();
         }
 
