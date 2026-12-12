@@ -1,7 +1,10 @@
 //go:build windows
 
-// guiopen：以 GUI 子系统（-H windowsgui，无控制台）验证产品 session.Open
-// 启动链——桌面客户端的等价条件。结果写入临时文件（GUI 进程无 stdout）。
+// guiopen：在 Windows 上手动验证产品 session.Open 启动链（起一个交互 shell 并
+// 观察是否存活）。结果写入临时文件（无 stdout 的进程也可用）。
+// 注意：Go 侧已不再构建 GUI 子系统（-H windowsgui）二进制——桌面客户端是
+// clients/windows 的 WinUI3 应用，本工具不再是「桌面客户端的等价条件」，
+// 仅为 session 启动链的人工排障探针；路径为硬编码，只适合本机手工运行。
 package main
 
 import (

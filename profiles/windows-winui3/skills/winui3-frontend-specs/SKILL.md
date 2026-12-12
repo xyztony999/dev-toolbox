@@ -37,8 +37,10 @@ description: Windows WinUI3 客户端的页面/控件/ViewModel/DTO 映射规格
 
 ## 验收清单
 
-1. `dotnet build clients/windows/DevToolbox.sln -c Release -p:Platform=x64` 全解决方案 0 错误。
+1. `dotnet build clients/windows/DevToolbox.slnx -c Release` 全解决方案 0 错误。
+   **不得带 `-p:Platform=x64`**：`.slnx` 未声明解决方案级配置，带 Platform 会 MSB4126 失败（2026-12-12 实测；错误写法曾写入本栈 profile，已回改为不带 Platform）。
 2. Core 单元测试通过（握手与版本配对、帧协议、稳定码+partial、订阅推送、断线重连、保活、取消幂等透传、主题归一化）。
+   **实测基线**（2026-12-12，.NET SDK 10.0.405）：`dotnet test clients/windows/tests/DevToolbox.Client.Core.Tests/DevToolbox.Client.Core.Tests.csproj -c Release` → 39 通过 / 0 失败 / 0 跳过。低于此数先怀疑自己改坏了，不要顺手改断言。
 3. 对真实 Go 服务的 RPC 往返冒烟（启动服务端 `serve` 子命令，逐域跑通主路径）；未执行必须如实标注为未覆盖。
 4. 窗口尺寸三档实测（窄窗/默认 1280×720/宽窗）：主操作完整可达、长文本换行、卡片换行与右缘 padding 正常。
 5. 敏感操作不进日志与广播；卸载/安装路径不写注册表与 PATH。

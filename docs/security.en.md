@@ -18,7 +18,7 @@ These reads run with the current user’s privileges, cross no privilege boundar
 
 ## Boundaries that actually apply
 
-- The desktop bridge exposes a whitelist only (`internal/desktop/desktop.go`). The UI cannot pass arbitrary commands or download URLs. Install URLs come from fixed provider templates with host allowlists and public DNS checks.
+- Only a fixed method list travels between client and service (named-pipe JSON-RPC: 73 methods + 2 notifications in `internal/ipc`). The UI cannot pass arbitrary commands or download URLs. Install URLs come from fixed provider templates with host allowlists and public DNS checks.
 - Credential tokens go straight into the system helper via the git credential protocol—never written to disk, logs, or responses.
 - Unpack rejects path traversal, symlinks, and oversized payloads; conflicting same-version targets do not overwrite unknown directories.
 - Tests run in an isolated sandbox (temporary `HOME` / `APPDATA` / `GIT_CONFIG_GLOBAL`) and do not mutate the real user environment.

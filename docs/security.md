@@ -18,7 +18,7 @@ DevToolbox 是本机单用户桌面工具：CLI 与桌面客户端调用同一 G
 
 ## 实际生效的边界
 
-- 桌面桥接只开放白名单操作（`internal/desktop/desktop.go`），前端不能传任意命令或任意下载地址；安装下载地址由固定 provider 模板生成并做 host allowlist + 公网 DNS 校验。
+- 客户端与服务之间只开放固定方法清单（命名管道 JSON-RPC，`internal/ipc` 的 73 方法 + 2 通知），UI 不能传任意命令或任意下载地址；安装下载地址由固定 provider 模板生成并做 host allowlist + 公网 DNS 校验。
 - 凭据 token 只经 git credential 协议直通系统 helper，不落盘、不进日志与响应。
 - 解包安装拒绝路径穿越/符号链接/超限体积；同版本目标冲突时不覆盖未知目录。
 - 测试在隔离沙箱（临时 HOME/APPDATA/GIT_CONFIG_GLOBAL）运行，不改真实用户环境。

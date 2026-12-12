@@ -4,6 +4,9 @@
 // repo root:
 //
 //	go run ./tools/icongen
+//
+// Output goes to the WinUI3 client's Assets directory (the only consumer);
+// the former internal/desktop/icon.ico path died with the Go WebView host.
 package main
 
 import (
@@ -172,7 +175,7 @@ func writeICO(sizes []int) []byte {
 
 func main() {
 	ico := writeICO([]int{16, 24, 32, 48, 64, 128, 256})
-	if err := os.WriteFile("internal/desktop/icon.ico", ico, 0o600); err != nil {
+	if err := os.WriteFile("clients/windows/src/DevToolbox.App/Assets/app.ico", ico, 0o600); err != nil {
 		panic(err)
 	}
 }

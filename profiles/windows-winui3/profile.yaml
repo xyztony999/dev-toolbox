@@ -9,7 +9,7 @@ stack:
   layers: [frontend]
   requires_env: []
   build:
-    command: "dotnet build clients/windows/DevToolbox.sln -c Release -p:Platform=x64"
+    command: "dotnet build clients/windows/DevToolbox.slnx -c Release"
     module_pattern: "{module}"
   codegen:
     orchestrator_agent: agents/winui3-frontend-orchestrator.md

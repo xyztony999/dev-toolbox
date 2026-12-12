@@ -1,8 +1,13 @@
+# 已退役（2026-12-12）：随 ADR-010 落地，旧 Go WebView 宿主 + Vue/AntD 前端已移除
+# （client-framework D0 决策 2），本栈于 2026-12-12 退出 dev-toolbox 激活链，由
+# profiles/windows-winui3 承接前端层职责。目录保留作历史与可回退源：如需回退，
+# engine-cli use --stacks <...>,go-webview-vue3-antd --with dev-toolbox 可重新挂载；
+# 新需求请使用 windows-winui3，不要在此栈上继续增补。
 apiVersion: 1
 profile:
   name: go-webview-vue3-antd
   type: techstack
-  title: Go WebView + Vue 3 + TypeScript + Ant Design Vue 桌面工程栈
+  title: Go WebView + Vue 3 + TypeScript + Ant Design Vue 桌面工程栈（已退役，见文件头）
   language: zh-CN
   depends: []
 stack:

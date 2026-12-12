@@ -18,7 +18,7 @@ RPC 契约见 `workspace/02-detailed/api/client-framework/api-client-framework.m
 
 ```
 clients/windows/
-├── DevToolbox.sln
+├── DevToolbox.slnx
 ├── src/DevToolbox.Client.Core/      # 无 UI 核心层（net8.0，可被 net10 引用）
 │   ├── Rpc/                         # F4：命名管道 JSON-RPC 客户端
 │   │   ├── DevToolboxRpcClient.cs   #   握手(service.hello)/保活(service.ping 15s)/订阅/重连/事件分发
@@ -42,7 +42,7 @@ clients/windows/
 
 ```bash
 # 解决方案全量构建（需 .NET 10 SDK；Windows 10 1809+）
-dotnet build clients/windows/DevToolbox.sln -c Release -p:Platform=x64
+dotnet build clients/windows/DevToolbox.slnx -c Release   # 不带 -p:Platform：slnx 未声明解决方案级配置，带 Platform 会 MSB4126 失败
 
 # 运行（需要 dev-toolbox 服务：开发期先跑 go run ./cmd/dev-toolbox serve，
 # 客户端启动时也会按「先连既有管道、失败拉起服务再轮询就绪」接入）
