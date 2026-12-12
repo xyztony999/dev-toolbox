@@ -120,3 +120,19 @@ self-contained publish）在 WSL 内对跑：
 修复过程中 converter 增补 6 组规则（函数绑定转换、内联对话框移除、转换器资源
 自动注册、Style Selector 化保留 x:Key、StackPanel 视觉属性剥离、NumberBox/
 MenuFlyoutSeparator/MenuItem.Text 等 WinUI 专有映射），移植工具具备可重复执行性。
+
+## 已知 WSL 生命周期行为（非 App 缺陷）
+
+- **WSL 发行版空闲回收**：从 Windows 侧以短会话（`wsl -e ... &`）启动 GUI，会话结束后
+  WSL 回收进程树——App 会随之退出。**正确启动方式是从常驻 WSL 终端运行**：
+  `DISPLAY=:0 ./DevToolbox.App`（或打包后的桌面入口）——终端会话期间 App 常驻。
+- **深色模式**：WSLg 不透传 Windows 深色偏好，`system` 解析为 Light。真机 Linux
+  桌面（GNOME/KDE 深色）会跟随；也可在 App 设置页手动切换。
+
+## rail 选中态的资源解析（2026-12-12 修复）
+
+`UpdateRailSelection` 此前用 `Application.Current.Resources["key"]` 顶层索引取
+画刷——该索引**不搜索 ThemeDictionaries**，而全部 `Dt*Brush` 都在主题词典里，
+恒返回 null → Foreground/Stroke 被清空 → 点击任一 rail 按钮后**全部按钮隐形**
+（用户实测）。修复：`ThemedBrush(key)` 经 `TryGetResource(key, ActualThemeVariant)`
+按变体解析，Default 兜底。

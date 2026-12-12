@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 
@@ -66,6 +67,29 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// 解析主题词典画刷：按窗口当前变体查找，Default 兜底。
+    /// 此前 Resources["key"] 顶层索引不搜索 ThemeDictionaries，恒返回 null——
+    /// 点击 rail 后 Foreground/Stroke 被清 null，按钮整体隐形（用户实测）。
+    /// </summary>
+    private Brush? ThemedBrush(string key)
+    {
+        var app = Application.Current;
+        if (app is null)
+        {
+            return null;
+        }
+        if (app.Resources.TryGetResource(key, ActualThemeVariant, out var v) && v is Brush b1)
+        {
+            return b1;
+        }
+        if (app.Resources.TryGetResource(key, ThemeVariant.Default, out var v2) && v2 is Brush b2)
+        {
+            return b2;
+        }
+        return null;
+    }
+
     /// <summary>刷新 rail 选中态：选中项=accent 左竖条 + rail-on 底色 + accent-strong 文字（旧 .rail-btn.on）。</summary>
     private void UpdateRailSelection(string tag)
     {
@@ -90,11 +114,11 @@ public sealed partial class MainWindow : Window
             }
             var on = buttonTag == tag;
             button.Background = on
-                ? (Brush)Application.Current.Resources["DtRailOnBrush"]
+                ? ThemedBrush("DtRailOnBrush")
                 : new SolidColorBrush(Colors.Transparent);
             button.Foreground = on
-                ? (Brush)Application.Current.Resources["DtAccentStrongBrush"]
-                : (Brush)Application.Current.Resources["DtRailInkBrush"];
+                ? ThemedBrush("DtAccentStrongBrush")
+                : ThemedBrush("DtRailInkBrush");
             // 自绘 SVG 图标（rail 五项均为 Viewbox+Path）同步颜色：
             // 描边图标设 Stroke；fill 圆点（关于页 info 的 dot）设 Fill；TextBlock 随 Foreground 自动继承
             SyncIconBrushes(button, button.Foreground);
