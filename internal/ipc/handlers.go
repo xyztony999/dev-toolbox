@@ -90,6 +90,33 @@ func buildHandlers(svc *Service) map[string]Handler {
 		// session 域（2）
 		"session.preview": svc.handleSessionPreview,
 		"session.open":    svc.handleSessionOpen,
+		// ssh-access。方法名与契约一致，不改既有方法。
+		"ssh.key.list":              svc.handleSSHKeyList,
+		"ssh.key.public":            svc.handleSSHKeyPublic,
+		"ssh.key.generate":          svc.handleSSHKeyGenerate,
+		"ssh.key.import":            svc.handleSSHKeyImport,
+		"ssh.key.setStatus":         svc.handleSSHKeySetStatus,
+		"ssh.host.list":             svc.handleSSHHostList,
+		"ssh.host.get":              svc.handleSSHHostGet,
+		"ssh.host.save":             svc.handleSSHHostSave,
+		"ssh.host.setStatus":        svc.handleSSHHostSetStatus,
+		"ssh.host.probe":            svc.handleSSHHostProbe,
+		"ssh.password.set":          svc.handleSSHPasswordSet,
+		"ssh.password.clear":        svc.handleSSHPasswordClear,
+		"ssh.repo.list":             svc.handleSSHRepoList,
+		"ssh.repo.save":             svc.handleSSHRepoSave,
+		"ssh.grant.list":            svc.handleSSHGrantList,
+		"ssh.grant.create":          svc.handleSSHGrantCreate,
+		"ssh.grant.update":          svc.handleSSHGrantUpdate,
+		"ssh.grant.setStatus":       svc.handleSSHGrantSetStatus,
+		"ssh.execution.start":       svc.handleSSHExecutionStart,
+		"ssh.execution.wait":        svc.handleSSHExecutionWait,
+		"ssh.execution.confirm":     svc.handleSSHExecutionConfirm,
+		"ssh.execution.cancel":      svc.handleSSHExecutionCancel,
+		"ssh.execution.get":         svc.handleSSHExecutionGet,
+		"ssh.execution.listPending": svc.handleSSHExecutionListPending,
+		"ssh.settings.get":          svc.handleSSHSettingsGet,
+		"ssh.settings.set":          svc.handleSSHSettingsSet,
 	}
 	// 事件通知发布挂钩（§4.5）：install 事件由安装管理器 sink 直推
 	// 订阅方；sink 必须快速非阻塞（入队 + 背压策略），不作任何业务处理。

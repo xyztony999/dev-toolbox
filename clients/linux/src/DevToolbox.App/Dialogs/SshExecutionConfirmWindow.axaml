@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DevToolbox.App.Dialogs.SshExecutionConfirmWindow"
+        Title="待确认" Width="460" SizeToContent="Height" MaxHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanResize="False">
+  <StackPanel Margin="20" Spacing="8">
+    <TextBlock Text="别名" Classes="DtMutedText"/>
+    <TextBlock Text="{Binding Alias}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    <TextBlock Text="操作" Classes="DtMutedText"/>
+    <TextBlock Text="{Binding OpText}" TextWrapping="Wrap"/>
+    <TextBlock Text="命令或路径" Classes="DtMutedText"/>
+    <ScrollViewer MaxHeight="180">
+      <TextBlock Text="{Binding CommandOrPath}" TextWrapping="Wrap" Classes="DtCodeText"/>
+    </ScrollViewer>
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Classes="plain" Content="拒绝" Click="OnRejectClick"/>
+      <Button Classes="accent" Content="允许" Click="OnAcceptClick"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

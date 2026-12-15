@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DevToolbox.App.Dialogs.SshKeyImportDialog"
+        Title="导入密钥" Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanResize="False">
+  <StackPanel Margin="20" Spacing="10">
+    <TextBlock Text="用途"/>
+    <ComboBox x:Name="PurposeBox" SelectedIndex="0" HorizontalAlignment="Stretch">
+      <ComboBoxItem Content="主机登录" Tag="host_login"/>
+      <ComboBoxItem Content="仓库" Tag="repo"/>
+    </ComboBox>
+    <TextBlock Text="私钥"/>
+    <TextBox x:Name="PrivateKeyBox" AcceptsReturn="True" TextWrapping="Wrap" Height="140"
+             Watermark="PEM 或 OpenSSH 私钥"/>
+    <TextBlock Text="私钥不会出现在列表里。" Classes="DtMutedText"/>
+    <TextBlock x:Name="FormError" Foreground="#B3261E" TextWrapping="Wrap" IsVisible="False"/>
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Classes="plain" Content="取消" Click="OnCancelClick"/>
+      <Button Classes="accent" Content="导入" Click="OnPrimaryClick"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

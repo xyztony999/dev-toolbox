@@ -183,6 +183,43 @@ public sealed class RpcClientLoopbackTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Subscribe_ThenNotification_DeliversSshConfirmWithoutSecrets()
+    {
+        var service = StartService();
+        await using var client = new DevToolboxRpcClient(Options(service.PipeName));
+        await client.ConnectAsync();
+
+        var received = new TaskCompletionSource<SshConfirmEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
+        client.SshConfirm += (_, e) => received.TrySetResult(e);
+
+        var subscriptionId = await client.SubscribeAsync("sshConfirm");
+        Assert.StartsWith("sub-sshConfirm-", subscriptionId);
+
+        await service.PushSshConfirmAsync(new
+        {
+            id = "ex1",
+            hostAlias = "build",
+            op = "exec",
+            command = "uname -a",
+            deadline = "2026-12-15T12:00:00Z",
+        });
+
+        var args = await AwaitOrTimeout(received.Task, TimeSpan.FromSeconds(5));
+        Assert.Equal("ex1", args.Notice.Id);
+        Assert.Equal("build", args.Notice.HostAlias);
+        Assert.Equal("exec", args.Notice.Op);
+        Assert.Equal("uname -a", args.Notice.Command);
+        Assert.Equal("2026-12-15T12:00:00Z", args.Notice.Deadline);
+        Assert.Null(args.Notice.LocalPath);
+        var names = typeof(SshConfirmParams).GetProperties().Select(property => property.Name).ToHashSet(StringComparer.Ordinal);
+        Assert.DoesNotContain("Address", names);
+        Assert.DoesNotContain("Password", names);
+        Assert.DoesNotContain("PrivateKey", names);
+        Assert.Null(typeof(SshKey).GetProperty("PrivateKey"));
+        Assert.Null(typeof(SshHost).GetProperty("Password"));
+    }
+
+    [Fact]
     public async Task Disconnect_TriggersReconnect_HelloAndResubscribe()
     {
         var service = StartService();

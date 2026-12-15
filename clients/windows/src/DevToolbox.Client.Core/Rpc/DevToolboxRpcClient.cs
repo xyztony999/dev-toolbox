@@ -48,6 +48,14 @@ public sealed class SettingsChangedEventArgs : EventArgs
     public SettingsChangedEventArgs(ulong revision) => Revision = revision;
 }
 
+/// <summary>event.sshConfirm 通知参数。只有别名、操作、命令或路径和截止时间，没有地址、口令、私钥。</summary>
+public sealed class SshConfirmEventArgs : EventArgs
+{
+    public Models.SshConfirmParams Notice { get; }
+
+    public SshConfirmEventArgs(Models.SshConfirmParams notice) => Notice = notice;
+}
+
 /// <summary>
 /// 命名管道 JSON-RPC 客户端（F4）。
 /// 接入序列（D3 §5.1）：connect → service.hello（版本配对，第一帧）→ 业务方法 / channel.subscribe
@@ -82,6 +90,9 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
 
     /// <summary>event.settings 通知（设置变更提示，收到即重拉 settings.get）。</summary>
     public event EventHandler<SettingsChangedEventArgs>? SettingsChanged;
+
+    /// <summary>event.sshConfirm 通知（代执行确认；载荷无地址、口令、私钥）。</summary>
+    public event EventHandler<SshConfirmEventArgs>? SshConfirm;
 
     /// <summary>版本不配对等阻断性错误（UI 呈现阻断页，不再自动重连）。</summary>
     public event EventHandler<RpcException>? BlockingError;
@@ -337,7 +348,7 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
 
     // ---- 订阅 ----
 
-    /// <summary>订阅事件通知（eventType: install|settings；topic 可空，预留按 taskId 过滤）。</summary>
+    /// <summary>订阅事件通知（eventType: install|settings|sshConfirm；topic 可空）。</summary>
     public async Task<string> SubscribeAsync(string eventType, string? topic = null, CancellationToken cancellationToken = default)
     {
         var result = await InvokeAsync<Models.SubscribeResult>(
@@ -441,6 +452,15 @@ public sealed class DevToolboxRpcClient : IAsyncDisposable
                         revision = revEl.ValueKind == JsonValueKind.Number && revEl.TryGetUInt64(out var r) ? r : 0;
                     }
                     Post(() => SettingsChanged?.Invoke(this, new SettingsChangedEventArgs(revision)));
+                    return;
+                case Op.EventSshConfirm:
+                    var notice = paramsEl.ValueKind == JsonValueKind.Object
+                        ? paramsEl.Deserialize<Models.SshConfirmParams>(RpcJson.Options)
+                        : null;
+                    if (notice is not null && !string.IsNullOrEmpty(notice.Id))
+                    {
+                        Post(() => SshConfirm?.Invoke(this, new SshConfirmEventArgs(notice)));
+                    }
                     return;
                 default:
                     return;

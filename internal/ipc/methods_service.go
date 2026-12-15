@@ -38,7 +38,7 @@ func (s *Service) handleHello(call *Call) (any, error) {
 		return nil, err
 	}
 	if !validClientKinds[p.ClientKind] {
-		return nil, &RPCError{Code: codeInvalidParams, Message: "clientKind must be one of client|cli|tray", Data: &errorData{Code: codeInvalidRequest}}
+		return nil, &RPCError{Code: codeInvalidParams, Message: "clientKind must be one of client|cli|tray|mcp", Data: &errorData{Code: codeInvalidRequest}}
 	}
 	if p.ClientVersion == "" {
 		return nil, &RPCError{Code: codeInvalidParams, Message: "clientVersion required", Data: &errorData{Code: codeInvalidRequest}}
@@ -83,8 +83,10 @@ func (s *Service) handleSubscribe(call *Call) (any, error) {
 	if err := decodeParams(call.Params, &p); err != nil {
 		return nil, err
 	}
-	if p.EventType != EventTypeInstall && p.EventType != EventTypeSettings {
-		return nil, &RPCError{Code: codeInvalidParams, Message: "eventType must be install|settings", Data: &errorData{Code: codeInvalidRequest}}
+	switch p.EventType {
+	case EventTypeInstall, EventTypeSettings, EventTypeSSHConfirm:
+	default:
+		return nil, &RPCError{Code: codeInvalidParams, Message: "eventType must be install|settings|sshConfirm", Data: &errorData{Code: codeInvalidRequest}}
 	}
 	sub := s.hub.subscribe(call.Conn, p.EventType, p.Topic)
 	return subscribeResult{SubscriptionID: sub.id}, nil

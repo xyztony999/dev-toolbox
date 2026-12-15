@@ -12,7 +12,7 @@ using Avalonia.Media;
 namespace DevToolbox.App.Views;
 
 /// <summary>
-/// 壳层（1:1 移植旧 Vue 客户端 App.vue）：chrome-bar + rail(5 个 rail-btn) + stage(Frame)。
+/// 壳层（1:1 移植旧 Vue 客户端 App.vue）：chrome-bar + rail + stage(Frame)。
 /// 导航=rail 按钮 Click → 切换 Frame 页面 + 刷新选中态（旧 .rail-btn.on 语义）。
 /// </summary>
 public sealed partial class MainWindow : Window
@@ -78,6 +78,7 @@ public sealed partial class MainWindow : Window
             "runtime" => new RuntimeSettingsPage(),
             "runtime-install" => new RuntimeInstallPage(),
             "git" => new GitIdentityPage(),
+            "ssh" => new SshAccessPage(),
             "session" => new SessionManagerPage(),
             "settings" => new SettingsPage(),
             "about" => new AboutPage(),
@@ -99,11 +100,13 @@ public sealed partial class MainWindow : Window
         RailProjects.IsChecked = tag == "projects";
         RailRuntime.IsChecked = tag == "runtime";
         RailGit.IsChecked = tag == "git";
+        RailRemote.IsChecked = tag == "ssh";
         RailSettings.IsChecked = tag == "settings";
         RailAbout.IsChecked = tag == "about";
         BarProjects.IsVisible = tag == "projects";
         BarRuntime.IsVisible = tag == "runtime";
         BarGit.IsVisible = tag == "git";
+        BarRemote.IsVisible = tag == "ssh";
         BarSettings.IsVisible = tag == "settings";
         BarAbout.IsVisible = tag == "about";
         ChromePlace.Text = tag switch
@@ -111,6 +114,7 @@ public sealed partial class MainWindow : Window
             "runtime" => "运行时",
             "runtime-install" => "获取运行时",
             "git" => "Git 身份",
+            "ssh" => "远程",
             "session" => "会话",
             "settings" => "设置",
             "about" => "关于",

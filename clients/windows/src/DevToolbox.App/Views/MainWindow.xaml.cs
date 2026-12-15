@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Media;
 namespace DevToolbox.App.Views;
 
 /// <summary>
-/// 壳层（1:1 移植旧 Vue 客户端 App.vue）：chrome-bar + rail(5 个 rail-btn) + stage(Frame)。
+/// 壳层（1:1 移植旧 Vue 客户端 App.vue）：chrome-bar + rail(6 个 rail-btn) + stage(Frame)。
 /// 导航=rail 按钮 Click → 切换 Frame 页面 + 刷新选中态（旧 .rail-btn.on 语义）。
 /// </summary>
 public sealed partial class MainWindow : Window
@@ -121,6 +121,7 @@ public sealed partial class MainWindow : Window
             "runtime" => typeof(RuntimeSettingsPage),
             "runtime-install" => typeof(RuntimeInstallPage),
             "git" => typeof(GitIdentityPage),
+            "ssh" => typeof(SshAccessPage),
             "session" => typeof(SessionManagerPage),
             "settings" => typeof(SettingsPage),
             "about" => typeof(AboutPage),
@@ -137,6 +138,7 @@ public sealed partial class MainWindow : Window
             "runtime" => "运行时",
             "runtime-install" => "获取运行时",
             "git" => "Git 身份",
+            "ssh" => "远程",
             "session" => "会话",
             "settings" => "设置",
             "about" => "关于",

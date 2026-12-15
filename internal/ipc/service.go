@@ -7,6 +7,8 @@ import (
 	"os"
 	"sync"
 	"time"
+
+	"dev-toolbox/internal/sshaccess"
 )
 
 // SessionTracker 追踪由服务进程启动的会话终端子进程（INV-3：会话优先）。
@@ -62,6 +64,8 @@ type Service struct {
 
 	debugMu sync.Mutex
 	debug   *log.Logger
+
+	ssh *sshaccess.Service
 }
 
 // NewService 组装服务实例与全部方法处理器（含 69 个继承方法 + 4 个
@@ -98,6 +102,14 @@ func NewService(ctx context.Context, opts Options) (*Service, error) {
 	if svc.tracker == nil {
 		svc.tracker = newPlatformSessionTracker()
 	}
+	sshSvc, err := sshaccess.Open(sshaccess.Config{Logger: svc.debug})
+	if err != nil {
+		return nil, err
+	}
+	sshSvc.SetDesktopReady(func() bool {
+		return svc.hub.HasClientSubscriber(EventTypeSSHConfirm)
+	})
+	svc.ssh = sshSvc
 	svc.handlers = buildHandlers(svc)
 	return svc, nil
 }

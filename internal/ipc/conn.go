@@ -68,12 +68,13 @@ type subscription struct {
 
 // 事件类型（ipc.eventType，§4.5）。
 const (
-	EventTypeInstall  = "install"
-	EventTypeSettings = "settings"
+	EventTypeInstall    = "install"
+	EventTypeSettings   = "settings"
+	EventTypeSSHConfirm = "sshConfirm"
 )
 
-// clientKind 枚举（ipc.clientKind，§3.1 遥测与未来托盘预留）。
-var validClientKinds = map[string]bool{"client": true, "cli": true, "tray": true}
+// clientKind 枚举（ipc.clientKind）。mcp 是 ssh-access 增加的本机桥，原值不改义。
+var validClientKinds = map[string]bool{"client": true, "cli": true, "tray": true, "mcp": true}
 
 func newConn(svc *Service, id string, rwc io.ReadWriteCloser) *Conn {
 	ctx, cancel := context.WithCancel(svc.baseCtx)
@@ -105,6 +106,13 @@ func (c *Conn) idle() time.Duration {
 	c.lastSeenMu.Lock()
 	defer c.lastSeenMu.Unlock()
 	return time.Since(c.lastSeen)
+}
+
+// ClientKind 返回握手登记的调用方。未握手时为空。
+func (c *Conn) ClientKind() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.clientKind
 }
 
 // helloState 返回握手结果；未握手返回 nil（INV-5 判定依据）。

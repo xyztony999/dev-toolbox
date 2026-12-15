@@ -2,7 +2,7 @@
 <!-- 壳层（1:1 移植旧 Vue 客户端 App.vue + style.css）：
      chrome-bar(40px：wordmark + 分隔 + 当前位置，拖拽区)
      └ workbench(横向 Grid)
-        ├ rail(68px 固定列：项目/运行时/Git + spacer + 设置/关于，5 个 rail-btn)
+        ├ rail(68px 固定列：项目/运行时/Git/远程 + spacer + 设置/关于，6 个 rail-btn)
         └ stage(* 列：Frame 承载页面)
      不用 NavigationView：其 pane 内容区在 WinAppSDK island 下产生多余空槽（菜单与模块间的异常 gap）
      且内容区以 ∞ 约束测量子元素，是改窗口尺寸后内容折出窗口的根因。 -->
@@ -62,9 +62,10 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- rail（旧 .rail：68 宽、上下 8/左右 6 内边距、按钮间 4；上部 3 项，spacer，下部 2 项） -->
+            <!-- rail（旧 .rail：68 宽、上下 8/左右 6 内边距、按钮间 4；上部 4 项，spacer，下部 2 项） -->
             <Grid Background="{ThemeResource DtRailBrush}" Padding="6,8,6,8" RowSpacing="4">
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -115,8 +116,21 @@
                         <TextBlock Text="Git" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
+                <Button Grid.Row="3" Style="{StaticResource DtRailButton}" Tag="ssh" Click="OnRailClick"
+                        AutomationProperties.Name="远程">
+                    <StackPanel Spacing="3">
+                        <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
+                            <Grid Width="24" Height="24">
+                            <Path Data="M4.5 6.5 H19.5 V15.5 H4.5 Z M9 18.5 H15 M12 15.5 V18.5 M8 10.2 L10.3 12 L8 13.8"
+                                  Stroke="{ThemeResource DtRailInkBrush}" StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                        </Grid>
+                        </Viewbox>
+                        <TextBlock Text="远程" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <!-- rail-spacer -->
-                <Button Grid.Row="4" Style="{StaticResource DtRailButton}" Tag="settings" Click="OnRailClick"
+                <Button Grid.Row="5" Style="{StaticResource DtRailButton}" Tag="settings" Click="OnRailClick"
                         AutomationProperties.Name="设置">
                     <StackPanel Spacing="3">
                         <!-- 旧 App.vue rail 图标 1:1 移植（设置，原 SVG 几何，stroke 1.7） -->
@@ -130,7 +144,7 @@
                         <TextBlock Text="设置" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Grid.Row="5" Style="{StaticResource DtRailButton}" Tag="about" Click="OnRailClick"
+                <Button Grid.Row="6" Style="{StaticResource DtRailButton}" Tag="about" Click="OnRailClick"
                         AutomationProperties.Name="关于">
                     <StackPanel Spacing="3">
                         <!-- 旧 App.vue rail 图标 1:1 移植（关于，原 SVG 几何，stroke 1.7） -->

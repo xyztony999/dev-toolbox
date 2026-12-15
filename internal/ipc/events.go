@@ -81,6 +81,44 @@ func (h *Hub) PublishSettings(revision uint64) {
 	})
 }
 
+// HasClientSubscriber 报告是否有桌面连接（clientKind=client）订阅了该事件。
+// CLI 与 MCP 订阅不算桌面。
+func (h *Hub) HasClientSubscriber(eventType string) bool {
+	h.mu.Lock()
+	targets := make([]*Conn, 0, len(h.conns))
+	for _, conn := range h.conns {
+		targets = append(targets, conn)
+	}
+	h.mu.Unlock()
+	for _, conn := range targets {
+		if conn.ClientKind() != "client" {
+			continue
+		}
+		conn.subsMu.Lock()
+		matched := false
+		for _, sub := range conn.subs {
+			if sub.eventType == eventType {
+				matched = true
+				break
+			}
+		}
+		conn.subsMu.Unlock()
+		if matched {
+			return true
+		}
+	}
+	return false
+}
+
+// PublishSSHConfirm 推送 event.sshConfirm。这是确认请求，不是进度流：
+// 无 sequence，背压下不可丢。载荷只有别名、操作、命令或路径和截止时间。
+func (h *Hub) PublishSSHConfirm(params any) {
+	h.deliver(EventTypeSSHConfirm, outboundEvent{
+		notify:    Notification{JSONRPC: "2.0", Method: NotifySSHConfirm, Params: mustResult(params)},
+		droppable: false,
+	})
+}
+
 func (h *Hub) deliver(eventType string, ev outboundEvent) {
 	h.mu.Lock()
 	targets := make([]*Conn, 0, len(h.conns))

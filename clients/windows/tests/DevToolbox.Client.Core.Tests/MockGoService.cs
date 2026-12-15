@@ -212,6 +212,21 @@ public sealed class MockGoService : IAsyncDisposable
             CancellationToken.None).ConfigureAwait(false);
     }
 
+    /// <summary>向所有活跃连接推送 event.sshConfirm 通知。</summary>
+    public async Task PushSshConfirmAsync(object notice)
+    {
+        var notification = JsonSerializer.SerializeToElement(new
+        {
+            jsonrpc = "2.0",
+            method = Op.EventSshConfirm,
+            @params = notice,
+        }, RpcJson.Options);
+        foreach (var (_, writer) in _clients.Values)
+        {
+            await writer.WriteFrameAsync(notification, CancellationToken.None).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>向所有活跃连接推送 event.install 通知。</summary>
     public async Task PushInstallEventAsync(ulong sequence, string taskId, object task)
     {

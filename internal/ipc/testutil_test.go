@@ -3,10 +3,13 @@ package ipc
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"path/filepath"
 	"testing"
+
+	"dev-toolbox/internal/sshaccess"
 )
 
 // isolateEnv 遵守测试隔离纪律（产品纪律 9）：HOME/USERPROFILE/APPDATA/
@@ -42,6 +45,10 @@ func newTestService(t *testing.T, mutate func(*Options)) (*Service, *string) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
+	// 通道测试不连接真实主机，也不使用本机 ssh。
+	svc.ssh.SetRunner(sshaccess.RunnerFunc(func(context.Context, sshaccess.RunRequest) (sshaccess.RunResult, error) {
+		return sshaccess.RunResult{}, errors.New("SSH_SSH_FAILED runner disabled in test")
+	}))
 	return svc, &dir
 }
 

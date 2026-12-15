@@ -16,6 +16,11 @@
 - { id: linux-client-d2, title: linux-client PRD, path: workspace/02-detailed/prd/linux-client/, status: complete, depends_on: [linux-client-d1] }
 - { id: linux-client-d3, title: linux-client API 设计, path: workspace/02-detailed/api/linux-client/, status: complete, depends_on: [linux-client-d2] }
 - { id: linux-client-d4, title: linux-client 交互设计, path: workspace/02-detailed/interaction/local-developer/linux-client/, status: complete, depends_on: [linux-client-d3] }
+- { id: ssh-access-d0, title: ssh-access 需求澄清, path: workspace/00-architecture/ssh-access/00-requirement-clarification.md, status: complete }
+- { id: ssh-access-d1, title: ssh-access 架构设计, path: workspace/00-architecture/ssh-access/, status: complete, depends_on: [ssh-access-d0] }
+- { id: ssh-access-d2, title: ssh-access PRD, path: workspace/02-detailed/prd/ssh-access/, status: complete, depends_on: [ssh-access-d1] }
+- { id: ssh-access-d3, title: ssh-access API 设计, path: workspace/02-detailed/api/ssh-access/, status: complete, depends_on: [ssh-access-d2] }
+- { id: ssh-access-d4, title: ssh-access 交互设计, path: workspace/02-detailed/interaction/local-developer/ssh-access/, status: complete, depends_on: [ssh-access-d3] }
 
 ## reference
 
@@ -62,3 +67,16 @@
   gates:
     gate1: { status: pass, note: "Gate 1 判定 WARN（2026-12-12）：G1-01~G1-11 全过、S1~S6 全过、S7 一项 ⚠️；3 组建议项待确认——W1 Core 层共享方式（倾向两侧等价实现，待终裁留痕）/W2 传输层 3 个错误码需上游契约登记/W3 FX 逐条待 Avalonia 栈资产转正；报告 workspace/05-reports/gate1-linux-client-2026-12-12.md" }
     gate2: { status: todo, note: "Gate 2 待 B/F 完成" }
+
+- name: ssh-access
+  domain: core
+  stages:
+    requirement:  { status: complete, note: "D0–D2 完成（2026-12-15）。doccenter 未同步：引擎包缺少 gui/lib/domains.js" }
+    api:          { status: complete, note: "D3 完成（2026-12-15）：JSON-RPC ssh.* + 四个 MCP 工具。确认超时 60 秒，命令超时 120 秒，下载单次 4MB" }
+    interaction:  { status: complete, note: "D4 完成（2026-12-15）：SshAccessPage 五页签。用户要求自动继续，七项按 D0–D3 裁定" }
+    backend:      { status: complete, note: "2026-12-15：internal/sshaccess + IPC ssh.* + CLI/MCP。go test 通过。未连真实主机" }
+    frontend:     { status: complete, note: "2026-12-15：Windows 与 Linux 都有「远程」页。Windows Release 0 错误、Core 41 通过；Linux Release 0 错误、Core 39 通过。未做真服务联测和窗口三档" }
+    validation:   { status: complete, note: "Gate 2 PASS。自动化检查通过。真机 SSH 与窗口实测未覆盖" }
+  gates:
+    gate1: { status: pass, note: "PASS（2026-12-15）：G1-01–G1-11 通过。报告 workspace/05-reports/gate1-ssh-access-2026-12-15.md" }
+    gate2: { status: pass, note: "PASS（2026-12-15）：自动化检查通过。未做真机 SSH 与窗口三档。报告 workspace/05-reports/gate2-ssh-access-2026-12-15.md" }

@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DevToolbox.App.Dialogs.SshGrantEditorDialog"
+        Title="新增授权" Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanResize="False">
+  <StackPanel Margin="20" Spacing="10">
+    <TextBlock x:Name="AliasLabel" Text="主机别名"/>
+    <ComboBox x:Name="AliasBox" HorizontalAlignment="Stretch" PlaceholderText="选择一台启用的主机"/>
+    <TextBlock x:Name="AliasText" FontWeight="SemiBold" IsVisible="False"/>
+    <TextBlock Text="允许的操作"/>
+    <CheckBox x:Name="ProbeBox" Content="测试连通"/>
+    <CheckBox x:Name="ExecBox" Content="执行命令"/>
+    <CheckBox x:Name="UploadBox" Content="上传文件"/>
+    <CheckBox x:Name="DownloadBox" Content="下载文件"/>
+    <TextBlock Text="至少勾一项。" Classes="DtMutedText"/>
+    <TextBlock x:Name="FormError" Foreground="#B3261E" TextWrapping="Wrap" IsVisible="False"/>
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Classes="plain" Content="取消" Click="OnCancelClick"/>
+      <Button x:Name="PrimaryButton" Classes="accent" Content="保存" Click="OnPrimaryClick"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

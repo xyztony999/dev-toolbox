@@ -2,7 +2,8 @@ namespace DevToolbox.Client.Core.Rpc;
 
 /// <summary>
 /// D3 契约（workspace/02-detailed/api/client-framework/api-client-framework.md §4.4.1）
-/// 的 73 个 RPC 方法名常量。继承操作名原样保留（迁移基线零改名），新增方法同规则。
+/// 的 73 个 RPC 方法名常量，以及 ssh-access 契约在其后追加的方法。
+/// 继承操作名原样保留（迁移基线零改名），新增方法同规则。
 /// app.pickFolder 与 runtime.install.events 已退役，不在此列。
 /// </summary>
 public static class Op
@@ -96,11 +97,40 @@ public static class Op
     public const string SessionPreview = "session.preview";
     public const string SessionOpen = "session.open";
 
+    // ssh-access（26；追加在原 73 个方法之后。页面不调用 start / wait，常量仍按契约收录）
+    public const string SshSettingsGet = "ssh.settings.get";
+    public const string SshSettingsSet = "ssh.settings.set";
+    public const string SshKeyList = "ssh.key.list";
+    public const string SshKeyPublic = "ssh.key.public";
+    public const string SshKeyGenerate = "ssh.key.generate";
+    public const string SshKeyImport = "ssh.key.import";
+    public const string SshKeySetStatus = "ssh.key.setStatus";
+    public const string SshHostList = "ssh.host.list";
+    public const string SshHostGet = "ssh.host.get";
+    public const string SshHostSave = "ssh.host.save";
+    public const string SshHostSetStatus = "ssh.host.setStatus";
+    public const string SshHostProbe = "ssh.host.probe";
+    public const string SshPasswordSet = "ssh.password.set";
+    public const string SshPasswordClear = "ssh.password.clear";
+    public const string SshRepoList = "ssh.repo.list";
+    public const string SshRepoSave = "ssh.repo.save";
+    public const string SshGrantList = "ssh.grant.list";
+    public const string SshGrantCreate = "ssh.grant.create";
+    public const string SshGrantUpdate = "ssh.grant.update";
+    public const string SshGrantSetStatus = "ssh.grant.setStatus";
+    public const string SshExecutionStart = "ssh.execution.start";
+    public const string SshExecutionWait = "ssh.execution.wait";
+    public const string SshExecutionConfirm = "ssh.execution.confirm";
+    public const string SshExecutionCancel = "ssh.execution.cancel";
+    public const string SshExecutionGet = "ssh.execution.get";
+    public const string SshExecutionListPending = "ssh.execution.listPending";
+
     /// <summary>事件通知（服务→客户端，须订阅）。</summary>
     public const string EventInstall = "event.install";
     public const string EventSettings = "event.settings";
+    public const string EventSshConfirm = "event.sshConfirm";
 
-    /// <summary>全部 73 个方法名（契约对齐自检用）。</summary>
+    /// <summary>方法名清单。前 73 个对应 client-framework；其后为 ssh-access。</summary>
     public static IReadOnlyList<string> All { get; } = new[]
     {
         ServiceHello, ServicePing, ChannelSubscribe, ChannelUnsubscribe,
@@ -124,6 +154,14 @@ public static class Op
         GitLegacyPreview, GitLegacyImport, GitKeygenOptions, GitKeygenPreview,
         GitKeygenCreate, GitKeyList, GitKeySelect, GitKeyExport,
         SessionPreview, SessionOpen,
+        SshSettingsGet, SshSettingsSet,
+        SshKeyList, SshKeyPublic, SshKeyGenerate, SshKeyImport, SshKeySetStatus,
+        SshHostList, SshHostGet, SshHostSave, SshHostSetStatus, SshHostProbe,
+        SshPasswordSet, SshPasswordClear,
+        SshRepoList, SshRepoSave,
+        SshGrantList, SshGrantCreate, SshGrantUpdate, SshGrantSetStatus,
+        SshExecutionStart, SshExecutionWait, SshExecutionConfirm, SshExecutionCancel,
+        SshExecutionGet, SshExecutionListPending,
     };
 }
 

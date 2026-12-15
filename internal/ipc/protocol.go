@@ -143,8 +143,9 @@ type Notification struct {
 
 // 事件通知方法名（§4.5，仅此两个）。
 const (
-	NotifyInstall  = "event.install"
-	NotifySettings = "event.settings"
+	NotifyInstall    = "event.install"
+	NotifySettings   = "event.settings"
+	NotifySSHConfirm = "event.sshConfirm"
 )
 
 // PartialError 部分失败：业务已产出部分结果但整体失败。经

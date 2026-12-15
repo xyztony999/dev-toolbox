@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DevToolbox.App.Dialogs.SshRepoEditorDialog"
+        Title="登记仓库目标" Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanResize="False">
+  <StackPanel Margin="20" Spacing="10">
+    <TextBlock Text="这里只记录本机对应关系，不会登录 GitHub。" TextWrapping="Wrap" Classes="DtMutedText"/>
+    <TextBlock Text="平台"/>
+    <TextBox x:Name="PlatformBox" Watermark="例如 github.com"/>
+    <TextBlock Text="账号或仓库"/>
+    <TextBox x:Name="AccountBox"/>
+    <TextBlock Text="仓库密钥"/>
+    <ComboBox x:Name="KeyBox" HorizontalAlignment="Stretch" PlaceholderText="选择一把可用的密钥"/>
+    <TextBlock x:Name="FormError" Foreground="#B3261E" TextWrapping="Wrap" IsVisible="False"/>
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Classes="plain" Content="取消" Click="OnCancelClick"/>
+      <Button Classes="accent" Content="保存" Click="OnPrimaryClick"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

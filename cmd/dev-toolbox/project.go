@@ -28,8 +28,14 @@ func run(ctx context.Context, args []string) int {
 	if len(args) > 0 && args[0] == "serve" {
 		return runServe(ctx, args[1:])
 	}
+	if len(args) > 0 && args[0] == "ssh" {
+		return runSSH(ctx, args[1:])
+	}
+	if len(args) > 0 && args[0] == "mcp" {
+		return runMCP(ctx, args[1:])
+	}
 	if len(args) == 0 || args[0] != "project" {
-		fmt.Fprintln(os.Stderr, "usage: dev-toolbox <project|runtime|git|session|settings|serve> ...")
+		fmt.Fprintln(os.Stderr, "usage: dev-toolbox <project|runtime|git|session|settings|serve|ssh|mcp> ...")
 		return 2
 	}
 	if len(args) < 2 {

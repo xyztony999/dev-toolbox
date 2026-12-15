@@ -9,6 +9,6 @@ public static class Shell
     /// <summary>当前壳层窗口；未就绪时返回 null。</summary>
     public static MainWindow? Current { get; set; }
 
-    /// <summary>跨页导航（projects/runtime/runtime-install/git/session/settings/about）。</summary>
+    /// <summary>跨页导航（projects/runtime/runtime-install/git/ssh/session/settings/about）。</summary>
     public static void NavigateTo(string tag) => Current?.NavigateTo(tag);
 }
