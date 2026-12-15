@@ -517,6 +517,36 @@ html[data-theme="dark"] .btn-primary {
   margin-right: auto;
 }
 
+.platform-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  text-align: left;
+  margin-bottom: 0.25rem;
+}
+
+.platform-grid article {
+  padding: 1.35rem 1.4rem 1.5rem;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--chip-bg);
+}
+
+.platform-grid h3 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.platform-grid p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
 .foot {
   position: relative;
   z-index: 1;
@@ -593,7 +623,8 @@ html[data-theme="dark"] .btn-primary {
     min-height: 320px;
   }
 
-  .feature-grid {
+  .feature-grid,
+  .platform-grid {
     grid-template-columns: 1fr;
   }
 

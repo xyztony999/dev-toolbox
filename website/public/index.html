@@ -40,6 +40,7 @@
       <nav class="top-nav" aria-label="Primary">
         <a href="#capabilities" data-i18n="nav.capabilities">功能</a>
         <a href="#how" data-i18n="nav.how">怎么用</a>
+        <a href="#download" data-i18n="nav.download">下载</a>
         <a href="https://github.com/xyztony999/dev-toolbox" rel="noopener">GitHub</a>
       </nav>
       <div class="control-cluster" role="group" aria-label="Preferences">
@@ -59,7 +60,7 @@
         <h1 class="brand-hero">DevToolbox</h1>
         <p class="lede" data-i18n="hero.lede">先看清这个项目该用哪套运行时、哪个 Git 身份，确认后再改。不会悄悄动你的全局配置。</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/xyztony999/dev-toolbox/releases" data-i18n="hero.download">下载</a>
+          <a class="btn btn-primary" href="#download" data-i18n="hero.download">下载</a>
           <a class="btn btn-ghost" href="https://github.com/xyztony999/dev-toolbox" data-i18n="hero.source">源码</a>
         </div>
       </div>
@@ -91,7 +92,7 @@
     <section id="capabilities" class="section">
       <header class="section-head">
         <h2 data-i18n="cap.title">能做什么</h2>
-        <p data-i18n="cap.lede">命令行和桌面共用同一套 Go 核心，界面只负责展示和发起操作。</p>
+        <p data-i18n="cap.lede">命令行、Windows 桌面（WinUI3）和 Linux 桌面（Avalonia）共用同一套 Go 核心。界面只负责展示，以及发出你确认过的操作。</p>
       </header>
       <div class="feature-grid">
         <article>
@@ -139,11 +140,21 @@
       </ol>
     </section>
 
-    <section class="section download">
+    <section id="download" class="section download">
       <header class="section-head">
-        <h2 data-i18n="dl.title">下载 Windows 版本</h2>
-        <p data-i18n="dl.lede">安装包在 GitHub Releases。</p>
+        <h2 data-i18n="dl.title">下载</h2>
+        <p data-i18n="dl.lede">桌面客户端和静态命令行都在 GitHub Releases，并附 SHA-256 校验和。</p>
       </header>
+      <div class="platform-grid">
+        <article>
+          <h3 data-i18n="dl.win.title">Windows</h3>
+          <p data-i18n="dl.win.body">WinUI3 桌面客户端，目前提供 windows/amd64。Inno Setup 安装到当前用户：不需要管理员，不改 PATH，也不自动改配置。便携 zip 里带同名静态命令行。</p>
+        </article>
+        <article>
+          <h3 data-i18n="dl.linux.title">Linux</h3>
+          <p data-i18n="dl.linux.body">Avalonia 桌面客户端，提供 amd64 与 arm64。Debian / Ubuntu 用 deb，或下载自包含 tar.gz（含桌面客户端与静态命令行）。装好后命令是 dev-toolbox，桌面入口是 dev-toolbox-gui。暂不提供 rpm，Fedora 与 RHEL 请用 tar.gz。</p>
+        </article>
+      </div>
       <div class="cta-row center">
         <a class="btn btn-primary" href="https://github.com/xyztony999/dev-toolbox/releases/latest" data-i18n="dl.get">下载最新版</a>
         <a class="btn btn-ghost" href="https://github.com/xyztony999/dev-toolbox#readme" data-i18n="dl.readme">看 README</a>
