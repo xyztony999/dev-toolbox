@@ -62,8 +62,33 @@ public static class SshDialogs
             PlaceholderText = "PEM 或 OpenSSH 私钥文本",
             FontFamily = new FontFamily("Consolas"),
         };
+        var pick = new Button { Content = "选择文件", HorizontalAlignment = HorizontalAlignment.Left };
         var error = ErrorLine();
-        var dialog = Form("导入密钥", "导入", purpose, keyBox, error);
+        pick.Click += async (_, _) =>
+        {
+            try
+            {
+                var text = await FilePickerService.OpenTextFileAsync("*");
+                if (text is null)
+                {
+                    return;
+                }
+                if (text.Length > 256 * 1024)
+                {
+                    error.Text = "这个文件太大，不像私钥。换一个文件，或直接粘贴。";
+                    error.Visibility = Visibility.Visible;
+                    return;
+                }
+                keyBox.Text = text.Trim();
+                error.Visibility = Visibility.Collapsed;
+            }
+            catch (Exception)
+            {
+                error.Text = "这个文件读不出来。换一个私钥文件，或直接粘贴。";
+                error.Visibility = Visibility.Visible;
+            }
+        };
+        var dialog = Form("导入密钥", "导入", purpose, keyBox, pick, error);
         dialog.PrimaryButtonClick += async (_, args) =>
         {
             var deferral = args.GetDeferral();
@@ -77,7 +102,7 @@ public static class SshDialogs
                 var privateKey = keyBox.Text ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(privateKey))
                 {
-                    Deny(args, error, "请粘贴私钥。");
+                    Deny(args, error, "请粘贴私钥，或选择一个私钥文件。");
                     return;
                 }
                 await vm.ImportKeyAsync(pickedPurpose.Id, privateKey.Trim());

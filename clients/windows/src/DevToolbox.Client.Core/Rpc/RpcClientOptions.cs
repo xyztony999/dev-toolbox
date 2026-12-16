@@ -43,6 +43,6 @@ public sealed class RpcClientOptions
 
 public static class ClientDefaults
 {
-    /// <summary>与 Go 侧 desktop.go clientVersion 基线对齐（迁移期版本配对基线）。</summary>
-    public const string Version = "0.2.0";
+    /// <summary>与 Go 侧 ServiceVersion 配对。</summary>
+    public const string Version = "0.2.1";
 }

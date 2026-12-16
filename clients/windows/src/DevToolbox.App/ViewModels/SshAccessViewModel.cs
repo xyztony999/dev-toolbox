@@ -739,6 +739,8 @@ public sealed class SshKeyRow
     public string PublicKeyText { get; init; } = string.Empty;
     public string CreatedText { get; init; } = string.Empty;
     public string StatusActionText { get; init; } = string.Empty;
+    public string Mark => SshMark.Of(PurposeText);
+    public string DetailText => AlgorithmText + " · " + StatusText;
 }
 
 public sealed class SshHostRow
@@ -756,6 +758,10 @@ public sealed class SshHostRow
     public string StatusText { get; init; } = string.Empty;
     public string ConnectivityText { get; init; } = string.Empty;
     public string StatusActionText { get; init; } = string.Empty;
+    public string Mark => SshMark.Of(Alias);
+    public string EndpointText => string.IsNullOrEmpty(LoginUser) ? Address + ":" + PortText : LoginUser + "@" + Address + ":" + PortText;
+    public string MetaText => "密钥 " + KeyText + " · 口令" + PasswordText;
+    public string StateText => StatusText + " · 连通 " + ConnectivityText;
 }
 
 public sealed class SshRepoRow
@@ -765,6 +771,8 @@ public sealed class SshRepoRow
     public string AccountOrRepo { get; init; } = string.Empty;
     public string KeyId { get; init; } = string.Empty;
     public string KeyText { get; init; } = string.Empty;
+    public string Mark => SshMark.Of(Platform);
+    public string MetaText => "密钥 " + KeyText;
 }
 
 public sealed class SshGrantRow
@@ -776,6 +784,7 @@ public sealed class SshGrantRow
     public string StatusText { get; init; } = string.Empty;
     public string StatusActionText { get; init; } = string.Empty;
     public IReadOnlyList<string> Ops { get; init; } = new List<string>();
+    public string Mark => SshMark.Of(HostAlias);
 }
 
 public sealed class SshPendingRow
@@ -785,4 +794,10 @@ public sealed class SshPendingRow
     public string OpText { get; init; } = string.Empty;
     public string CommandOrPath { get; init; } = string.Empty;
     public string DeadlineText { get; init; } = string.Empty;
+    public string Mark => SshMark.Of(Alias);
+}
+
+internal static class SshMark
+{
+    public static string Of(string text) => string.IsNullOrEmpty(text) ? "·" : text.Substring(0, 1);
 }

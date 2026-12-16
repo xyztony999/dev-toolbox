@@ -7,7 +7,7 @@ namespace DevToolbox.App.Controls
 {
     /// <summary>
     /// 运行时标识（RuntimeMark.vue 复刻）：key 归一化（golang→go 等）后渲染对应品牌图形；
-    /// java 与未知工具回退首字母徽标（与旧版 fallback 规则一致）。纯展示控件。
+    /// java 使用 OpenJDK 图形；未知工具才回退首字母徽标。纯展示控件。
     /// </summary>
     public sealed partial class RuntimeMark : UserControl
     {

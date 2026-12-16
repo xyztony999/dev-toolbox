@@ -592,9 +592,21 @@ internal static class SshErrorTexts
         {
             return "没有连上。";
         }
+        if (Is(ex, "SSH_KEY_ENCRYPTED"))
+        {
+            return "这把私钥有口令，这里不能导入。先去掉口令，再选文件或粘贴。";
+        }
+        if (Is(ex, "SSH_KEY_PUBLIC_FILE"))
+        {
+            return "选到的是公钥。请改选私钥文件，通常没有 .pub。";
+        }
+        if (Is(ex, "SSH_KEY_UNSUPPORTED"))
+        {
+            return "这是 PuTTY 的 ppk 文件。请先转成 OpenSSH 私钥再导入。";
+        }
         if (Is(ex, "SSH_INVALID_REQUEST"))
         {
-            return string.IsNullOrWhiteSpace(ex.Message) ? "请求不合法。" : ex.Message;
+            return "认不出这把私钥。请选 OpenSSH 或 PEM 私钥，或把文本粘贴进来。";
         }
         return string.IsNullOrWhiteSpace(ex.Message) ? ex.Code : ex.Message;
     }

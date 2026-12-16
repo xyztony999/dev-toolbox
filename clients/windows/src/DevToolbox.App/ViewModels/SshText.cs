@@ -212,11 +212,17 @@ public static class SshErrorTexts
             case "SSH_PAYLOAD_TOO_LARGE":
                 return "这次下载超过 4MB，没有传回。";
             case "SSH_INVALID_REQUEST":
-                return DetailOr(message, "填写的内容不合法。");
+                return "认不出这把私钥。请选 OpenSSH 或 PEM 私钥，或把文本粘贴进来。";
             case "SSH_ACTOR_FORBIDDEN":
                 return "这个客户端不能做这件事。";
             case "SSH_KEY_NOT_FOUND":
                 return "找不到这把密钥。刷新后再试。";
+            case "SSH_KEY_ENCRYPTED":
+                return "这把私钥有口令，这里不能导入。先去掉口令，再选文件或粘贴。";
+            case "SSH_KEY_PUBLIC_FILE":
+                return "选到的是公钥。请改选私钥文件，通常没有 .pub。";
+            case "SSH_KEY_UNSUPPORTED":
+                return "这是 PuTTY 的 ppk 文件。请先转成 OpenSSH 私钥再导入。";
             case "SSH_KEY_PURPOSE_MISMATCH":
                 return "密钥用途对不上。换一把再试。";
             case "SSH_HOST_NOT_FOUND":

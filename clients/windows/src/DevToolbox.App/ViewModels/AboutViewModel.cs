@@ -15,9 +15,23 @@ public sealed partial class AboutViewModel : PageViewModelBase
     [ObservableProperty]
     private ClientInfo? _info;
 
-    public string VersionText => Info is null ? string.Empty : $"DevToolbox {Info.Version}";
+    public string VersionText => Info is null ? "正在读取…" : $"DevToolbox {Info.Version}";
 
-    public string OsArch => Info is null ? string.Empty : $"{Info.Os} / {Info.Arch}";
+    public string ClientVersionText => string.IsNullOrEmpty(Info?.Version) ? "正在读取…" : Info.Version;
+
+    /// <summary>项目扫描规则的版本。变了就说明识别仓库和版本要求的办法更新过，旧扫描结果建议重扫。</summary>
+    public string ScannerText => string.IsNullOrEmpty(Info?.ScanToolVersion) ? "正在读取…" : $"第 {Info.ScanToolVersion} 版";
+
+    public string OsArch => FormatOs(Info?.Os, Info?.Arch);
+
+    partial void OnInfoChanged(ClientInfo? value)
+    {
+        OnPropertyChanged(nameof(VersionText));
+        OnPropertyChanged(nameof(ClientVersionText));
+        OnPropertyChanged(nameof(ScannerText));
+        OnPropertyChanged(nameof(OsArch));
+        OnPropertyChanged(nameof(ServiceText));
+    }
 
     /// <summary>服务进程信息（握手结果；未连接时为空）。</summary>
     public string ServiceText
@@ -31,6 +45,31 @@ public sealed partial class AboutViewModel : PageViewModelBase
 
     /// <summary>宿主行：旧客户端是「Go WebView」，WinUI3 客户端如实标注。</summary>
     public string HostText => "WinUI3 原生客户端（Windows App SDK）";
+
+    private static string FormatOs(string? os, string? arch)
+    {
+        if (string.IsNullOrEmpty(os) && string.IsNullOrEmpty(arch))
+        {
+            return "正在读取…";
+        }
+        var osName = os switch
+        {
+            "windows" => "Windows",
+            "linux" => "Linux",
+            "darwin" => "macOS",
+            null or "" => "未知系统",
+            _ => os,
+        };
+        var archName = arch switch
+        {
+            "amd64" => "x64",
+            "386" => "x86",
+            "arm64" => "ARM64",
+            null or "" => "",
+            _ => arch,
+        };
+        return string.IsNullOrEmpty(archName) ? osName : $"{osName} · {archName}";
+    }
 
     public Task LoadAsync() => RunExclusiveAsync(async () =>
     {

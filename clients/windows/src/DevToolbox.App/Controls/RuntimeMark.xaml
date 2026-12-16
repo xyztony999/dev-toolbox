@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 运行时标识（RuntimeMark.vue 复刻）：SVG path 徽标，未知工具回退首字母徽标；纯展示。 -->
+<!-- 运行时标识：品牌 path 徽标；java 为 OpenJDK，未知工具回退首字母。纯展示。 -->
 <UserControl
     x:Class="DevToolbox.App.Controls.RuntimeMark"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

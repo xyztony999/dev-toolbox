@@ -3,62 +3,55 @@
              xmlns:controls="clr-namespace:DevToolbox.App.Controls;assembly=DevToolbox.App"
              xmlns:models="clr-namespace:DevToolbox.Client.Core.Models;assembly=DevToolbox.Client.Core"
              x:Class="DevToolbox.App.Views.SshAccessPage">
-  <UserControl.Styles>
-    <Style Selector="ListBoxItem">
-      <Setter Property="Padding" Value="0,4"/>
-      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-    </Style>
-    <Style Selector="TextBlock.colhead">
-      <Setter Property="FontSize" Value="12"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
-    </Style>
-  </UserControl.Styles>
   <Border Padding="32,14,32,20">
     <Grid RowDefinitions="Auto,Auto,*,Auto">
-      <TextBlock Text="远程" Classes="DtPageTitleText"/>
+      <StackPanel Spacing="2">
+        <TextBlock Text="远程" Classes="DtPageTitleText"/>
+        <TextBlock Text="密钥、主机、仓库对应关系和授权。代理发起的操作在「待确认」里处理。" TextWrapping="Wrap" Classes="DtMutedText"/>
+      </StackPanel>
       <StackPanel Grid.Row="1" Spacing="8">
         <controls:NoticeBar Severity="Error" IsOpen="{Binding VM.HasError}" Message="{Binding VM.ErrorText}" IsClosable="True"/>
         <Button Content="重试" Click="OnRetryClick" IsVisible="{Binding VM.HasError}" IsEnabled="{Binding !VM.Busy}" HorizontalAlignment="Left"/>
         <controls:NoticeBar Severity="Warning" IsOpen="{Binding VM.HasWarning}" Message="{Binding VM.WarningText}" IsClosable="True"/>
         <controls:NoticeBar Severity="Success" IsOpen="{Binding VM.HasInfoMessage}" Message="{Binding VM.InfoMessage}" IsClosable="True"/>
       </StackPanel>
-      <TabControl Grid.Row="2">
+      <TabControl Grid.Row="2" Background="Transparent">
         <TabItem Header="密钥">
           <ScrollViewer Padding="4,10,4,4">
             <StackPanel Spacing="10">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <ComboBox Width="160" SelectedIndex="0" SelectionChanged="OnPurposeFilterChanged">
+              <Grid ColumnDefinitions="220,*">
+                <ComboBox SelectedIndex="0" SelectionChanged="OnPurposeFilterChanged" HorizontalAlignment="Stretch">
                   <ComboBoxItem Content="全部" Tag="all"/>
                   <ComboBoxItem Content="主机登录" Tag="host_login"/>
                   <ComboBoxItem Content="仓库" Tag="repo"/>
                 </ComboBox>
-                <Button Content="生成" Click="OnGenerateKeyClick" IsEnabled="{Binding !VM.Busy}" Classes="AccentButtonStyle"/>
-                <Button Content="导入" Click="OnImportKeyClick" IsEnabled="{Binding !VM.Busy}"/>
-              </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                  <Button Content="导入" Click="OnImportKeyClick" IsEnabled="{Binding !VM.Busy}"/>
+                  <Button Content="生成" Click="OnGenerateKeyClick" IsEnabled="{Binding !VM.Busy}" Classes="AccentButtonStyle"/>
+                </StackPanel>
+              </Grid>
               <TextBlock Text="还没有密钥。可以生成一把，或导入已有私钥。" IsVisible="{Binding VM.ShowKeyEmptyAll}" Classes="DtMutedText"/>
               <TextBlock Text="没有这个用途的密钥。" IsVisible="{Binding VM.ShowKeyEmptyFilter}" Classes="DtMutedText"/>
-              <Grid ColumnDefinitions="88,80,64,*,150,Auto">
-                <TextBlock Text="用途" Classes="colhead"/>
-                <TextBlock Grid.Column="1" Text="算法" Classes="colhead"/>
-                <TextBlock Grid.Column="2" Text="状态" Classes="colhead"/>
-                <TextBlock Grid.Column="3" Text="公钥" Classes="colhead"/>
-                <TextBlock Grid.Column="4" Text="创建时间" Classes="colhead"/>
-              </Grid>
               <ListBox ItemsSource="{Binding VM.VisibleKeys}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="models:SshKey">
-                    <Grid ColumnDefinitions="88,80,64,*,150,Auto">
-                      <TextBlock Text="{Binding PurposeText}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="1" Text="{Binding AlgorithmText}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="2" Text="{Binding StatusText}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="3" Text="{Binding PublicKeyShort}" VerticalAlignment="Center" TextWrapping="Wrap" Classes="DtCodeText"/>
-                      <TextBlock Grid.Column="4" Text="{Binding CreatedAtText}" VerticalAlignment="Center"/>
-                      <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6">
-                        <Button Content="复制公钥" Tag="{Binding}" Click="OnCopyKeyClick"/>
-                        <Button Content="{Binding StatusActionText}" Tag="{Binding}" Click="OnKeyStatusClick"/>
-                      </StackPanel>
-                    </Grid>
+                    <Border Padding="0,10" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="36" Height="36" CornerRadius="6" Background="{DynamicResource DtAccentSoftBrush}">
+                          <TextBlock Text="{Binding Mark}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource DtAccentStrongBrush}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="3" Margin="14,0,0,0">
+                          <TextBlock Text="{Binding PurposeText}" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding DetailText}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                          <TextBlock Text="{Binding PublicKeyShort}" TextWrapping="Wrap" Classes="DtCodeText"/>
+                          <TextBlock Text="{Binding CreatedAtText}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <Button Content="复制" Tag="{Binding}" Click="OnCopyKeyClick"/>
+                          <Button Content="{Binding StatusActionText}" Tag="{Binding}" Click="OnKeyStatusClick"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
@@ -66,40 +59,35 @@
           </ScrollViewer>
         </TabItem>
         <TabItem Header="主机">
-          <ScrollViewer Padding="4,10,4,4" HorizontalScrollBarVisibility="Auto">
+          <ScrollViewer Padding="4,10,4,4">
             <StackPanel Spacing="10">
-              <Button Content="登记" Click="OnAddHostClick" IsEnabled="{Binding !VM.Busy}" HorizontalAlignment="Left" Classes="AccentButtonStyle"/>
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="登记" Click="OnAddHostClick" IsEnabled="{Binding !VM.Busy}" Classes="AccentButtonStyle"/>
+              </StackPanel>
               <TextBlock Text="还没有主机。登记后才能授权。" IsVisible="{Binding VM.ShowHostEmpty}" Classes="DtMutedText"/>
-              <Grid ColumnDefinitions="110,140,56,100,120,72,64,64,Auto" MinWidth="980">
-                <TextBlock Text="别名" Classes="colhead"/>
-                <TextBlock Grid.Column="1" Text="地址" Classes="colhead"/>
-                <TextBlock Grid.Column="2" Text="端口" Classes="colhead"/>
-                <TextBlock Grid.Column="3" Text="登录用户" Classes="colhead"/>
-                <TextBlock Grid.Column="4" Text="密钥" Classes="colhead"/>
-                <TextBlock Grid.Column="5" Text="口令" Classes="colhead"/>
-                <TextBlock Grid.Column="6" Text="状态" Classes="colhead"/>
-                <TextBlock Grid.Column="7" Text="连通" Classes="colhead"/>
-              </Grid>
-              <ListBox ItemsSource="{Binding VM.Hosts}" MinWidth="980">
+              <ListBox ItemsSource="{Binding VM.Hosts}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="models:SshHost">
-                    <Grid ColumnDefinitions="110,140,56,100,120,72,64,64,Auto">
-                      <TextBlock Text="{Binding Alias}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                      <TextBlock Grid.Column="1" Text="{Binding Address}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                      <TextBlock Grid.Column="2" Text="{Binding Port}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="3" Text="{Binding LoginUser}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                      <TextBlock Grid.Column="4" Text="{Binding KeyLabel}" VerticalAlignment="Center" Classes="DtCodeText"/>
-                      <TextBlock Grid.Column="5" Text="{Binding PasswordText}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="6" Text="{Binding StatusText}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="7" Text="{Binding ConnectivityText}" VerticalAlignment="Center"/>
-                      <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="6">
-                        <Button Content="修改" Tag="{Binding}" Click="OnEditHostClick"/>
-                        <Button Content="设置口令" Tag="{Binding}" Click="OnSetPasswordClick"/>
-                        <Button Content="清除口令" Tag="{Binding}" Click="OnClearPasswordClick" IsEnabled="{Binding CanClearPassword}"/>
-                        <Button Content="检查连通" Tag="{Binding}" Click="OnProbeClick"/>
-                        <Button Content="{Binding StatusActionText}" Tag="{Binding}" Click="OnHostStatusClick"/>
-                      </StackPanel>
-                    </Grid>
+                    <Border Padding="0,10" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="36" Height="36" CornerRadius="6" Background="{DynamicResource DtAccentSoftBrush}">
+                          <TextBlock Text="{Binding Mark}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource DtAccentStrongBrush}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="3" Margin="14,0,0,0">
+                          <TextBlock Text="{Binding Alias}" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding EndpointText}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                          <TextBlock Text="{Binding MetaText}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                          <TextBlock Text="{Binding StateText}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <Button Content="修改" Tag="{Binding}" Click="OnEditHostClick"/>
+                          <Button Content="设置口令" Tag="{Binding}" Click="OnSetPasswordClick"/>
+                          <Button Content="清除口令" Tag="{Binding}" Click="OnClearPasswordClick" IsEnabled="{Binding CanClearPassword}"/>
+                          <Button Content="检查连通" Tag="{Binding}" Click="OnProbeClick"/>
+                          <Button Content="{Binding StatusActionText}" Tag="{Binding}" Click="OnHostStatusClick"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
@@ -109,23 +97,29 @@
         <TabItem Header="仓库">
           <ScrollViewer Padding="4,10,4,4">
             <StackPanel Spacing="10">
-              <TextBlock Text="这里只记录本机对应关系，不会登录 GitHub。" Classes="DtMutedText"/>
-              <Button Content="登记" Click="OnAddRepoClick" IsEnabled="{Binding !VM.Busy}" HorizontalAlignment="Left" Classes="AccentButtonStyle"/>
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="登记" Click="OnAddRepoClick" IsEnabled="{Binding !VM.Busy}" Classes="AccentButtonStyle"/>
+              </StackPanel>
+              <TextBlock Text="这里只记录本机对应关系，不会登录 GitHub。" TextWrapping="Wrap" Classes="DtMutedText"/>
               <TextBlock Text="还没有仓库目标。" IsVisible="{Binding VM.ShowRepoEmpty}" Classes="DtMutedText"/>
-              <Grid ColumnDefinitions="140,*,160,Auto">
-                <TextBlock Text="平台" Classes="colhead"/>
-                <TextBlock Grid.Column="1" Text="账号或仓库" Classes="colhead"/>
-                <TextBlock Grid.Column="2" Text="密钥" Classes="colhead"/>
-              </Grid>
               <ListBox ItemsSource="{Binding VM.Repos}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="models:SshRepo">
-                    <Grid ColumnDefinitions="140,*,160,Auto">
-                      <TextBlock Text="{Binding Platform}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                      <TextBlock Grid.Column="1" Text="{Binding AccountOrRepo}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                      <TextBlock Grid.Column="2" Text="{Binding KeyLabel}" VerticalAlignment="Center" Classes="DtCodeText"/>
-                      <Button Grid.Column="3" Content="修改" Tag="{Binding}" Click="OnEditRepoClick"/>
-                    </Grid>
+                    <Border Padding="0,10" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="36" Height="36" CornerRadius="6" Background="{DynamicResource DtAccentSoftBrush}">
+                          <TextBlock Text="{Binding Mark}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource DtAccentStrongBrush}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="3" Margin="14,0,0,0">
+                          <TextBlock Text="{Binding Platform}" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding AccountOrRepo}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                          <TextBlock Text="{Binding MetaText}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <Button Content="修改" Tag="{Binding}" Click="OnEditRepoClick"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
@@ -135,25 +129,29 @@
         <TabItem Header="授权">
           <ScrollViewer Padding="4,10,4,4">
             <StackPanel Spacing="10">
-              <Button Content="新增" Click="OnAddGrantClick" IsEnabled="{Binding !VM.Busy}" HorizontalAlignment="Left" Classes="AccentButtonStyle"/>
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="新增" Click="OnAddGrantClick" IsEnabled="{Binding !VM.Busy}" Classes="AccentButtonStyle"/>
+              </StackPanel>
               <TextBlock Text="还没有授权。代理在这之前不能操作主机。" IsVisible="{Binding VM.ShowGrantEmpty}" Classes="DtMutedText"/>
-              <Grid ColumnDefinitions="140,*,80,Auto">
-                <TextBlock Text="主机别名" Classes="colhead"/>
-                <TextBlock Grid.Column="1" Text="允许的操作" Classes="colhead"/>
-                <TextBlock Grid.Column="2" Text="状态" Classes="colhead"/>
-              </Grid>
               <ListBox ItemsSource="{Binding VM.Grants}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="models:SshGrant">
-                    <Grid ColumnDefinitions="140,*,80,Auto">
-                      <TextBlock Text="{Binding HostAlias}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="1" Text="{Binding OpsText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                      <TextBlock Grid.Column="2" Text="{Binding StatusText}" VerticalAlignment="Center"/>
-                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
-                        <Button Content="修改范围" Tag="{Binding}" Click="OnEditGrantClick" IsEnabled="{Binding CanEditOps}"/>
-                        <Button Content="{Binding StatusActionText}" Tag="{Binding}" Click="OnGrantStatusClick"/>
-                      </StackPanel>
-                    </Grid>
+                    <Border Padding="0,10" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="36" Height="36" CornerRadius="6" Background="{DynamicResource DtAccentSoftBrush}">
+                          <TextBlock Text="{Binding Mark}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource DtAccentStrongBrush}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="3" Margin="14,0,0,0">
+                          <TextBlock Text="{Binding HostAlias}" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding OpsText}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                          <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <Button Content="修改范围" Tag="{Binding}" Click="OnEditGrantClick" IsEnabled="{Binding CanEditOps}"/>
+                          <Button Content="{Binding StatusActionText}" Tag="{Binding}" Click="OnGrantStatusClick"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
@@ -164,25 +162,26 @@
           <ScrollViewer Padding="4,10,4,4">
             <StackPanel Spacing="10">
               <TextBlock Text="没有等待确认的操作。" IsVisible="{Binding VM.ShowPendingEmpty}" Classes="DtMutedText"/>
-              <Grid ColumnDefinitions="140,100,*,170,Auto">
-                <TextBlock Text="别名" Classes="colhead"/>
-                <TextBlock Grid.Column="1" Text="操作" Classes="colhead"/>
-                <TextBlock Grid.Column="2" Text="命令或路径" Classes="colhead"/>
-                <TextBlock Grid.Column="3" Text="截止时间" Classes="colhead"/>
-              </Grid>
               <ListBox ItemsSource="{Binding VM.Pending}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="models:SshExecutionSummary">
-                    <Grid ColumnDefinitions="140,100,*,170,Auto">
-                      <TextBlock Text="{Binding HostAlias}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="1" Text="{Binding OpText}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="2" Text="{Binding CommandOrPathText}" VerticalAlignment="Center" TextWrapping="Wrap" Classes="DtCodeText"/>
-                      <TextBlock Grid.Column="3" Text="{Binding DeadlineText}" VerticalAlignment="Center"/>
-                      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
-                        <Button Content="允许" Tag="{Binding}" Click="OnAcceptClick" Classes="AccentButtonStyle"/>
-                        <Button Content="拒绝" Tag="{Binding}" Click="OnRejectClick"/>
-                      </StackPanel>
-                    </Grid>
+                    <Border Padding="0,10" BorderBrush="{DynamicResource DtBorderSoftBrush}" BorderThickness="0,1,0,0">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="36" Height="36" CornerRadius="6" Background="{DynamicResource DtAccentSoftBrush}">
+                          <TextBlock Text="{Binding Mark}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource DtAccentStrongBrush}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="3" Margin="14,0,0,0">
+                          <TextBlock Text="{Binding HostAlias}" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding OpText}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                          <TextBlock Text="{Binding CommandOrPathText}" TextWrapping="Wrap" Classes="DtCodeText"/>
+                          <TextBlock Text="{Binding DeadlineText}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <Button Content="拒绝" Tag="{Binding}" Click="OnRejectClick"/>
+                          <Button Content="允许" Tag="{Binding}" Click="OnAcceptClick" Classes="AccentButtonStyle"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
@@ -190,12 +189,16 @@
           </ScrollViewer>
         </TabItem>
       </TabControl>
-      <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
-        <TextBlock Text="确认等待（秒）" VerticalAlignment="Center"/>
-        <TextBox Width="72" Text="{Binding VM.ConfirmTimeoutText}"/>
-        <TextBlock Text="命令上限（秒）" VerticalAlignment="Center"/>
-        <TextBox Width="72" Text="{Binding VM.CommandTimeoutText}"/>
-        <Button Content="保存超时" Click="OnSaveTimeoutClick" IsEnabled="{Binding !VM.Busy}" Classes="AccentButtonStyle"/>
+      <StackPanel Grid.Row="3" Spacing="10" Margin="0,8,0,0" MaxWidth="860" HorizontalAlignment="Left">
+        <TextBlock Text="超时" Classes="DtSectionTitleText"/>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="确认等待（秒）" VerticalAlignment="Center"/>
+          <TextBox Width="72" Text="{Binding VM.ConfirmTimeoutText}"/>
+          <TextBlock Text="命令上限（秒）" VerticalAlignment="Center"/>
+          <TextBox Width="72" Text="{Binding VM.CommandTimeoutText}"/>
+          <Button Content="保存超时" Click="OnSaveTimeoutClick" IsEnabled="{Binding !VM.Busy}" Classes="AccentButtonStyle"/>
+        </StackPanel>
+        <TextBlock Text="确认等待 10–600 秒，命令上限 10–3600 秒。超出范围时，这里会显示服务返回的说明。" TextWrapping="Wrap" Classes="DtMutedText"/>
       </StackPanel>
     </Grid>
   </Border>

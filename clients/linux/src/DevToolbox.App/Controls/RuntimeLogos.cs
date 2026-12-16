@@ -2,7 +2,7 @@ namespace DevToolbox.App.Controls;
 
 /// <summary>
 /// 运行时品牌路径（迁移自 frontend/src/runtime-logos.ts，Simple Icons CC0-1.0）。
-/// java 为多路径复合图形，WinUI 单 Path 无法承载，回退首字母徽标（RuntimeMark.vue 同规则）。
+/// java 使用 OpenJDK 图形，不用 Java 官方咖啡杯商标。
 /// </summary>
 public static class RuntimeLogos
 {
@@ -20,8 +20,7 @@ public static class RuntimeLogos
         ["go"] = new("#00ADD8", GoPath),
         ["python"] = new("#3776AB", PythonPath),
         ["rust"] = new("#ce412b", RustPath),
-        // java 用 Simple Icons 的 OpenJDK 图形（Java 官方 logo 有商标约束）；
-        // 颜色沿用 Java 品牌橙（OpenJDK 官方黑在深色主题下不可见）
+        // Simple Icons OpenJDK（CC0）。不用 Java 官方咖啡杯。橙色只为深色背景上看得见。
         ["java"] = new("#f89820", OpenJdkPath),
     };
 

@@ -11,6 +11,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"dev-toolbox/internal/ipc"
 )
 
 func runMCP(ctx context.Context, args []string) int {
@@ -85,7 +87,7 @@ func dispatchMCP(ctx context.Context, call rpcCall, method string, params json.R
 		return map[string]any{
 			"protocolVersion": version,
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "dev-toolbox-ssh", "version": "0.2.0"},
+			"serverInfo":      map[string]any{"name": "dev-toolbox-ssh", "version": ipc.ServiceVersion},
 		}, nil
 	case "ping":
 		return map[string]any{}, nil

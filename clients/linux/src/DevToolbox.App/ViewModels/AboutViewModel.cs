@@ -15,9 +15,22 @@ public sealed partial class AboutViewModel : PageViewModelBase
     [ObservableProperty]
     private ClientInfo? _info;
 
-    public string VersionText => Info is null ? string.Empty : $"DevToolbox {Info.Version}";
+    public string VersionText => Info is null ? "正在读取…" : $"DevToolbox {Info.Version}";
 
-    public string OsArch => Info is null ? string.Empty : $"{Info.Os} / {Info.Arch}";
+    public string ClientVersionText => string.IsNullOrEmpty(Info?.Version) ? "正在读取…" : Info.Version;
+
+    public string ScannerText => string.IsNullOrEmpty(Info?.ScanToolVersion) ? "正在读取…" : $"第 {Info.ScanToolVersion} 版";
+
+    public string OsArch => FormatOs(Info?.Os, Info?.Arch);
+
+    partial void OnInfoChanged(ClientInfo? value)
+    {
+        OnPropertyChanged(nameof(VersionText));
+        OnPropertyChanged(nameof(ClientVersionText));
+        OnPropertyChanged(nameof(ScannerText));
+        OnPropertyChanged(nameof(OsArch));
+        OnPropertyChanged(nameof(ServiceText));
+    }
 
     /// <summary>服务进程信息（握手结果；未连接时为空）。</summary>
     public string ServiceText
@@ -34,6 +47,31 @@ public sealed partial class AboutViewModel : PageViewModelBase
         System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Linux)
             ? "Avalonia 原生客户端（Linux，X11/Wayland）"
             : "Avalonia 原生客户端";
+
+    private static string FormatOs(string? os, string? arch)
+    {
+        if (string.IsNullOrEmpty(os) && string.IsNullOrEmpty(arch))
+        {
+            return "正在读取…";
+        }
+        var osName = os switch
+        {
+            "windows" => "Windows",
+            "linux" => "Linux",
+            "darwin" => "macOS",
+            null or "" => "未知系统",
+            _ => os,
+        };
+        var archName = arch switch
+        {
+            "amd64" => "x64",
+            "386" => "x86",
+            "arm64" => "ARM64",
+            null or "" => "",
+            _ => arch,
+        };
+        return string.IsNullOrEmpty(archName) ? osName : $"{osName} · {archName}";
+    }
 
     public Task LoadAsync() => RunExclusiveAsync(async () =>
     {

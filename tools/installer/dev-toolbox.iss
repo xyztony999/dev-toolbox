@@ -1,6 +1,6 @@
 ; DevToolbox Windows 安装程序脚本（Inno Setup 6）
 ;
-; 编译：  ISCC tools\installer\dev-toolbox.iss /DAppVersion=0.2.0 /DBinDir=<客户端发布目录>
+; 编译：  ISCC tools\installer\dev-toolbox.iss /DAppVersion=0.2.1 /DBinDir=<客户端发布目录>
 ; 说明：  纯用户级安装（无需管理员）；不修改 PATH、不做任何自动配置——
 ;         安装/扫描/切换都是产品内的显式用户动作（产品纪律）。
 ;         卸载只删除本目录，不触碰用户数据（运行时目录与身份档案）。

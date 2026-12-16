@@ -42,10 +42,9 @@ const (
 	// IdleGrace 全部出口断开后的空闲宽限期（§4.2 / PRD §10 规则 8）。
 	IdleGrace = 30 * time.Second
 
-	// ServiceVersion 服务版本，与 app.info 的 version 同源（迁移基线
-	// desktop.go clientVersion=0.2.0 保持等价）。service.hello 以
-	// clientVersion 与该值配对（D-IPC-5）。
-	ServiceVersion = "0.2.0"
+	// ServiceVersion 服务版本，与 app.info 的 version 同源。
+	// service.hello 以 clientVersion 与该值配对（D-IPC-5）。
+	ServiceVersion = "0.2.1"
 )
 
 // 服务实例生命周期状态（ipc.lifecycleState，§4.2 状态机）。

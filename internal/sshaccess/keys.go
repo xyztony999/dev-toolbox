@@ -15,14 +15,24 @@ import (
 // parsePrivateKey 校验 PEM 或 OpenSSH 私钥。失败不回显材料。
 // 加密私钥拒绝：服务不收集私钥口令。
 func parsePrivateKey(material string) (pemBytes []byte, algorithm, publicKey string, err error) {
+	material = normalizeKeyMaterial(material)
+	if material == "" {
+		return nil, "", "", codeErr(CodeInvalid, "key empty")
+	}
+	if looksLikePublicKey(material) {
+		return nil, "", "", codeErr(CodeKeyPublicFile, "public key file")
+	}
+	if strings.HasPrefix(material, "PuTTY-User-Key-File-") {
+		return nil, "", "", codeErr(CodeKeyUnsupported, "putty ppk")
+	}
 	raw := []byte(material)
 	parsed, perr := ssh.ParseRawPrivateKey(raw)
 	if perr != nil {
 		var missing *ssh.PassphraseMissingError
 		if errors.As(perr, &missing) {
-			return nil, "", "", codeErr(CodeInvalid, "encrypted private keys are not supported")
+			return nil, "", "", codeErr(CodeKeyEncrypted, "passphrase protected")
 		}
-		return nil, "", "", codeErr(CodeInvalid, "private key rejected")
+		return nil, "", "", codeErr(CodeInvalid, "key unreadable")
 	}
 	algorithm, publicKey, err = describePrivateKey(parsed)
 	if err != nil {
@@ -33,6 +43,34 @@ func parsePrivateKey(material string) (pemBytes []byte, algorithm, publicKey str
 		return nil, "", "", codeErr(CodeInvalid, "private key rejected")
 	}
 	return pem.EncodeToMemory(block), algorithm, publicKey, nil
+}
+
+// normalizeKeyMaterial 去掉 BOM，并把文本框里的单独回车还原成换行。
+// WinUI 文本框读出来的换行只有 \r，PEM 认不出。
+func normalizeKeyMaterial(material string) string {
+	material = strings.TrimPrefix(material, "\uFEFF")
+	material = strings.ReplaceAll(material, "\r\n", "\n")
+	material = strings.ReplaceAll(material, "\r", "\n")
+	return strings.TrimSpace(material)
+}
+
+func looksLikePublicKey(material string) bool {
+	line := material
+	if i := strings.IndexByte(material, '\n'); i >= 0 {
+		line = material[:i]
+	}
+	line = strings.TrimSpace(line)
+	switch {
+	case strings.HasPrefix(line, "ssh-ed25519 "),
+		strings.HasPrefix(line, "ssh-rsa "),
+		strings.HasPrefix(line, "ssh-dss "),
+		strings.HasPrefix(line, "ecdsa-sha2-"),
+		strings.HasPrefix(line, "sk-ssh-"),
+		strings.HasPrefix(line, "sk-ecdsa-"):
+		return true
+	default:
+		return false
+	}
 }
 
 func generatePrivateKey(algorithm string) (pemBytes []byte, publicKey string, err error) {

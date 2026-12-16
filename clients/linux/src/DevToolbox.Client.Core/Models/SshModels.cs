@@ -239,6 +239,10 @@ public sealed class SshKey
 
     [JsonIgnore]
     public string StatusActionText => Status == SshText.KeyRetired ? "重新启用" : "停用";
+
+    public string Mark => SshMark.Of(PurposeText);
+
+    public string DetailText => AlgorithmText + " · " + StatusText;
 }
 
 public sealed class SshPublicKeyResult
@@ -305,6 +309,14 @@ public sealed class SshHost
 
     [JsonIgnore]
     public bool CanClearPassword => PasswordPresence == SshText.PasswordSet;
+
+    public string Mark => SshMark.Of(Alias);
+
+    public string EndpointText => string.IsNullOrEmpty(LoginUser) ? Address + ":" + Port : LoginUser + "@" + Address + ":" + Port;
+
+    public string MetaText => "密钥 " + KeyLabel + " · 口令" + PasswordText;
+
+    public string StateText => StatusText + " · 连通 " + ConnectivityText;
 }
 
 public sealed class SshProbeResult
@@ -338,6 +350,10 @@ public sealed class SshRepo
 
     [JsonIgnore]
     public string KeyLabel { get; set; } = "未命名";
+
+    public string Mark => SshMark.Of(Platform);
+
+    public string MetaText => "密钥 " + KeyLabel;
 }
 
 public sealed class SshGrant
@@ -371,6 +387,8 @@ public sealed class SshGrant
 
     [JsonIgnore]
     public bool CanEditOps => Status == SshText.GrantActive;
+
+    public string Mark => SshMark.Of(HostAlias);
 }
 
 public sealed class SshExecutionSummary
@@ -419,6 +437,13 @@ public sealed class SshExecutionSummary
 
     [JsonIgnore]
     public string DeadlineText { get; set; } = "—";
+
+    public string Mark => SshMark.Of(HostAlias);
+}
+
+internal static class SshMark
+{
+    public static string Of(string? text) => string.IsNullOrEmpty(text) ? "·" : text.Substring(0, 1);
 }
 
 /// <summary>event.sshConfirm。无地址、无口令、无私钥字段。</summary>

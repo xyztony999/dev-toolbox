@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using DevToolbox.App.Services;
 
 namespace DevToolbox.App.Dialogs;
 
@@ -27,7 +28,7 @@ public partial class SshKeyImportDialog : Window
         var text = PrivateKeyBox.Text ?? string.Empty;
         if (string.IsNullOrWhiteSpace(text))
         {
-            ShowError("请粘贴私钥。");
+            ShowError("请粘贴私钥，或选择一个私钥文件。");
             return;
         }
         Purpose = PurposeBox.SelectedItem is ComboBoxItem { Tag: string tag } && tag.Length > 0
@@ -37,6 +38,30 @@ public partial class SshKeyImportDialog : Window
         PrivateKeyBox.Text = string.Empty;
         Confirmed = true;
         Close();
+    }
+
+    private async void OnPickFileClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var path = await FilePickerService.OpenFileAsync(this, "选择私钥文件", new[] { "*" });
+            if (path is null)
+            {
+                return;
+            }
+            var info = new FileInfo(path);
+            if (info.Length > 256 * 1024)
+            {
+                ShowError("这个文件太大，不像私钥。换一个文件，或直接粘贴。");
+                return;
+            }
+            PrivateKeyBox.Text = (await File.ReadAllTextAsync(path)).Trim();
+            FormError.IsVisible = false;
+        }
+        catch (Exception)
+        {
+            ShowError("这个文件读不出来。换一个私钥文件，或直接粘贴。");
+        }
     }
 
     private void OnCancelClick(object? sender, RoutedEventArgs e)
