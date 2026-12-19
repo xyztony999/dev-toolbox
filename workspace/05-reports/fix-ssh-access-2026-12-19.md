@@ -45,6 +45,6 @@
 
 ## 待跟进项
 
-1. `permissionsAreCurrentUser` 只被测试使用却放在产品文件 `secure_windows.go`，可迁入 `_test.go`（本轮按最小改动面未动）。
+1. `permissionsAreCurrentUser` 只被测试使用却放在产品文件 `secure_windows.go`，可迁入 `_test.go`（本轮按最小改动面未动）。**已办**（2026-12-19，用户确认后）：`permissionsAreCurrentUser` / `daclAllowsOnlyUser` / `broadTrustees` 迁入 `secure_windows_test.go`，非 Windows 版本从 `secure_unix.go` 迁入 `secure_unix_test.go`；产品文件只剩 `restrictPath` 与它用到的 `currentUserSID`，改动为纯删除（70 行），无行为变化。验证：gofmt、`go build ./...`、`go vet ./...`、`GOOS=linux go vet`（含测试编译）、`internal/sshaccess` 15 项测试通过。
 2. `internal/session` 的 `TestTerminalSessionStaysAlive` 在本机多包并行下不稳定（见上），是否需要负载容差由用户裁定。
 3. 修复期间工作区有并行会话操作（2026-12-19 20:57 栈纳管：`profiles/go-core`、`profiles/windows-winui3` 被移入 `.archived/`；其后出现未跟踪的 `CONTRIBUTING.md`、`docs/RELEASING.md`）。非本轮改动，未纳入任何提交。
