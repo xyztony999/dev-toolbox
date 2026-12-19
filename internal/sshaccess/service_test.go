@@ -47,6 +47,14 @@ func sandbox(t *testing.T) string {
 	return root
 }
 
+// requireUserOnly 断言 path 的权限仅限当前用户；失败时附带 DACL 与卷信息等判定依据。
+func requireUserOnly(t *testing.T, root, path string, related ...string) {
+	t.Helper()
+	if err := permissionsAreCurrentUser(path); err != nil {
+		t.Fatalf("%v%s", err, permissionDiagnostics(root, append([]string{path}, related...)...))
+	}
+}
+
 func newSvc(t *testing.T, runner Runner, desktop bool, after func(time.Duration) <-chan time.Time) (*Service, string) {
 	t.Helper()
 	root := sandbox(t)
@@ -281,9 +289,7 @@ func TestResponsesOmitPrivateKeyAndPassword(t *testing.T) {
 	if err != nil || !bytes.Contains(privatePEM, []byte("PRIVATE KEY")) {
 		t.Fatal("private key file missing")
 	}
-	if err := permissionsAreCurrentUser(svc.keyPath(key.ID)); err != nil {
-		t.Fatal(err)
-	}
+	requireUserOnly(t, root, svc.keyPath(key.ID), svc.dir)
 	host, err := svc.SaveHost("client", HostInput{Alias: "box", Address: "203.0.113.10", LoginUser: "dev", KeyID: key.ID}, true)
 	if err != nil {
 		t.Fatal(err)
@@ -291,9 +297,7 @@ func TestResponsesOmitPrivateKeyAndPassword(t *testing.T) {
 	if _, err := svc.SetPassword("client", host.ID, "hunter2", true); err != nil {
 		t.Fatal(err)
 	}
-	if err := permissionsAreCurrentUser(svc.secretPath(host.ID)); err != nil {
-		t.Fatal(err)
-	}
+	requireUserOnly(t, root, svc.secretPath(host.ID), svc.dir)
 	imported, err := svc.ImportKey("client", PurposeRepo, string(privatePEM), true)
 	if err != nil {
 		t.Fatal(err)
@@ -303,9 +307,7 @@ func TestResponsesOmitPrivateKeyAndPassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := permissionsAreCurrentUser(svc.statePath()); err != nil {
-		t.Fatal(err)
-	}
+	requireUserOnly(t, root, svc.statePath(), svc.dir)
 	assertNoMaterial(t, string(payload), privatePEM, "hunter2")
 	assertNoMaterial(t, string(state), privatePEM, "hunter2")
 	assertNoMaterial(t, logs.String(), privatePEM, "hunter2")
