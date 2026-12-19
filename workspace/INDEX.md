@@ -74,7 +74,7 @@
     requirement:  { status: complete, note: "D0–D2 完成（2026-12-15）。doccenter 未同步：引擎包缺少 gui/lib/domains.js" }
     api:          { status: complete, note: "D3 完成（2026-12-15）：JSON-RPC ssh.* + 四个 MCP 工具。确认超时 60 秒，命令超时 120 秒，下载单次 4MB" }
     interaction:  { status: complete, note: "D4 完成（2026-12-15）：SshAccessPage 五页签。用户要求自动继续，七项按 D0–D3 裁定" }
-    backend:      { status: complete, note: "2026-12-15：internal/sshaccess + IPC ssh.* + CLI/MCP。go test 通过。未连真实主机" }
+    backend:      { status: complete, note: "2026-12-15：internal/sshaccess + IPC ssh.* + CLI/MCP。go test 通过。未连真实主机；/fix（2026-12-19）：main 的 CI go test 自 3be147b 起失败（TestResponsesOmitPrivateKeyAndPassword 报 dacl does not grant the current user），根因=权限断言按 SDDL 文本比对 trustee，runner 以内置 Administrator（RID 500）运行、SDDL 缩写为 LA 致假阴性，产品 restrictPath 写入正确；修复=secure_windows.go 改为逐条 ACE 按 trustee SID 判定+回归测试 secure_windows_test.go（提交 fd6db27，前置诊断提交 3ddebf0）；轻量验证 go build/vet、gofmt、sshaccess 测试、改动文件规则扫描通过，CI run 50491248028 转绿；报告 workspace/05-reports/fix-ssh-access-2026-12-19.md" }
     frontend:     { status: complete, note: "2026-12-15：Windows 与 Linux 都有「远程」页。Windows Release 0 错误、Core 41 通过；Linux Release 0 错误、Core 39 通过。未做真服务联测和窗口三档" }
     validation:   { status: complete, note: "Gate 2 PASS。自动化检查通过。真机 SSH 与窗口实测未覆盖" }
   gates:
