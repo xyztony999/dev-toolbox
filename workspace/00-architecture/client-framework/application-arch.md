@@ -272,6 +272,7 @@ DevToolbox 客户端框架
 ### 附录D：栈资产治理建议（流水线外跟进，非本流水线 D1–D4 范围）
 
 1. **go-webview-vue3-antd 栈角色终结**：随旧客户端退役，其 frontend 层资产（`rules/webview-frontend-rules.md` WV-01~09、`skills/webview-frontend-specs`、orchestrator agent）失去承载对象。建议在 `ACTIVE_STACKS` 摘除并归档标记「已退役（ADR-010）」；其中宿主无关的通用纪律（凭据不进通用状态/日志、长操作进度/取消/防抖、契约逐一对齐、文案自然性）由新栈资产显式继承，避免纪律断档。
+   **2026-12-19 收尾**：退役栈目录 `profiles/go-webview-vue3-antd`（2026-12-12 退出激活链并加「已退役」标注，曾保留作历史与可回退源）已按仓库所有者决定删除；回退改走 git 历史（v0.2.1 及之前含该目录）。
 2. **winui3 新栈资产待建**：建议新建 `winui3-dotnet` 技术栈 profile：`layers: [client]`；build=`dotnet publish`；codegen specs 覆盖 XAML/MVVM 纪律、IPC 客户端纪律（连接超时/重连/版本配对校验）、验证规则（`dotnet build/test` 门，对应 GC-08 的等价物）；并加入业务 profile `depends`。
    **2026-12-12 已执行**：建成 `profiles/windows-winui3` 技术栈 profile 并经 engine-cli use 激活。与建议的差异及理由：`layers` 用 `frontend`（profile-spec §2.3 的枚举只允许 backend|frontend，`client` 不在枚举内）；栈名取 `windows-winui3`（与既有 `go-webview-vue3-antd` 的「平台-技术」命名风格一致，且避开 C-09 对小写栈名的纯净性扫描）；build 用全解决方案 `dotnet build`（GR-02 编译门），发布仍走 `clients/windows` 的 Inno Setup 链；rules WU-01~11 显式继承了第 1 条列举的宿主无关纪律（凭据不进通用状态/日志、长操作进度/取消/防抖、契约逐一对齐、文案自然性），specs 另附 PageSpec→实现映射与契约对齐清单。
 3. **go-core 栈继续有效并增补**：GC-01~09 全部适用于常驻服务形态；建议增补服务生命周期与 IPC 服务端纪律（单实例互斥、ACL、帧协议、背压与慢消费者策略、空闲退出），编号接续 GC-10 起，归 go-core 栈治理。
