@@ -14,10 +14,12 @@
 
 ## 本地预览
 
+需要 Node.js 22+ 与 pnpm 12（版本由 `package.json` 的 `packageManager` 钉住）。
+
 ```bash
 cd website
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 ## 部署
@@ -26,5 +28,5 @@ npm run dev
 
 ```bash
 cd website
-npm run deploy
+pnpm run deploy
 ```

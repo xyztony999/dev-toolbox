@@ -14,10 +14,12 @@ Built-in:
 
 ## Local preview
 
+Requires Node.js 22+ and pnpm 12 (version pinned by `packageManager` in `package.json`).
+
 ```bash
 cd website
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 ## Deploy
@@ -26,5 +28,5 @@ Requires Wrangler login:
 
 ```bash
 cd website
-npm run deploy
+pnpm run deploy
 ```
