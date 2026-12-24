@@ -2,6 +2,7 @@
   "name": "dev-toolbox-website",
   "private": true,
   "version": "0.1.0",
+  "packageManager": "pnpm@12.30.1",
   "description": "DevToolbox marketing site on Cloudflare Workers Static Assets",
   "scripts": {
     "dev": "wrangler dev",
