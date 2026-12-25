@@ -9,11 +9,15 @@ using DevToolbox.Client.Core.Theme;
 namespace DevToolbox.App.ViewModels;
 
 /// <summary>
-/// 设置页（D4 §12，旧 SettingsView.vue 五区块等价）：外观 / 源项目清单 / 运行时工具状态 / 会话快照 / 本机数据。
+/// 设置页（D4 §12，旧 SettingsView.vue 五区块等价）：外观 / 源项目清单 / 运行时工具状态 / 会话快照 / 本机数据；
+/// v1.2 增量第 6 区块：更新检查开关（settings.setUpdateCheck）。
 /// 主题偏好真值在服务端；改动即 settings.setTheme（expectedRevision 乐观锁）；event.settings 到达自动重拉。
 /// </summary>
 public sealed partial class SettingsViewModel : PageViewModelBase
 {
+    /// <summary>既有设置写方法家族的乐观锁冲突稳定码（沿承，非新增）。</summary>
+    private const string SettingsRevisionConflict = "CLIENT_SETTINGS_REVISION_CONFLICT";
+
     private readonly DevToolboxRpcClient _rpc = RpcService.Instance.Client;
 
     public ObservableCollection<SourceProject> SourceProjects { get; } = new();
@@ -109,10 +113,13 @@ public sealed partial class SettingsViewModel : PageViewModelBase
             }
             AccentDraft = string.IsNullOrWhiteSpace(settings.CustomAccent) ? AccentDraft : settings.CustomAccent;
             ThemeService.Instance.Apply(settings.Theme, settings.CustomAccent);
+            // 自动检查开关真值同步到壳层红点/提示条（本出口写 setUpdateCheck 成功后立即清除——D4 §12 v1.2）
+            UpdateCheckStore.Instance.ApplyAutoCheckEnabled(settings.AutoCheckUpdates);
         }
         OnPropertyChanged(nameof(LocalProjectCount));
         OnPropertyChanged(nameof(SharedProjectCount));
         OnPropertyChanged(nameof(ThemePref));
+        OnPropertyChanged(nameof(AutoCheckUpdates));
     }
 
     /// <summary>外观切换（乐观锁 expectedRevision；冲突时刷新重试提示）。</summary>
@@ -150,6 +157,67 @@ public sealed partial class SettingsViewModel : PageViewModelBase
         }
         await ChangeThemeAsync(ThemePref.Custom);
     });
+
+    // ---- 更新检查区块（D4 §12 v1.2 增量，等价 WinUI3 §12 第 6 条）----
+
+    /// <summary>
+    /// 「启动后自动检查更新」开关（ToggleSwitch TwoWay）：初值取 settings.get 的 autoCheckUpdates
+    /// （缺省按开）；切换即 settings.setUpdateCheck（expectedRevision 乐观锁）。
+    /// </summary>
+    public bool AutoCheckUpdates
+    {
+        get => Settings?.AutoCheckUpdates ?? true;
+        set
+        {
+            if (Busy)
+            {
+                // 请求已在进行：开关弹回服务端真值，避免显示未落库的状态
+                OnPropertyChanged(nameof(AutoCheckUpdates));
+                return;
+            }
+            if (Settings is null || value == Settings.AutoCheckUpdates)
+            {
+                OnPropertyChanged(nameof(AutoCheckUpdates));
+                return;
+            }
+            _ = SetUpdateCheckAsync(value);
+        }
+    }
+
+    /// <summary>开关写（乐观锁；冲突时重新拉取设置让开关回到服务端真值并提示重试）。</summary>
+    private async Task SetUpdateCheckAsync(bool enabled)
+    {
+        await RunExclusiveAsync(async () =>
+        {
+            try
+            {
+                var updated = await _rpc.InvokeAsync<ClientSettingsView>(Op.SettingsSetUpdateCheck, new
+                {
+                    enabled,
+                    expectedRevision = Settings?.Revision ?? 0UL,
+                });
+                ApplySettings(updated);
+                InfoMessage = enabled ? "已开启自动检查更新。" : "已关闭自动检查更新。";
+            }
+            catch (RpcException ex) when (ex.Code == SettingsRevisionConflict)
+            {
+                // 设置刚被其他出口改动：重新拉取，开关复位到服务端真值后提示重试
+                try
+                {
+                    ApplySettings(await _rpc.InvokeAsync<ClientSettingsView>(Op.SettingsGet));
+                }
+                catch (RpcException)
+                {
+                }
+                ErrorText = "设置刚在其他窗口被改动，开关已按最新状态复位，请重新拨动。";
+            }
+            finally
+            {
+                // 写失败（网络/断连等）时开关弹回当前服务端真值
+                OnPropertyChanged(nameof(AutoCheckUpdates));
+            }
+        }, clearError: true);
+    }
 
     /// <summary>登记源项目（FolderPicker + 备注；内部=scan+register+binding）。</summary>
     [RelayCommand]

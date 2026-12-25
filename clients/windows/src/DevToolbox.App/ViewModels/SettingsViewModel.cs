@@ -10,7 +10,7 @@ using DevToolbox.Client.Core.Theme;
 namespace DevToolbox.App.ViewModels;
 
 /// <summary>
-/// 设置页（D4 §12，旧 SettingsView.vue 五区块等价）：外观 / 源项目清单 / 运行时工具状态 / 会话快照 / 本机数据。
+/// 设置页（D4 §12，旧 SettingsView.vue 五区块等价）：外观 / 更新检查（v1.5）/ 源项目清单 / 运行时工具状态 / 会话快照 / 本机数据。
 /// 主题偏好真值在服务端；改动即 settings.setTheme（expectedRevision 乐观锁）；event.settings 到达自动重拉。
 /// </summary>
 public sealed partial class SettingsViewModel : PageViewModelBase
@@ -67,6 +67,48 @@ public sealed partial class SettingsViewModel : PageViewModelBase
 
     public string AccentDisplay => AccentPalette.NormalizeAccent(AccentDraft) is { Length: > 0 } normalized ? normalized : AccentPalette.DefaultAccent;
 
+    /// <summary>
+    /// 启动后自动检查更新（D4 §12 第 6 条，v1.5）：初值=settings.get 的 autoCheckUpdates（缺省按开）；
+    /// 切换即 settings.setUpdateCheck（expectedRevision 乐观锁，冲突重拉设置）；
+    /// 关闭成功后本出口立即清除壳层红点与提示条（其他出口经 event.settings 同步）。
+    /// </summary>
+    public bool AutoCheckUpdates
+    {
+        get => Settings?.AutoCheckUpdates ?? true;
+        set
+        {
+            if (value != (Settings?.AutoCheckUpdates ?? true))
+            {
+                _ = ChangeUpdateCheckAsync(value);
+            }
+        }
+    }
+
+    /// <summary>写自动检查开关（乐观锁；冲突=设置刚被别处改过，重拉设置回真值后提示再试）。</summary>
+    private Task ChangeUpdateCheckAsync(bool enabled) => RunExclusiveAsync(async () =>
+    {
+        try
+        {
+            var updated = await _rpc.InvokeAsync<ClientSettingsView>(Op.SettingsSetUpdateCheck, new
+            {
+                enabled,
+                expectedRevision = Settings?.Revision ?? 0UL,
+            });
+            ApplySettings(updated);
+            if (!enabled)
+            {
+                // 本出口立即清除红点/提示条（D0 §6）；event.settings 会再同步其他出口
+                UpdateCheckStore.Instance.Clear();
+            }
+        }
+        catch (RpcException ex) when (ex.Code.Contains("REVISION", StringComparison.Ordinal))
+        {
+            // 乐观锁冲突：不保留本地臆断，重拉设置让开关回到服务端真值
+            ApplySettings(await _rpc.InvokeAsync<ClientSettingsView>(Op.SettingsGet));
+            ErrorText = "设置刚被别处改过，已刷新，请再切换一次。";
+        }
+    });
+
     public int LocalProjectCount => SourceProjects.Count(p => p.Binding == "local");
     public int SharedProjectCount => SourceProjects.Count(p => p.Binding == "shared");
 
@@ -114,6 +156,7 @@ public sealed partial class SettingsViewModel : PageViewModelBase
         OnPropertyChanged(nameof(LocalProjectCount));
         OnPropertyChanged(nameof(SharedProjectCount));
         OnPropertyChanged(nameof(ThemePref));
+        OnPropertyChanged(nameof(AutoCheckUpdates));
     }
 
     /// <summary>外观切换（乐观锁 expectedRevision；冲突时刷新重试提示）。</summary>

@@ -2,7 +2,8 @@ namespace DevToolbox.Client.Core.Rpc;
 
 /// <summary>
 /// RPC 方法名常量。client-framework 既有方法名原样保留（迁移基线零改名）。
-/// ssh-access 的 ssh.* 追加在既有方法之后，不插入、不改旧名。
+/// v1.2 检查更新增量：app.checkUpdate 与 settings.setUpdateCheck 按域插入（client-framework 段共 75 个，
+/// session.open 仍居段末）；ssh-access 的 ssh.* 追加在既有方法之后，不插入、不改旧名。
 /// app.pickFolder 与 runtime.install.events 已退役，不在此列。
 /// 本页不调用 ssh.execution.start / ssh.execution.wait（只给 MCP）；常量仍列入，避免方法表缺项。
 /// </summary>
@@ -14,7 +15,7 @@ public static class Op
     public const string ChannelSubscribe = "channel.subscribe";
     public const string ChannelUnsubscribe = "channel.unsubscribe";
 
-    // settings（7）
+    // settings（8；含 v1.2 检查更新增量 settings.setUpdateCheck）
     public const string SettingsGet = "settings.get";
     public const string SettingsToolStatuses = "settings.toolStatuses";
     public const string SettingsSetTheme = "settings.setTheme";
@@ -22,6 +23,7 @@ public static class Op
     public const string SettingsRemoveSourceProject = "settings.removeSourceProject";
     public const string SettingsExportSnapshot = "settings.exportSnapshot";
     public const string SettingsImportSnapshot = "settings.importSnapshot";
+    public const string SettingsSetUpdateCheck = "settings.setUpdateCheck";
 
     // project（7）
     public const string ProjectList = "project.list";
@@ -32,9 +34,10 @@ public static class Op
     public const string ProjectRescan = "project.rescan";
     public const string ProjectUnregister = "project.unregister";
 
-    // app（2；app.pickFolder 退役）
+    // app（3；app.pickFolder 退役；含 v1.2 检查更新增量 app.checkUpdate）
     public const string AppInfo = "app.info";
     public const string AppOpen = "app.open";
+    public const string AppCheckUpdate = "app.checkUpdate";
 
     // runtime（14）
     public const string RuntimeGetUserState = "runtime.getUserState";
@@ -136,9 +139,10 @@ public static class Op
         ServiceHello, ServicePing, ChannelSubscribe, ChannelUnsubscribe,
         SettingsGet, SettingsToolStatuses, SettingsSetTheme, SettingsAddSourceProject,
         SettingsRemoveSourceProject, SettingsExportSnapshot, SettingsImportSnapshot,
+        SettingsSetUpdateCheck,
         ProjectList, ProjectScanToolVersion, ProjectScanPreview, ProjectRegister,
         ProjectGet, ProjectRescan, ProjectUnregister,
-        AppInfo, AppOpen,
+        AppInfo, AppOpen, AppCheckUpdate,
         RuntimeGetUserState, RuntimeDiscover, RuntimeInspectPath, RuntimeRegister,
         RuntimeSetGlobalDefault, RuntimeToolConfigRead, RuntimeToolConfigWrite,
         RuntimeRemoveInstallation, RuntimeInstallOptions, RuntimeInstallPreview,

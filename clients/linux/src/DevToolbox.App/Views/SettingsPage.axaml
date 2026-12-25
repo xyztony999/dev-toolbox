@@ -246,6 +246,17 @@
               </StackPanel>
             </controls:CardGrid>
           </StackPanel>
+          <Border Classes="DtRuleLine"/>
+          <!-- 更新检查（D4 §12 v1.2 增量，等价 WinUI3 §12 第 6 条）：初值取 settings.get 的
+               autoCheckUpdates（缺省按开）；切换即 settings.setUpdateCheck（expectedRevision 乐观锁，
+               冲突时重拉设置复位开关）。窗口判定与开关门禁都在服务端，客户端只触发与展示 -->
+          <StackPanel Spacing="10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="更新检查" Classes="DtSectionTitleText"/>
+              <TextBlock Text="每天最多检查一次，只读取发布信息，不上传任何数据。" Classes="DtMutedText" TextWrapping="Wrap"/>
+            </StackPanel>
+            <ToggleSwitch Content="启动后自动检查更新" IsChecked="{Binding VM.AutoCheckUpdates}"/>
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
     </Grid>

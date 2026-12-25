@@ -12,6 +12,16 @@
         SizeChanged="OnAboutScrollSizeChanged">
         <Grid x:Name="AboutHost">
             <StackPanel Spacing="14" Padding="10,10,10,20" MaxWidth="760" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- 顶部提示条（D4 §13 v1.5）：本次运行内检查结果为 updateAvailable 时显示；可关闭，本次运行内不再出现 -->
+                <InfoBar Severity="Informational"
+                         IsOpen="{x:Bind VM.UpdateBannerOpen, Mode=OneWay}"
+                         IsClosable="True"
+                         CloseButtonClick="OnUpdateBannerClose"
+                         Message="{x:Bind VM.UpdateBannerText, Mode=OneWay}">
+                    <Button Content="打开发布页" Style="{StaticResource DtLinkishButton}"
+                            Click="OnOpenReleaseClick" Margin="0,4,0,0" />
+                </InfoBar>
+
                 <StackPanel HorizontalAlignment="Center" Spacing="10">
                     <controls:BrandMark Width="128" Height="64" HorizontalAlignment="Center"
                                         ForegroundBrush="{ThemeResource DtAccentStrongBrush}" />
@@ -22,6 +32,27 @@
                     </StackPanel>
                     <TextBlock Style="{ThemeResource DtMutedText}" MaxWidth="520" TextAlignment="Center" HorizontalAlignment="Center"
                                Text="按项目看运行时和 Git 身份。远程操作留在本机，你确认之后才执行。" />
+                </StackPanel>
+
+                <!-- 检查更新（D4 §13 v1.5）：品牌头下方；进行中禁用 + ProgressRing；结果按状态呈现 -->
+                <StackPanel Spacing="6" MaxWidth="520" HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <Button Content="检查更新" Click="OnCheckUpdateClick"
+                                IsEnabled="{x:Bind VM.CanCheckNow, Mode=OneWay}" />
+                        <ProgressRing Width="18" Height="18" VerticalAlignment="Center"
+                                      IsActive="{x:Bind VM.IsChecking, Mode=OneWay}"
+                                      Visibility="{x:Bind VM.CheckingVis, Mode=OneWay}" />
+                    </StackPanel>
+                    <TextBlock Text="{x:Bind VM.UpdateStatusText, Mode=OneWay}"
+                               Visibility="{x:Bind VM.HasStatusLine, Mode=OneWay}"
+                               Style="{ThemeResource DtMutedText}" TextWrapping="Wrap"
+                               TextAlignment="Center" HorizontalAlignment="Center" />
+                    <!-- 打开发布页：只在有新版本时出现（五态表里按钮属于 updateAvailable 一行）。不能只看 releaseUrl 非空：
+                     upToDate 的结果同样带着当前版本的发布页；unknown/failed 的 releaseUrl 为 null（Gate 1 W-1） -->
+                    <Button Content="打开发布页" Style="{StaticResource DtLinkishButton}" Click="OnOpenReleaseClick"
+                            Visibility="{x:Bind VM.HasReleaseUrl, Mode=OneWay}" HorizontalAlignment="Center" />
+                    <InfoBar Severity="Warning" IsOpen="{x:Bind VM.HasFailure, Mode=OneWay}" IsClosable="False"
+                             Message="{x:Bind VM.UpdateMessage, Mode=OneWay}" />
                 </StackPanel>
 
                 <controls:CardGrid>

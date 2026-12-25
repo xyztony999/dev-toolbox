@@ -43,6 +43,7 @@
 
 - Windows 桌面客户端为 .NET WinUI3 XAML 原生应用（`clients/windows`）：导航壳 + 功能页（项目、运行时、Git 身份、设置、关于等）+ 内嵌区（远程管理、密钥面板、配置编辑器）+ 深浅色主题。
 - 桌面客户端与 CLI 经命名管道 JSON-RPC 访问同一 Go 服务；桥接只开放白名单操作，异步执行不冻结窗口。
+- 关于页可检查更新：启动后每天自动检查一次（可在设置关闭），只读取 GitHub Releases 的发布信息，不上传数据；有新版本时给出发布页链接，是否下载安装由你决定。
 - 交付：Inno Setup 安装包（用户级，无需管理员、不改 PATH、不自动执行配置）或便携版 zip。
 
 ## 下载
@@ -76,11 +77,13 @@ dev-toolbox runtime legacy devswitch inspect|preview|import
 dev-toolbox git profiles / use <id> --confirm / current / bind <id> <dir> --confirm
 dev-toolbox git scan / audit --expect <id> --strict / doctor
 dev-toolbox git legacy preview|import
+dev-toolbox update    # 检查更新，stdout 输出 JSON
 ```
 
 ## 安全边界
 
 - 扫描与体检只读；不运行项目脚本、Wrapper、hook 或候选程序。
+- 检查更新只向固定发布源发匿名只读请求，不上传任何数据，也不自动下载安装。
 - 安装只写 DevToolbox 自有用户目录；不改 PATH、注册表、shell profile，不自动切换默认。
 - Git 配置以 git 自身为事实源；只有显式确认的操作经 `git config` 写入。
 - 凭据 token 只经 git credential 协议进系统 helper，不落档案、不进日志、不回显。

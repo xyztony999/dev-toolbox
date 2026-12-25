@@ -9,13 +9,18 @@ namespace DevToolbox.App.ViewModels;
 
 /// <summary>
 /// 壳层状态（D4 §3）：接入握手（连接中/失败可重试/版本不配对阻断）、断线重连 InfoBar、
-/// event.settings 订阅（其他出口改了设置这里跟着变）、主题偏好应用。
+/// event.settings 订阅（其他出口改了设置这里跟着变）、主题偏好应用；
+/// v1.2 增量：握手后延迟 5 秒自动检查更新（每次运行至多一次）与 rail「关于」项红点。
 /// </summary>
 public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly RpcService _rpc = RpcService.Instance;
     private readonly Avalonia.Threading.Dispatcher _dispatcher;
     private ClientSettingsView? _settings;
+
+    /// <summary>自动检查触发守卫：每次运行至多一次，重连/重试不重复触发（D4 §3 v1.2）。</summary>
+    private bool _autoCheckScheduled;
+    private CancellationTokenSource? _autoCheckCts;
 
     public InstallTaskStore TaskStore { get; } = new();
 
@@ -52,6 +57,18 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _rpc.Client.InstallEvent += OnInstallEvent;
         _rpc.Client.SettingsChanged += OnSettingsChanged;
         _rpc.Client.BlockingError += OnBlockingError;
+        UpdateCheckStore.Instance.PropertyChanged += OnUpdateCheckStoreChanged;
+    }
+
+    /// <summary>rail「关于」项红点（8px Ellipse 承载，差异备案 A-11）由共享检查状态驱动。</summary>
+    public bool AboutBadgeVisible => UpdateCheckStore.Instance.BadgeVisible;
+
+    private void OnUpdateCheckStoreChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(UpdateCheckStore.BadgeVisible) or null)
+        {
+            OnPropertyChanged(nameof(AboutBadgeVisible));
+        }
     }
 
     // 壳层呈现阶段（接入层三态 + 连接成功隐藏接入层）
@@ -77,6 +94,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             await _rpc.Client.SubscribeAsync("settings");
             Phase = ShellPhase.Connected;
             PhaseText = string.Empty;
+            ScheduleAutoUpdateCheck();
         }
         catch (RpcException ex)
         {
@@ -159,6 +177,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             if (_settings is not null)
             {
                 ThemeService.Instance.Apply(_settings.Theme, _settings.CustomAccent);
+                // 自动检查开关真值同步（event.settings 到达或重连后重拉即走此路，
+                // 其他出口关闭开关时本出口红点/提示条随之清除——D4 §3 v1.2）
+                UpdateCheckStore.Instance.ApplyAutoCheckEnabled(_settings.AutoCheckUpdates);
             }
         }
         catch (RpcException)
@@ -170,12 +191,62 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>页面级设置读取（复用壳层最近一次 settings.get 结果的 revision 基线）。</summary>
     public ClientSettingsView? CurrentSettings => _settings;
 
+    /// <summary>
+    /// 自动检查更新（D4 §3 v1.2）：握手成功后延迟 5 秒发起一次 app.checkUpdate（trigger=auto），
+    /// 后台异步不阻塞界面；每次运行至多一次、重连不重复触发；窗口判定与开关门禁在服务端；
+    /// 失败静默（D0 规则 4），只有 updateAvailable 点亮红点。
+    /// </summary>
+    private void ScheduleAutoUpdateCheck()
+    {
+        if (_autoCheckScheduled)
+        {
+            return;
+        }
+        _autoCheckScheduled = true;
+        _autoCheckCts = new CancellationTokenSource();
+        _ = RunAutoUpdateCheckAsync(_autoCheckCts.Token);
+    }
+
+    private async Task RunAutoUpdateCheckAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5), token).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        try
+        {
+            var result = await _rpc.Client.InvokeAsync<CheckUpdateResult>(
+                Op.AppCheckUpdate, new { trigger = UpdateCheckTrigger.Auto }, token).ConfigureAwait(true);
+            if (result is not null)
+            {
+                UpdateCheckStore.Instance.ApplyResult(result);
+            }
+        }
+        catch (Exception)
+        {
+            // 自动检查失败静默：不弹提示、不点亮红点（D0 规则 4）；重连后也不补触发
+        }
+    }
+
     public void Dispose()
     {
         _rpc.Client.ConnectionStateChanged -= OnConnectionStateChanged;
         _rpc.Client.InstallEvent -= OnInstallEvent;
         _rpc.Client.SettingsChanged -= OnSettingsChanged;
         _rpc.Client.BlockingError -= OnBlockingError;
+        UpdateCheckStore.Instance.PropertyChanged -= OnUpdateCheckStoreChanged;
+        try
+        {
+            _autoCheckCts?.Cancel();
+            _autoCheckCts?.Dispose();
+        }
+        catch
+        {
+        }
         _rpc.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(2));
     }
 }

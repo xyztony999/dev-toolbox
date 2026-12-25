@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 设置页（D4 §12）：外观 / 源项目清单 / 运行时工具状态 / 会话快照 / 本机数据。 -->
+<!-- 设置页（D4 §12）：外观 / 更新检查 / 源项目清单 / 运行时工具状态 / 会话快照 / 本机数据。 -->
 <Page
     x:Class="DevToolbox.App.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -55,6 +55,19 @@
                     <InfoBar Severity="Warning" IsOpen="{x:Bind VM.AccentInvalid, Mode=OneWay}" IsClosable="False"
                              Title="颜色格式不对"
                              Message="应为 #rrggbb，例如 #a34b2a。" />
+                </StackPanel>
+
+                <Border Style="{ThemeResource DtRuleLine}" />
+
+                <!-- 更新检查（D4 §12 第 6 条，v1.5）：开关初值=settings.get 的 autoCheckUpdates（缺省按开）；
+                     切换即 settings.setUpdateCheck（乐观锁），说明文案按 PageSpec。 -->
+                <StackPanel Spacing="10" Padding="0,14,0,14">
+                    <TextBlock Text="更新检查" Style="{ThemeResource DtSectionTitleText}" />
+                    <ToggleSwitch Header="启动后自动检查更新"
+                                  IsOn="{x:Bind VM.AutoCheckUpdates, Mode=TwoWay}"
+                                  MaxWidth="560" HorizontalAlignment="Left" HorizontalContentAlignment="Left" />
+                    <TextBlock Style="{ThemeResource DtMutedText}" MaxWidth="560" HorizontalAlignment="Left"
+                               Text="每天最多检查一次，只读取发布信息，不上传任何数据。" />
                 </StackPanel>
 
                 <Border Style="{ThemeResource DtRuleLine}" />

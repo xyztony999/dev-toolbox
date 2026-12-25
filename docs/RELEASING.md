@@ -23,9 +23,10 @@
 ## 三、版本号方案（语义化 `0.MINOR.PATCH`）
 
 - **唯一版本源 = tag `vX.Y.Z`**（`release.yml` 用 `${GITHUB_REF_NAME#v}` 生成文件名、安装包 `AppVersion` 与 Release 标题）
-- 仓库内没有独立的版本文件 / CHANGELOG；发版说明由 workflow 写入固定模板 + GitHub 自动 commits 列表
+- 仓库内没有独立的 CHANGELOG；发版说明由 workflow 写入固定模板 + GitHub 自动 commits 列表。
+  版本号本身内嵌在源码里、**不会**从 tag 自动注入，打 tag 前必须手工对齐（见 §五第 0 步）
 - 语义：MINOR = 新能力/大改动，PATCH = 修复与小改进；`0.x` 阶段接口可能变，破坏性变化写进 Release 说明
-- 当前基线：`v0.2.1`
+- 当前基线：`v0.2.2`
 
 ## 四、发版时机（默认手动）
 
@@ -34,8 +35,14 @@
 
 ## 五、发版 checklist（打 tag 前必做）
 
+0. **对齐内嵌版本号**（五处，全部等于 tag 去掉 `v`，如 `0.2.2`）：`internal/ipc/protocol.go` 的 `ServiceVersion`、
+   `clients/windows/Directory.Build.props` 与 `clients/linux/Directory.Build.props` 的 `<Version>`、
+   两端 `src/DevToolbox.Client.Core/Rpc/RpcClientOptions.cs` 的 `ClientDefaults.Version`。
+   漏改的后果：客户端握手版本配对失败，连不上服务；或者检查更新拿错的当前版本去比
+   （例如内嵌仍是 0.2.1 的 v0.2.2 安装包，会一直提示「发现新版本 0.2.2」）。
+   tag 必须是 `vX.Y.Z`：非语义化 tag 会让旧版本的检查更新得到「无法判断」。
 1. **查并行 WIP**：`git status`，只提交本次要发布的改动（工作区常有其他会话的未提交文件，不要卷入）。
-2. **查最新版本**：`git tag --list 'v*'`、`gh release list`，避免撞号（当前最新 v0.2.1）。
+2. **查最新版本**：`git tag --list 'v*'`、`gh release list`，避免撞号（当前最新 v0.2.2）。
 3. **门禁**：`main` 上 `ci.yml` 绿——
    - `gofmt -l internal cmd tools` 为空、`go vet ./...`、`go test ./internal/... -count=1`
    - Windows 客户端 Release 构建与 `DevToolbox.Client.Core.Tests` 通过

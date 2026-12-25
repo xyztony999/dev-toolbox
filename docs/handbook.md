@@ -35,6 +35,8 @@
 7. 设置页展示运行时工具状态（只读探测，不执行工具、不改真实 PATH）。
 8. 设置页可导出发送会话快照：默认只含外观偏好与共享项目，导入前自动备份，
    同一摘要重复导入不会新增记录。
+9. 关于页可以检查更新；启动后每天也会自动查一次（设置里能关掉）。有新版本时，左侧「关于」项出现红点，
+   关于页给出发布页链接，不会自动下载或安装。
 
 注意：已经打开的终端，环境改不了；新开的终端，或由本工具拉起的子进程，才会带上选定环境。
 
@@ -48,6 +50,9 @@ dev-toolbox project scan <path>
 dev-toolbox runtime discover [目录]
 dev-toolbox runtime install <tool> <selector> --confirm
 dev-toolbox runtime legacy devswitch inspect|preview|import
+
+# 检查更新（输出 JSON；退出码 0 = 检查完成，5 = 检查失败，2 = 用法错误）
+dev-toolbox update
 
 # Git 身份
 dev-toolbox git profiles
@@ -67,6 +72,7 @@ dev-toolbox git legacy preview|import
 - 不会去跑扫到的脚本、Wrapper、Git hook 或项目命令。
 - 安装只写到 DevToolbox 自己的用户目录。
 - 凭据 token 不落盘、不写日志、不回显。
+- 检查更新只向固定发布源读取发布信息，不上传数据，也不自动下载安装。
 - 详见 [安全说明](./security.md)。
 
 ## 从旧工具迁过来

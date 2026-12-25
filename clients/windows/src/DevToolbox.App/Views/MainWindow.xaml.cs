@@ -69,7 +69,13 @@ public sealed partial class MainWindow : Window
         var rail = (Grid)ContentHost.Children[0];
         foreach (var child in rail.Children)
         {
-            if (child is not Button button || button.Tag is not string buttonTag)
+            // 「关于」项：按钮外包一层 Grid（右上角 InfoBadge 红点悬浮，见 XAML），选中态处理下钻一层取按钮
+            var candidate = child;
+            if (candidate is Grid { Children.Count: > 0 } wrapper && wrapper.Children[0] is Button nested)
+            {
+                candidate = nested;
+            }
+            if (candidate is not Button button || button.Tag is not string buttonTag)
             {
                 continue;
             }

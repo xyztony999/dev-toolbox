@@ -7,13 +7,15 @@ import (
 	"dev-toolbox/internal/clientsettings"
 )
 
-// settings 域（7 方法，§4.4.3）：参数/结果/错误与 desktop.go invoke()
+// settings 域（§4.4.3）：参数/结果/错误与 desktop.go invoke()
 // 逐一等价。设置视图结构 = schema/revision/theme/customAccent/
-// sourceProjects[]/snapshots[]（desktop.go:988-995）。
+// autoCheckUpdates（v1.2 新增，缺省 true）/sourceProjects[]/snapshots[]
+// （desktop.go:988-995 基线 + v1.2 增量）。
 //
 // settings.setTheme / addSourceProject / removeSourceProject /
 // importSnapshot 成功后发布 event.settings（提示其他出口重拉
-// settings.get，FR-P02-03；§4.5）。
+// settings.get，FR-P02-03；§4.5）。v1.2 的 settings.setUpdateCheck
+// 同样发布（见 methods_update.go）。
 
 func (s *Service) handleSettingsGet(call *Call) (any, error) {
 	return settingsView()

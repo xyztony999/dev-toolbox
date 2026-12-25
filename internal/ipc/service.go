@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"dev-toolbox/internal/sshaccess"
+	"dev-toolbox/internal/updatecheck"
 )
 
 // SessionTracker 追踪由服务进程启动的会话终端子进程（INV-3：会话优先）。
@@ -30,6 +31,11 @@ type Options struct {
 	// ServiceVersion 服务版本（service.hello 配对值）；留空用
 	// ServiceVersion 常量。
 	ServiceVersion string
+
+	// UpdateBaseURL 覆盖检查更新的出站 base URL（§4.4.2b 可注入点）。
+	// 仅测试注入——指向本地测试服务器，不访问真实网络；生产留空用
+	// updatecheck.ReleaseURL 常量（§3.4：发布源不做用户配置）。
+	UpdateBaseURL string
 
 	// KeepAliveTimeout 判死阈值（D-IPC-6）；留空用 45s 常量。测试可调短。
 	KeepAliveTimeout time.Duration
@@ -54,6 +60,7 @@ type Service struct {
 	hub       *Hub
 	lifecycle *lifecycleState
 	tracker   SessionTracker
+	updater   *updatecheck.Checker
 
 	baseCtx  context.Context
 	listener listener
@@ -69,7 +76,7 @@ type Service struct {
 }
 
 // NewService 组装服务实例与全部方法处理器（含 69 个继承方法 + 4 个
-// 通道/服务方法，§4.4.1）。
+// 通道/服务方法 + 2 个检查更新方法，§4.4.1 / §4.4.2b）。
 func NewService(ctx context.Context, opts Options) (*Service, error) {
 	if opts.PipeName == "" {
 		opts.PipeName = PipeName
@@ -97,6 +104,11 @@ func NewService(ctx context.Context, opts Options) (*Service, error) {
 		conns:   map[string]*Conn{},
 		debug:   opts.DebugLog,
 	}
+	updateOpts := []updatecheck.Option{}
+	if opts.UpdateBaseURL != "" {
+		updateOpts = append(updateOpts, updatecheck.WithBaseURL(opts.UpdateBaseURL))
+	}
+	svc.updater = updatecheck.NewChecker(updateOpts...)
 	svc.lifecycle = newLifecycle(svc)
 	svc.tracker = opts.SessionTracker
 	if svc.tracker == nil {

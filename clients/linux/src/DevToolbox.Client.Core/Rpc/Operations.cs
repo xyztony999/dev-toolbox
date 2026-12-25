@@ -2,7 +2,8 @@ namespace DevToolbox.Client.Core.Rpc;
 
 /// <summary>
 /// D3 契约（workspace/02-detailed/api/client-framework/api-client-framework.md §4.4.1）
-/// 的 73 个 RPC 方法名常量，以及 ssh-access 契约在其后追加的方法。
+/// 的 75 个 RPC 方法名常量（v1.2 检查更新增量：app.checkUpdate / settings.setUpdateCheck），
+/// 以及 ssh-access 契约在其后追加的方法。
 /// 继承操作名原样保留（迁移基线零改名），新增方法同规则。
 /// app.pickFolder 与 runtime.install.events 已退役，不在此列。
 /// </summary>
@@ -14,10 +15,11 @@ public static class Op
     public const string ChannelSubscribe = "channel.subscribe";
     public const string ChannelUnsubscribe = "channel.unsubscribe";
 
-    // settings（7）
+    // settings（8）
     public const string SettingsGet = "settings.get";
     public const string SettingsToolStatuses = "settings.toolStatuses";
     public const string SettingsSetTheme = "settings.setTheme";
+    public const string SettingsSetUpdateCheck = "settings.setUpdateCheck";
     public const string SettingsAddSourceProject = "settings.addSourceProject";
     public const string SettingsRemoveSourceProject = "settings.removeSourceProject";
     public const string SettingsExportSnapshot = "settings.exportSnapshot";
@@ -32,9 +34,10 @@ public static class Op
     public const string ProjectRescan = "project.rescan";
     public const string ProjectUnregister = "project.unregister";
 
-    // app（2；app.pickFolder 退役）
+    // app（3；app.pickFolder 退役）
     public const string AppInfo = "app.info";
     public const string AppOpen = "app.open";
+    public const string AppCheckUpdate = "app.checkUpdate";
 
     // runtime（14）
     public const string RuntimeGetUserState = "runtime.getUserState";
@@ -97,7 +100,7 @@ public static class Op
     public const string SessionPreview = "session.preview";
     public const string SessionOpen = "session.open";
 
-    // ssh-access（26；追加在原 73 个方法之后。页面不调用 start / wait，常量仍按契约收录）
+    // ssh-access（26；追加在 client-framework 的 75 个方法之后。页面不调用 start / wait，常量仍按契约收录）
     public const string SshSettingsGet = "ssh.settings.get";
     public const string SshSettingsSet = "ssh.settings.set";
     public const string SshKeyList = "ssh.key.list";
@@ -130,15 +133,16 @@ public static class Op
     public const string EventSettings = "event.settings";
     public const string EventSshConfirm = "event.sshConfirm";
 
-    /// <summary>方法名清单。前 73 个对应 client-framework；其后为 ssh-access。</summary>
+    /// <summary>方法名清单。前 75 个对应 client-framework；其后为 ssh-access。</summary>
     public static IReadOnlyList<string> All { get; } = new[]
     {
         ServiceHello, ServicePing, ChannelSubscribe, ChannelUnsubscribe,
-        SettingsGet, SettingsToolStatuses, SettingsSetTheme, SettingsAddSourceProject,
+        SettingsGet, SettingsToolStatuses, SettingsSetTheme, SettingsSetUpdateCheck,
+        SettingsAddSourceProject,
         SettingsRemoveSourceProject, SettingsExportSnapshot, SettingsImportSnapshot,
         ProjectList, ProjectScanToolVersion, ProjectScanPreview, ProjectRegister,
         ProjectGet, ProjectRescan, ProjectUnregister,
-        AppInfo, AppOpen,
+        AppInfo, AppOpen, AppCheckUpdate,
         RuntimeGetUserState, RuntimeDiscover, RuntimeInspectPath, RuntimeRegister,
         RuntimeSetGlobalDefault, RuntimeToolConfigRead, RuntimeToolConfigWrite,
         RuntimeRemoveInstallation, RuntimeInstallOptions, RuntimeInstallPreview,

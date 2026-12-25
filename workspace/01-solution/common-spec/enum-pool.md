@@ -13,6 +13,8 @@
 | ipc.eventType | install=长时操作事件 / settings=设置变更事件 / sshConfirm=代执行确认请求 | 通道事件订阅类型 | 同上。sshConfirm 由 ssh-access 于 2026-12-15 新增值，原值语义不变；载荷见 api-ssh-access.md |
 | client.themeMode | system=跟随系统 / light=浅色 / dark=深色 / custom=自定义 | 主题偏好模式 | frontend/src/theme.ts ThemePref；internal/clientsettings ThemeMode（沿用） |
 | install.packageState | done=完成 / reused=复用 / failed=失败 | 安装分包结果状态 | internal/runtimeinstall/plan.go:126（沿用） |
+| app.updateCheckStatus | upToDate=已是最新 / updateAvailable=有新版本 / unknown=无法判断 / failed=检查失败 | 更新检查结果状态 | api-client-framework.md §4.4.2b（2026-12-25 检查更新增量登记） |
+| app.updateCheckTrigger | manual=手动检查（恒实时请求） / auto=自动检查（按 24h 窗口判定） | 更新检查触发方式 | 同上 |
 
 ## ssh-access（2026-12-15 D3 登记）
 

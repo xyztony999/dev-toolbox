@@ -23,10 +23,10 @@ clients/windows/
 │   ├── Rpc/                         # F4：命名管道 JSON-RPC 客户端
 │   │   ├── DevToolboxRpcClient.cs   #   握手(service.hello)/保活(service.ping 15s)/订阅/重连/事件分发
 │   │   ├── FrameIO.cs               #   NDJSON 帧（UTF-8 单帧 8MB 上限，D-IPC-1）
-│   │   ├── Operations.cs            #   73 个方法名常量（D3 §4.4.1 一一对应）
+│   │   ├── Operations.cs            #   75 个方法名常量（D3 §4.4.1 一一对应；含 v1.2 检查更新增量 2 个）
 │   │   ├── ServiceLauncher.cs       #   服务拉起（dev-toolbox serve；先连既有管道）
 │   │   └── RpcException.cs          #   稳定码 error.data.code + partial（D-IPC-4）
-│   ├── Models/                      # 73 方法参数/结果 DTO（camelCase 对齐 Go 视图字段）
+│   ├── Models/                      # 75 方法参数/结果 DTO（camelCase 对齐 Go 视图字段）
 │   └── Theme/AccentPalette.cs       # 主题归一化（#abc→#aabbcc、shade/mix，与 clientsettings 同规则）
 ├── src/DevToolbox.App/              # WinUI3 壳与页面
 │   ├── Views/                       # F1：MainWindow 壳 + 7 个导航页
@@ -53,6 +53,16 @@ clients/windows/src/DevToolbox.App/bin/Debug/net10.0-windows10.0.19041.0/x64/Dev
 `event.install`/`event.settings` 推送；断线自动重连并重握手重订阅，任务进度以 `runtime.install.status`
 对齐（不补发历史事件）。
 
+检查更新（契约 v1.2 增量，客户端只触发与展示，24h 窗口/开关门禁/版本比较全在服务端）：Core 落
+`Op.AppCheckUpdate`/`Op.SettingsSetUpdateCheck` 常量与 `CheckUpdateResult` DTO（含 settings 视图
+`autoCheckUpdates`）；App 落壳层自动检查（service.hello 成功后延迟 5s 调 `app.checkUpdate`
+trigger=auto，每次运行至多一次、断线重连不重复、失败静默，状态经 `Services/UpdateCheckStore` 单例
+共享）、rail「关于」项 `InfoBadge` 红点（updateAvailable 点亮，upToDate 或关闭开关熄灭，经
+`ShellViewModel.AboutBadgeVisible` 驱动）、关于页顶部提示条/检查按钮/各状态结果行/「打开发布页」
+（`app.open` kind=repo，有新版本时才出现——upToDate 的结果也带发布页地址，所以不能只看 releaseUrl 非空）
+与设置页「启动后自动检查更新」开关（`settings.setUpdateCheck`
+乐观锁，冲突重拉设置）。服务端 message 一律直显不包装。
+
 ## 测试
 
 ```bash
@@ -61,7 +71,8 @@ dotnet test clients/windows/tests/DevToolbox.Client.Core.Tests/DevToolbox.Client
 
 覆盖：service.hello 首帧门禁与版本配对、请求乱序 id 匹配、稳定错误码+partial、
 event.install 订阅推送、断线重连+重订阅、service.ping 保活、取消幂等透传、
-NDJSON 帧协议（往返/顺序/超限/EOF/空行）、主题归一化（theme.ts 等价规则）。
+NDJSON 帧协议（往返/顺序/超限/EOF/空行）、主题归一化（theme.ts 等价规则）、
+检查更新 DTO 反序列化（可空字段含 null/缺键）与方法表落位（新方法按域插入、client-framework 段 75 个）。
 
 ## 工具链注记（实现期，备审）
 
@@ -75,6 +86,12 @@ BindingPathListener NRE。2.6.5 的编译器无此问题（配合本次全量绑
 **XAML x:Bind 绑定纪律（本机工具链实测，全页适用）**：bool 属性直绑（IsOpen/IsEnabled 禁用
 Visibility 函数）；可空深路径一律经 VM 计算属性扁平化；禁用 `UpdateSourceTrigger`（x:Bind 不支持）；
 `<Run>` 上不使用 x:Bind；模型（无 INPC）的 DataTemplate 绑定用 OneTime。
+
+**主题资源键在编译期不校验**：`{ThemeResource X}` / `{StaticResource X}` 的键不存在时，构建照样 0 错误，
+运行到该页面加载才抛 XAMLParseException（键写在主窗口里就是启动即崩）。新增 XAML 后要对着 WinAppSDK 的
+`Microsoft.WinUI/Themes/generic.xaml` 和项目自己的资源字典核一遍键名。例：`InfoBadge` 不设 Value/Icon
+时默认样式就是圆点，WinUI 只有 `DefaultInfoBadgeStyle`、`InformationalDotInfoBadgeStyle` 这类带 `Style`
+后缀的键，并没有 `DotInfoBadge`。
 
 ## 与设计文档的偏差记录（实现裁定，备审）
 
@@ -91,3 +108,10 @@ Visibility 函数）；可空深路径一律经 VM 计算属性扁平化；禁�
 6. **KeygenPanel 宿主**：D4 §10 宿主 GitIdentityPage「密钥」页签；实现为页签 + 可由档案编辑对话框
    复用（`BindProfile` 注入档案上下文），与旧版从档案抽屉打开的行为兼容。
 7. **会话页**（D4 §11 裁定独立页）：导航区「会话」入口，路径候选来自已登记项目根目录与仓库路径。
+8. **检查更新呈现细节**（D4 §3/§13 v1.5 落地裁定）：红点状态由 `ShellViewModel` 持有（ObservableProperty +
+   `AboutBadgeVisible` 计算属性），自动（壳层）与手动（关于页）检查结果经 `Services/UpdateCheckStore`
+   单例在本次运行内共享——关于页顶部提示条同样吃自动检查结果（「重启后若仍有新版本继续显示」只有在
+   提示条吃自动检查结果时才成立）；unknown/failed 落结果但不推翻既有红点状态（保留最后已知）；
+   `publishedAt` 解析不出时省略「发布于」日期段（契约保证有值，仅兜底）；rail 红点为按钮外层 Grid 内
+   右上角 `InfoBadge`（Dot，`AccentFillColorDefaultBrush` 主题资源键），不进按钮内容树，
+   `AutomationProperties.Name` 不变。

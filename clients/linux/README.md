@@ -28,11 +28,11 @@ clients/linux/
 │   ├── Rpc/                           # Unix socket JSON-RPC 客户端（F4）
 │   │   ├── DevToolboxRpcClient.cs     #   握手(service.hello)/保活(service.ping 15s)/订阅/重连/事件分发
 │   │   ├── FrameIO.cs                 #   NDJSON 帧（UTF-8 单帧 8MB 上限，D-IPC-1）
-│   │   ├── Operations.cs              #   73 个方法名常量（与 D3 §4.4.1 一一对应）
+│   │   ├── Operations.cs              #   75 个方法名常量（与 D3 §4.4.1 一一对应；v1.2 检查更新增量 +2）
 │   │   ├── ServiceLauncher.cs         #   服务拉起（dev-toolbox serve；先连既有端点）
 │   │   ├── UnixTransport.cs           #   socket 拨号 + 端点路径回退链（D-LNX-2）
 │   │   └── RpcException.cs            #   稳定码 error.data.code + partial（D-IPC-4）
-│   ├── Models/                        # 73 方法参数/结果 DTO（camelCase 对齐 Go 字段）
+│   ├── Models/                        # 75 方法参数/结果 DTO（camelCase 对齐 Go 字段；含 CheckUpdateResult）
 │   └── Theme/AccentPalette.cs         # 主题归一化（与 clientsettings 同规则）
 ├── src/DevToolbox.App/                # Avalonia 壳与页面
 │   ├── Views/                         # MainWindow 壳 + 7 个页面
@@ -56,7 +56,9 @@ dotnet test clients/linux/tests/DevToolbox.Client.Core.Tests/DevToolbox.Client.C
 
 覆盖：`service.hello` 首帧门禁与版本配对、请求乱序 id 匹配、稳定错误码 + partial、
 `event.install` 订阅推送、断线重连 + 重订阅、`service.ping` 保活、取消幂等透传、
-NDJSON 帧协议（往返/顺序/超限/EOF/空行）、主题归一化。**39/39 通过（2026-12-12）**。
+NDJSON 帧协议（往返/顺序/超限/EOF/空行）、主题归一化、检查更新契约（v1.2：两方法常量在
+Op.All 的域段位置、CheckUpdateResult 含 null 字段反序列化、autoCheckUpdates 缺省、
+app.checkUpdate 回环触发与类型化结果）。**45/45 通过（2026-12-25；基线 39 + 检查更新增量 6）**。
 
 ## 与 Windows 侧的已知差异（D4 §0 备案）
 
@@ -71,6 +73,14 @@ NDJSON 帧协议（往返/顺序/超限/EOF/空行）、主题归一化。**39/3
 | A-7 | 壳层 stage | WinUI3 `Frame.Navigate` → `ContentControl` + CurrentPage 切换 |
 | A-8 | 剪贴板 | WinRT `DataPackage` → `TopLevel.Clipboard.SetTextAsync` |
 | A-9 | 单实例 | 命名 Mutex（Windows `Local\` 语义在 Linux 不可移植） |
+| A-12 | **检查更新提示条承载（v1.2）** | WinUI3 侧 InfoBar 自带动作按钮与 Closing 事件；本侧 `NoticeBar`（A-3）扩展 `ActionLabel`/`ActionRequested`/`Closed` 承载关于页提示条的「打开发布页」与关闭同步；rail 红点按 A-11 用 8px Ellipse。已回填 PageSpec §17（A-12）。 |
+
+检查更新（v1.2）落点：Core `Models/UpdateModels.cs`（CheckUpdateResult + trigger/status 常量）与
+`Rpc/Operations.cs` 两个新方法常量（settings.setUpdateCheck 在 settings 域段、app.checkUpdate 在
+app 域段）；App `Services/UpdateCheckStore.cs`（运行期红点/提示条共享状态）、壳层握手后延迟 5s
+自动检查 trigger=auto 每次运行至多一次（`ShellViewModel`）、关于页检查按钮与五态呈现
+（`AboutPage`/`AboutViewModel`）、设置页第 6 区块「启动后自动检查更新」开关（`SettingsPage`/
+`SettingsViewModel`）。窗口判定、开关门禁、版本比较都在服务端，客户端只触发与展示。
 
 ## 待办（Gate 2 前后）
 

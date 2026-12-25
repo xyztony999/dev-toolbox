@@ -3,8 +3,9 @@ package ipc
 import "dev-toolbox/internal/runtimeinstall"
 
 // buildHandlers 汇总全部方法（§4.4.1 清单）：4 个通道/服务方法 + 69 个
-// 继承方法。继承方法名/参数/结果/稳定错误码与旧桥接
-// （internal/desktop invoke）逐一等价——迁移基线零改名（D-IPC-2/3）。
+// 继承方法 + 2 个检查更新方法（v1.2 增量，§4.4.2b）。继承方法名/参数/
+// 结果/稳定错误码与旧桥接（internal/desktop invoke）逐一等价——迁移基线
+// 零改名（D-IPC-2/3）。
 //
 // 退役项不注册（§4.4.4）：app.pickFolder、runtime.install.events 及
 // 5 个窗口机制绑定——未知方法一律 -32601（data.code=OPERATION_NOT_ALLOWED）。
@@ -14,7 +15,7 @@ func buildHandlers(svc *Service) map[string]Handler {
 		"service.ping":        svc.handlePing,
 		"channel.subscribe":   svc.handleSubscribe,
 		"channel.unsubscribe": svc.handleUnsubscribe,
-		// settings 域（7）
+		// settings 域（8，v1.2 增 setUpdateCheck）
 		"settings.get":                 svc.handleSettingsGet,
 		"settings.toolStatuses":        svc.handleSettingsToolStatuses,
 		"settings.setTheme":            svc.handleSettingsSetTheme,
@@ -22,6 +23,7 @@ func buildHandlers(svc *Service) map[string]Handler {
 		"settings.removeSourceProject": svc.handleSettingsRemoveSourceProject,
 		"settings.exportSnapshot":      svc.handleSettingsExportSnapshot,
 		"settings.importSnapshot":      svc.handleSettingsImportSnapshot,
+		"settings.setUpdateCheck":      svc.handleSettingsSetUpdateCheck,
 		// project 域（7）
 		"project.list":            svc.handleProjectList,
 		"project.scanToolVersion": svc.handleProjectScanToolVersion,
@@ -30,9 +32,10 @@ func buildHandlers(svc *Service) map[string]Handler {
 		"project.get":             svc.handleProjectGet,
 		"project.rescan":          svc.handleProjectRescan,
 		"project.unregister":      svc.handleProjectUnregister,
-		// app 域（2）
-		"app.info": svc.handleAppInfo,
-		"app.open": svc.handleAppOpen,
+		// app 域（3，v1.2 增 checkUpdate）
+		"app.info":        svc.handleAppInfo,
+		"app.open":        svc.handleAppOpen,
+		"app.checkUpdate": svc.handleAppCheckUpdate,
 		// runtime 域（13）
 		"runtime.getUserState":       svc.handleRuntimeGetUserState,
 		"runtime.discover":           svc.handleRuntimeDiscover,

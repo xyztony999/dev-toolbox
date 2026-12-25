@@ -2,14 +2,14 @@
 
 | 属性 | 值 |
 |------|-----|
-| 版本 | v1.0 |
+| 版本 | v1.5 |
 | 状态 | 草稿 |
-| 最后更新 | 2026-12-12 |
+| 最后更新 | 2026-12-25 |
 | 模块 / 域 | linux-client / platform |
 | 用户类型 | 本机开发者（唯一；目录 `local-developer` 为其 slug，映射裁定见 §2 确认项 1，与 Windows 侧一致） |
 | UI 技术 | Avalonia 11 XAML（`.axaml`）+ CommunityToolkit.Mvvm；非 Web 控件集合 |
-| Action 事实源 | `workspace/02-detailed/api/linux-client/api-linux-client.md`（= `api-client-framework.md` 73 方法 + 2 通知，零改名） |
-| 等价基线 | `workspace/02-detailed/interaction/local-developer/client-framework/client-framework.md`（WinUI3 PageSpec v1.4）——本规格逐页等价，差异仅承载控件与文件选择器 |
+| Action 事实源 | `workspace/02-detailed/api/linux-client/api-linux-client.md`（= `api-client-framework.md` 方法集合零改名；v1.2 增量起含检查更新两方法 app.checkUpdate / settings.setUpdateCheck，总数 75 方法 + 2 通知） |
+| 等价基线 | `workspace/02-detailed/interaction/local-developer/client-framework/client-framework.md`（WinUI3 PageSpec v1.7）——本规格逐页等价，差异仅承载控件与文件选择器 |
 
 ## 0. 组件映射表（Avalonia 等价映射）
 
@@ -64,7 +64,9 @@
 - 启动接入：启动即显示接入层（`ProgressBar IsIndeterminate` + 文案「正在连接 DevToolbox 服务…」）；`service.hello` 成功→进入项目页；失败→通知条(Error)「DevToolbox 服务没有启动起来。点重试再连接一次。」+「重试」按钮。
 - 单实例：第二次启动不产生新窗口，激活并前置既有窗口（进程互斥 PRD FR-LNX 对应项；服务端单实例语义见 D-LNX-4）。
 - 保活：后台定时器每 15s `service.ping`；断开→全局通知条(Error)「与服务的连接断了。正在重连…」，重连成功自动消失。
-- 主题切换：`settings.get` 读取后应用 RequestedThemeVariant/accent（§14）；`event.settings` 订阅→收到即重拉 `settings.get`。
+- **自动检查更新触发（v1.2 增量，与 WinUI3 PageSpec §3 v1.5 同款语义）**：`service.hello` 成功后延迟 5 秒发起一次 `app.checkUpdate`（trigger=auto），后台异步不阻塞界面，每次运行至多一次、重连不重复触发；`status=updateAvailable` 点亮 rail「关于」项红点（见下），其余状态静默。窗口判定与开关门禁在服务端（契约 §4.4.2b），客户端只触发与按结果驱动 UI。
+- **rail「关于」项红点（v1.2 增量）**：rail「关于」项（RadioButton）右上角叠 8px 圆点 `Ellipse`（accent 填色，`IsVisible` 绑 ShellViewModel 计算属性 `AboutBadgeVisible`；AutomationProperties.Name 不变）。**出现**：本次运行内任一检查结果 `status=updateAvailable`（自动或手动）；**消失**：①设置页关闭自动检查开关（`settings.setUpdateCheck` enabled=false 成功后本出口立即清除，其他出口经 `event.settings`）；②检查结果 `status=upToDate`。**清除只发生在「关闭」这个动作上**（2026-12-25 Gate 2 W-1 用户裁定）：即开关从开到关的那一次迁移；开关处于关闭期间，手动检查点亮的红点与提示条保留到下一次 `upToDate`，不会因为之后的设置同步被抹掉（实现=`UpdateCheckStore.ApplyAutoCheckEnabled` 记住上一次同步到的开关值、只在迁移时清除）。红点无手动清除；服务断连时保留最后已知状态。
+- 主题切换：`settings.get` 读取后应用 RequestedThemeVariant/accent（§14）；`event.settings` 订阅→收到即重拉 `settings.get`（v1.2 起自动检查开关变更同样经此通道同步红点状态）。
 - 窗口生命周期：关闭即退出客户端进程；服务按空闲策略自行退出，运行中的会话终端不受影响。
 - 键盘：Tab 焦点顺序=导航→页内容→命令区。
 
@@ -148,12 +150,30 @@
 
 - 五区块对应 WinUI3 §12：外观（client.themeMode + 强调色 ComboBox/自定义输入→`settings.setTheme` expectedRevision 乐观锁）、源项目清单（addSourceProject/removeSourceProject）、运行时工具状态（settings.toolStatuses 只读 kv）、会话快照（exportSnapshot/importSnapshot）、本机数据（app.info configDir + app.open kind=config）。
 - **快照导入备份必须备案**：恒发 `confirmBackup:true`（依据 `internal/clientsettings/snapshot.go:111`，与 WinUI3 侧同一裁定）。
-- Action→API：settings.get / setTheme / addSourceProject / removeSourceProject / exportSnapshot / importSnapshot / toolStatuses / app.info / app.open + channel.subscribe(eventType=settings)。
+- **更新检查区块（v1.2 增量，等价 WinUI3 §12 第 6 条）**：`ToggleSwitch`「启动后自动检查更新」+ 说明文字「每天最多检查一次，只读取发布信息，不上传任何数据。」——初值=settings.get 的 `autoCheckUpdates`（缺省按开处理）；切换即调 `settings.setUpdateCheck`（`{enabled, expectedRevision}` 乐观锁，冲突提示重试口径与外观区块一致）；成功后本出口立即同步壳层红点与提示条；`event.settings` 到达自动重拉。
+  - 实现事实（v1.3 回填）：冲突时重拉设置、把开关复位到服务端最新状态，并按 ER-04 给出人话提示「设置刚在其他窗口被改动，开关已按最新状态复位，请重新拨动。」——行为（重拉 + 可重试）与外观区块一致，文案比外观区块的原始错误码直出更贴合 ER-04。
+- Action→API：settings.get / setTheme / setUpdateCheck / addSourceProject / removeSourceProject / exportSnapshot / importSnapshot / toolStatuses / app.info / app.open + channel.subscribe(eventType=settings)。
 
 ## 13. AboutPage（config）
 
 - 三区块：「DevToolbox」（BrandMark+版本=app.info.version）、「来源」（源项目清单 linkish 项）、「这台机器」（os/arch/路径 kv=app.info）。
 - 「查看项目主页」（app.open kind=repo；白名单守卫，非仓库页拒绝并错误直显）。
+
+**检查更新增量（v1.2，等价 WinUI3 §13 v1.5，承载控件按差异备案 A-2/A-3）**：
+
+- **顶部提示条**：自定义通知条（Border+图标+文案，A-3 形态，Severity=Info，可关闭）——仅当本次运行内检查结果 `status=updateAvailable` 时显示；文案「发现新版本 {latestVersion}，发布于 {publishedAt 日期}。」+ 动作按钮「打开发布页」；本次运行内关闭后不再出现，重启后若仍有新版本继续显示（关闭标记为 UI 过程数据）。
+- **检查更新按钮**：「检查更新」置于版本信息附近；进行中禁用并显示 `ProgressBar IsIndeterminate`；与既有「Releases」linkish 项并存（后者固定发布列表页，前者按结果打开具体版本页）。
+- **各状态呈现**（与 WinUI3 §13 表格逐行一致）：检查中「正在检查更新…」；已是最新「已是最新版本（{currentVersion}）。」；有新版本「发现新版本 {latestVersion}，发布于 {publishedAt 日期}。」+「打开发布页」；无法判断按 message 直显（下列引例即服务端原文，句末不带句号：「当前版本不是正式版本号，没法判断有没有更新」/「GitHub 上还没有可查询的发布版本」/「自动检查已关闭，可在关于页手动检查」），表外的 message 同样直显服务端原文不包装；检查失败通知条(Warning)直显服务端 message（「没能连上 GitHub，请检查网络后重试」/「GitHub 暂时限制了访问次数，请一小时后再试」）并保留检查按钮重试。
+- **「打开发布页」动作绑定**：`app.open`（kind=repo，target=result.releaseUrl）——复用既有白名单通道；releaseUrl 为 null 时按钮不出现。按钮只在 updateAvailable 时呈现（契约澄清：upToDate 的结果也带 releaseUrl，不能只看地址非空）。
+- **手动检查与壳层联动**：`status=updateAvailable` 点亮 rail「关于」项红点（§3）；`status=upToDate` 清除红点与提示条。
+- **Action→API（增量）**：app.checkUpdate（trigger=manual）、app.open（kind=repo）。
+- **ViewModel 要求**：AboutViewModel 新增 `UpdateCheckStatus`/`HasUpdate`/`IsChecking`/`HasFailure`/`UpdateStatusText`/`ReleaseUrl`/`UpdateMessage` 计算属性（与 WinUI3 侧同名同语义）；Avalonia 绑定为全功能 `{Binding}`（无 codegen NRE 雷，A-4），DTO（CheckUpdateResult）进 Core Models，camelCase 对齐契约 §4.4.2b。
+- **实现事实（v1.3 回填）**：
+  - 红点与提示条的联动收敛在 App 层 `Services/UpdateCheckStore`（进程内单例）：壳层自动检查与关于页手动检查的结果都落进去，红点由 `ShellViewModel.AboutBadgeVisible` 计算属性驱动，开关关闭时本出口立即清除、其他出口经 `event.settings` 重拉后清除。
+  - 进入关于页时回显本次运行内已有的检查结果（含壳层自动检查），结果行不必先手动点一次才出现。
+  - 提示条文案取「粘性」来源：已显示的更新提示，只有 upToDate、关闭开关或用户关闭提示条才清除；之后的手动检查得到 unknown / failed 不把它清空（PageSpec 未规定该组合，取对用户更稳妥的解释）。
+  - 开关关闭后再手动查到新版本，红点会重新点亮，并保留到下一次 upToDate——不会因为之后的设置同步被抹掉（2026-12-25 Gate 2 W-1 用户裁定）。
+  - 离开关于页时 VM 解除对共享状态的订阅（`AboutViewModel.Detach`，页面 `DetachedFromLogicalTree` 时调用）：页面随导航重建，不解除的话旧 VM 会一直被进程单例持有（2026-12-25 Gate 2 W-2）。
 
 ## 14. 主题语义（沿用现有，等价迁移）
 
@@ -206,6 +226,8 @@
 | A-8 | 剪贴板 | WinRT `DataPackage` → `TopLevel.Clipboard.SetTextAsync` |
 | A-9 | 单实例 | 命名 Mutex（Windows `Local\` 语义在 Linux 不可移植） |
 | A-10 | **Java 图标特例** | 原 Vue `RuntimeMark.vue` 的 java 分支（手绘咖啡杯 5 元素）移植时遗漏 → 回退首字母「J」（用户实测）。已在 RuntimeMark.axaml.cs 按原版 5 元素等价补齐（蒸汽×3 橙描边+杯身蓝+把手蓝描边+咖啡橙+托盘蓝） |
+| A-11 | **红点承载（v1.2）** | WinUI3 侧 rail 红点用 `InfoBadge`（Dot）；Avalonia 无 InfoBadge，用 8px accent 圆点 `Ellipse` 叠加于 rail 按钮右上角，`IsVisible` 绑 VM 计算属性——语义与时机两侧一致 |
+| A-12 | **通知条的动作按钮（v1.3）** | WinUI3 `InfoBar` 自带内容区（放动作按钮）与 `CloseButtonClick` 事件；Avalonia 侧为此给自定义通知条 `NoticeBar` 扩展了 `ActionLabel` / `ActionRequested` 与 `Closed` 事件，承载「打开发布页」与关闭回写——外观与行为按 A-3 的通知形态 |
 
 **逐条核查说明**：FX 逐条清单源文件未随 payload 分发；本阶段执行其九个维度自查（§1~§16 按维组织），逐条核查由 Gate 1 validation skill 汇总执行，如实标注**本阶段未逐条运行**（与 WinUI3 侧 W5 备案同口径）。
 
@@ -217,3 +239,6 @@
 |------|------|---------|
 | v1.0 | 2026-12-12 | 初始生成：壳+9 页+3 内嵌区与 WinUI3 PageSpec 逐项等价；Avalonia 组件等价映射表（含 6 项差异备案）；Action 全部绑定同一契约（零改名）；主题语义等价迁移；七项确认沿用 WinUI3 侧裁定 |
 | v1.1 | 2026-12-12 | F 阶段实现事实回填：差异备案由 6 项扩为 9 项（A-7 壳层 stage 用 ContentControl+CurrentPage 取代 Frame.Navigate；A-8 剪贴板用 TopLevel.Clipboard；A-9 单实例用命名 Mutex）；clients/linux 全解决方案 0 错误编译、Core 单测 39/39；转换器规则集落库 tools/port-xaml.py； specs 的契约对齐清单 6 项与验收清单 1/2 项已执行，3/4/5 项（真实 RPC 往返/三档窗口尺寸/敏感操作审计）留 Gate 2 |
+| v1.2 | 2026-12-25 | 检查更新增量（D0 报告见 client-framework 模块，本模块同步）：§3 壳层补自动检查触发（握手后延迟 5s、trigger=auto、静默语义）与 rail「关于」项红点（A-11 备案：Ellipse 承载）；§12 更新检查开关区块（settings.setUpdateCheck）；§13 关于页提示条/检查按钮/五态文案/打开发布页与 VM 计算属性要求；新增 Action=app.checkUpdate；头表 Action 事实源计数同步 75 方法 + 2 通知；Gate 1 W-2（用户确认）：§13 无法判断补「自动检查已关闭」情形与表外 message 直显兜底 |
+| v1.3 | 2026-12-25 | F 阶段实现事实回填：差异备案新增 A-12（NoticeBar 动作按钮与关闭事件）；§12 开关冲突的复位与人话提示；§13 联动收敛于 `UpdateCheckStore`、进入页面回显已有结果、提示条粘性文案、「打开发布页」只在有新版本时出现。验证：`clients/linux` 全解决方案 0 错误编译、Core 单测 45/45（基线 39 + 新增 6）；WSLg 实测启动存活、握手、自动检查端到端落盘（upToDate），未覆盖按钮点击 / 设置开关 / 窄窗口（WSL 内无输入注入工具）。 |
+| v1.5 | 2026-12-25 | Gate 2 W-1 / W-2 裁定回填（用户：只在关闭动作时清除、泄漏现在修）：§3 红点「消失」时机补写为只认开关开→关的那一次迁移；§13 离开关于页解除对共享状态的订阅；§13 引例改为服务端原文（不带句末句号，I-4）。复验：全解决方案 0 错误、Core 45/45、真实 `UpdateCheckStore` 的回归场景红/绿对照（修复前 2 项失败→修复后 9/9）、WSLg 启动实测通过 |

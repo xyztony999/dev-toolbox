@@ -19,6 +19,10 @@ public sealed class ClientSettingsView
     [JsonPropertyName("customAccent")]
     public string? CustomAccent { get; set; }
 
+    /// <summary>启动后自动检查更新（v1.2 增量；缺省 true——既有设置文件无该键时开启）。</summary>
+    [JsonPropertyName("autoCheckUpdates")]
+    public bool AutoCheckUpdates { get; set; } = true;
+
     [JsonPropertyName("sourceProjects")]
     public List<SourceProject> SourceProjects { get; set; } = new();
 

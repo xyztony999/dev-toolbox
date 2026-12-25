@@ -21,6 +21,10 @@ public partial class NoticeBar : UserControl
     public static readonly StyledProperty<string> SeverityProperty =
         AvaloniaProperty.Register<NoticeBar, string>(nameof(Severity), "Informational");
 
+    /// <summary>动作按钮文字（v1.2 检查更新增量：WinUI InfoBar action button 的等价承载；空=不显示）。</summary>
+    public static readonly StyledProperty<string?> ActionLabelProperty =
+        AvaloniaProperty.Register<NoticeBar, string?>(nameof(ActionLabel));
+
     public bool IsOpen
     {
         get => GetValue(IsOpenProperty);
@@ -52,6 +56,19 @@ public partial class NoticeBar : UserControl
         set => SetValue(TitleProperty, value);
     }
 
+    /// <summary>动作按钮文字；非空时按钮可见。</summary>
+    public string? ActionLabel
+    {
+        get => GetValue(ActionLabelProperty);
+        set => SetValue(ActionLabelProperty, value);
+    }
+
+    /// <summary>动作按钮被点（宿主按业务处置，如打开发布页）。</summary>
+    public event EventHandler? ActionRequested;
+
+    /// <summary>用户点关闭（IsOpen 置 false 后触发；宿主借此同步 VM 过程状态，如提示条本次运行内不再出现）。</summary>
+    public event EventHandler? Closed;
+
     public string Severity
     {
         get => GetValue(SeverityProperty);
@@ -76,6 +93,10 @@ public partial class NoticeBar : UserControl
         {
             ApplySeverity();
         }
+        if (change.Property == ActionLabelProperty)
+        {
+            ApplyActionLabel();
+        }
     }
 
     private void OnTitleChangedForBinding()
@@ -83,6 +104,16 @@ public partial class NoticeBar : UserControl
         // 触发 XAML 对 HasTitle 的重新求值（Avalonia 对 CLR 属性支持有限，
         // 故在 Title 变化时同步刷新可见性呈现）。
         TitleText.IsVisible = !string.IsNullOrWhiteSpace(Title);
+    }
+
+    private void ApplyActionLabel()
+    {
+        if (ActionButton is null)
+        {
+            return;
+        }
+        ActionButton.Content = ActionLabel;
+        ActionButton.IsVisible = !string.IsNullOrWhiteSpace(ActionLabel);
     }
 
     private void ApplySeverity()
@@ -103,5 +134,16 @@ public partial class NoticeBar : UserControl
     private void OnCloseClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         IsOpen = false;
+        Closed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnActionClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        => ActionRequested?.Invoke(this, EventArgs.Empty);
+
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        // 初始即带 ActionLabel 的场景（绑定未先行变更时补一次呈现）
+        ApplyActionLabel();
     }
 }

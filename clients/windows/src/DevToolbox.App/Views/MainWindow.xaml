@@ -144,22 +144,35 @@
                         <TextBlock Text="设置" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Grid.Row="6" Style="{StaticResource DtRailButton}" Tag="about" Click="OnRailClick"
-                        AutomationProperties.Name="关于">
-                    <StackPanel Spacing="3">
-                        <!-- 旧 App.vue rail 图标 1:1 移植（关于，原 SVG 几何，stroke 1.7） -->
-                        <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
-                            <Grid Width="24" Height="24">
-                                <Path Data="M4 12 A8 8 0 1 1 20 12 A8 8 0 1 1 4 12 Z M12 11 L12 16"
-                                      Stroke="{ThemeResource DtRailInkBrush}" StrokeThickness="1.7"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                <Path Data="M11.1 8 A0.9 0.9 0 1 1 12.9 8 A0.9 0.9 0 1 1 11.1 8 Z"
-                                      Fill="{ThemeResource DtRailInkBrush}" />
-                            </Grid>
-                        </Viewbox>
-                        <TextBlock Text="关于" HorizontalAlignment="Center" />
-                    </StackPanel>
-                </Button>
+                <!-- 关于：右上角红点（D4 §3 v1.5）= InfoBadge（accent 色），由 ShellViewModel.AboutBadgeVisible 驱动；
+                     badge 包在按钮外层 Grid 内右上角，不进按钮内容树（不影响选中竖条的注入逻辑与 AutomationProperties.Name）。
+                     不设 Value/Icon 时 InfoBadge 的默认样式就是圆点形态，不要再给它指定名为 DotInfoBadge 的主题样式键——
+                     WinUI 没有这个键（它只有 DefaultInfoBadgeStyle、InformationalDotInfoBadgeStyle 这类带 Style 后缀的键），
+                     主题资源键缺失是运行时才抛异常、编译查不出来，会让主窗口一加载就崩。 -->
+                <Grid Grid.Row="6">
+                    <Button Style="{StaticResource DtRailButton}" Tag="about" Click="OnRailClick"
+                            AutomationProperties.Name="关于">
+                        <StackPanel Spacing="3">
+                            <!-- 旧 App.vue rail 图标 1:1 移植（关于，原 SVG 几何，stroke 1.7） -->
+                            <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
+                                <Grid Width="24" Height="24">
+                                    <Path Data="M4 12 A8 8 0 1 1 20 12 A8 8 0 1 1 4 12 Z M12 11 L12 16"
+                                          Stroke="{ThemeResource DtRailInkBrush}" StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <Path Data="M11.1 8 A0.9 0.9 0 1 1 12.9 8 A0.9 0.9 0 1 1 11.1 8 Z"
+                                          Fill="{ThemeResource DtRailInkBrush}" />
+                                </Grid>
+                            </Viewbox>
+                            <TextBlock Text="关于" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <InfoBadge Background="{ThemeResource AccentFillColorDefaultBrush}"
+                               HorizontalAlignment="Right" VerticalAlignment="Top"
+                               Margin="0,7,4,0"
+                               IsTabStop="False"
+                               AutomationProperties.AccessibilityView="Raw"
+                               Visibility="{x:Bind VM.AboutBadgeVisible, Mode=OneWay}" />
+                </Grid>
             </Grid>
 
             <!-- stage（旧 .stage：flex:1，页面 Frame 直接承载） -->

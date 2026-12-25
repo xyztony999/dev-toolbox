@@ -36,6 +36,9 @@ Verify against `SHA256SUMS` in the same release.
 7. Settings shows runtime tool status (read-only probing: no tool is executed, real PATH is untouched).
 8. Settings can export a session snapshot: appearance and shared projects only, backed up before
    import, and importing the same digest twice adds no new record.
+9. The About page can check for updates; it also checks automatically once a day after launch
+   (turn it off in Settings). When a newer version exists, the About item in the side rail shows a
+   red dot and the page links to the release—nothing is downloaded or installed for you.
 
 Note: the GUI **cannot** rewrite an already-open parent terminal. New sessions and child processes launched by the tool pick up the selected environment.
 
@@ -49,6 +52,9 @@ dev-toolbox project scan <path>
 dev-toolbox runtime discover [dir]
 dev-toolbox runtime install <tool> <selector> --confirm
 dev-toolbox runtime legacy devswitch inspect|preview|import
+
+# Check for updates (prints JSON; exit 0 = checked, 5 = check failed, 2 = usage error)
+dev-toolbox update
 
 # Git identity
 dev-toolbox git profiles
@@ -68,6 +74,7 @@ Use `--confirm` (or the flag documented by `--help`) for a real apply; without i
 - Does not run discovered scripts, wrappers, Git hooks, or project commands.
 - Installs write only under DevToolbox-owned user directories.
 - Credential tokens are never stored, logged, or echoed.
+- The update check only reads release metadata from a fixed release source; it uploads nothing and never downloads or installs on its own.
 - See [Security notes](./security.en.md).
 
 ## Migrating from older tools

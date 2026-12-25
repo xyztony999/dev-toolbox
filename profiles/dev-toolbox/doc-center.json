@@ -1,94 +1,373 @@
 {
-  "_generated": {
-    "version": 3,
-    "note": "本文件由 engine-gui 文档中心根据项目架构自动生成，可手工编辑（编辑后原样生效）；删除本文件后下次访问将按最新架构重新生成。",
-    "generatedAt": "2026-12-10T11:00:49.751Z",
-    "generator": "engine-gui doc-center 生成器（/dc/api/domains · /api/projects/:id/funcview）"
-  },
   "names-map": {},
   "module-docs": {
     "domains": {
+
       "阶段 1：认识项目": {
         "name": "阶段 1：认识项目",
         "layer": "业务域",
         "related": "",
         "fishbone": {
           "spine": [
-            {
-              "code": "S1",
-              "name": "阶段 1：认识项目",
-              "desc": ""
-            }
+            { "code": "project-context", "name": "project-context", "desc": "项目上下文：仓库 / 模块 / 版本要求的只读扫描" }
           ],
-          "upperRibs": [],
+          "upperRibs": [
+            { "code": "U1-1", "name": "项目上下文管理", "desc": "登记项目 / 发现仓库与模块 / 核对版本声明 / 读取仓库 Git 信息 / 刷新与移除", "col": 0 }
+          ],
           "lowerRibs": []
         }
       },
+
       "阶段 2：准备环境": {
         "name": "阶段 2：准备环境",
         "layer": "业务域",
-        "related": "",
+        "related": "阶段 1：认识项目",
         "fishbone": {
           "spine": [
-            {
-              "code": "S2",
-              "name": "阶段 2：准备环境",
-              "desc": ""
-            }
+            { "code": "runtime-migration", "name": "runtime-migration", "desc": "运行时发现与登记" },
+            { "code": "toolchain-import", "name": "toolchain-import", "desc": "外部工具链导入（rustup / uv）" },
+            { "code": "runtime-download-install", "name": "runtime-download-install", "desc": "运行时获取安装" },
+            { "code": "user-runtime-state-migration", "name": "user-runtime-state-migration", "desc": "用户级全局默认与 DevSwitch 状态迁移" },
+            { "code": "git-identity-migration", "name": "git-identity-migration", "desc": "Git 身份档案与凭据通道" }
           ],
-          "upperRibs": [],
+          "upperRibs": [
+            { "code": "U2-1", "name": "运行时发现与登记", "desc": "本机扫描 / 指定目录检查 / 显式确认登记 / 外部工具链导入", "col": 0 },
+            { "code": "U2-2", "name": "运行时获取安装", "desc": "provider 查询 / 计划预览 / 确认下载安装 / 取消与重试", "col": 2 },
+            { "code": "U2-3", "name": "用户级全局默认", "desc": "全局默认查询与显式设置 / DevSwitch 状态迁移导入", "col": 3 },
+            { "code": "U2-4", "name": "Git 身份档案", "desc": "档案 CRUD / 收编全局或手配身份 / 档案迁移（gitid）", "col": 4 },
+            { "code": "U2-5", "name": "凭据通道", "desc": "账号选择器管理 / helper 登录 / 凭据写入与擦除", "col": 4 }
+          ],
           "lowerRibs": []
         }
       },
+
       "阶段 3：连接协作": {
         "name": "阶段 3：连接协作",
         "layer": "业务域",
-        "related": "",
+        "related": "阶段 2：准备环境",
         "fishbone": {
           "spine": [
-            {
-              "code": "S3",
-              "name": "阶段 3：连接协作",
-              "desc": ""
-            }
+            { "code": "git-remote-management", "name": "git-remote-management", "desc": "仓库 remote 与镜像推送" },
+            { "code": "git-identity-migration", "name": "git-identity-migration", "desc": "目录身份绑定与镜像" }
           ],
-          "upperRibs": [],
+          "upperRibs": [
+            { "code": "U3-1", "name": "仓库 remote 管理", "desc": "remote 列表 / 增删 / 改名 / 改地址", "col": 0 },
+            { "code": "U3-2", "name": "镜像推送", "desc": "pushurl 双目标开启与取消", "col": 0 },
+            { "code": "U3-3", "name": "目录身份绑定", "desc": "目录树绑定 / 解绑 / 漂移警告（includeIf 机制）", "col": 1 }
+          ],
           "lowerRibs": []
         }
       },
+
       "阶段 4：进入工作": {
         "name": "阶段 4：进入工作",
         "layer": "业务域",
-        "related": "",
+        "related": "阶段 1：认识项目、阶段 2：准备环境、阶段 3：连接协作",
         "fishbone": {
           "spine": [
-            {
-              "code": "S4",
-              "name": "阶段 4：进入工作",
-              "desc": ""
-            }
+            { "code": "session-launcher", "name": "session-launcher", "desc": "上下文求值与会话启动" }
           ],
-          "upperRibs": [],
+          "upperRibs": [
+            { "code": "U4-1", "name": "上下文求值", "desc": "八工具逐项求值 / 生效身份预览；只读", "col": 0 },
+            { "code": "U4-2", "name": "会话启动", "desc": "终端枚举 / 注入环境启动新终端；注入仅作用于子进程树", "col": 0 }
+          ],
           "lowerRibs": []
         }
       },
+
       "阶段 5：保持健康": {
         "name": "阶段 5：保持健康",
         "layer": "业务域",
+        "related": "阶段 2：准备环境、阶段 3：连接协作",
+        "fishbone": {
+          "spine": [
+            { "code": "git-identity-migration", "name": "git-identity-migration", "desc": "Git 体检与仓库审计" },
+            { "code": "user-runtime-state-migration", "name": "user-runtime-state-migration", "desc": "遗留资产迁移" }
+          ],
+          "upperRibs": [
+            { "code": "U5-1", "name": "Git 体检", "desc": "版本 / 凭据助手 / 重写冲突 / 绑定健康检查；只读不自动修复", "col": 0 },
+            { "code": "U5-2", "name": "仓库审计", "desc": "逐仓身份扫描 / 提交作者审计（strict 门禁）", "col": 0 },
+            { "code": "U5-3", "name": "遗留资产迁移", "desc": "DevSwitch 状态 / gitid 档案 / 手配身份收编；预览 + 备份 + 幂等", "col": 1 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "登记": {
+        "name": "登记",
+        "layer": "核心域",
         "related": "",
         "fishbone": {
           "spine": [
-            {
-              "code": "S5",
-              "name": "阶段 5：保持健康",
-              "desc": ""
-            }
+            { "code": "ssh-access", "name": "ssh-access", "desc": "远程访问（模块 ssh-access）" }
           ],
-          "upperRibs": [],
+          "upperRibs": [
+            { "code": "U6-1", "name": "登记密钥与口令", "desc": "生成或导入密钥 / 查看公钥 / 设置、更换或清除口令", "col": 0 },
+            { "code": "U6-2", "name": "登记主机与仓库目标", "desc": "登记或修改主机 / 登记或修改仓库目标", "col": 0 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "授权代理": {
+        "name": "授权代理",
+        "layer": "核心域",
+        "related": "登记",
+        "fishbone": {
+          "spine": [
+            { "code": "ssh-access", "name": "ssh-access", "desc": "远程访问（模块 ssh-access）" }
+          ],
+          "upperRibs": [
+            { "code": "U7-1", "name": "维护授权", "desc": "新增授权 / 修改授权范围；只指向已登记且启用中的主机别名", "col": 0 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "确认后的代执行": {
+        "name": "确认后的代执行",
+        "layer": "核心域",
+        "related": "登记、授权代理、停用与核对、日常使用",
+        "fishbone": {
+          "spine": [
+            { "code": "ssh-access", "name": "ssh-access", "desc": "远程访问（模块 ssh-access）" }
+          ],
+          "upperRibs": [
+            { "code": "U8-1", "name": "确认并代执行", "desc": "发起已授权操作 / 确认、拒绝或超时未确认 / 交回执行结果", "col": 0 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "停用与核对": {
+        "name": "停用与核对",
+        "layer": "核心域",
+        "related": "登记、授权代理、确认后的代执行",
+        "fishbone": {
+          "spine": [
+            { "code": "ssh-access", "name": "ssh-access", "desc": "远程访问（模块 ssh-access）" }
+          ],
+          "upperRibs": [
+            { "code": "U9-1", "name": "停用或重新启用", "desc": "密钥 / 主机 / 授权的停用与恢复；停用立即生效", "col": 0 },
+            { "code": "U9-2", "name": "核对连通性", "desc": "支撑域：查看或更新主机最近一次连通结果（未知 / 成功 / 失败）", "col": 0 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "部署与交付": {
+        "name": "部署与交付",
+        "layer": "通用域",
+        "related": "",
+        "fishbone": {
+          "spine": [
+            { "code": "client-framework", "name": "client-framework", "desc": "Windows 桌面客户端（WinUI3）与 Go 服务通道" },
+            { "code": "linux-client", "name": "linux-client", "desc": "Linux 桌面客户端（Avalonia）" }
+          ],
+          "upperRibs": [
+            { "code": "U10-1", "name": "产品交付", "desc": "安装 / 升级 / 卸载；setup.exe 与便携 zip，用户级安装", "col": 0 },
+            { "code": "U10-2", "name": "产品交付", "desc": "deb / tar.gz 自包含包与桌面入口", "col": 1 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "日常使用": {
+        "name": "日常使用",
+        "layer": "通用域",
+        "related": "部署与交付、阶段 1：认识项目、阶段 2：准备环境、阶段 3：连接协作、阶段 4：进入工作、阶段 5：保持健康、登记、授权代理、确认后的代执行、停用与核对",
+        "fishbone": {
+          "spine": [
+            { "code": "client-framework", "name": "client-framework", "desc": "Windows 桌面客户端（WinUI3）" },
+            { "code": "linux-client", "name": "linux-client", "desc": "Linux 桌面客户端（Avalonia）" },
+            { "code": "dev-toolbox-cli", "name": "命令行", "desc": "dev-toolbox 命令行，与桌面共用同一应用服务" }
+          ],
+          "upperRibs": [
+            { "code": "U11-1", "name": "桌面客户端使用", "desc": "启动客户端 / 功能导航 / 外观设置 / 长时操作反馈 / 检查更新", "col": 0 },
+            { "code": "U11-2", "name": "桌面客户端使用", "desc": "与 Windows 侧逐项等价，平台差异见 PageSpec §17 备案", "col": 1 },
+            { "code": "U11-3", "name": "命令行使用", "desc": "执行 CLI 命令；v1.1 增量新增 update 子命令（纯 JSON 检查结果）", "col": 2 }
+          ],
+          "lowerRibs": [
+            { "code": "L11-1", "name": "Go 应用服务", "desc": "平台支撑：两条出口共用同一套业务规则；检查更新的 24 小时窗口与版本比较在服务端完成", "col": 1 }
+          ]
+        }
+      },
+
+      "发布说明维护": {
+        "name": "发布说明维护",
+        "layer": "通用域",
+        "related": "",
+        "fishbone": {
+          "spine": [
+            { "code": "repo-docs", "name": "repo-docs", "desc": "仓库交付元数据（模块 repo-docs）" }
+          ],
+          "upperRibs": [
+            { "code": "U12-1", "name": "README 双语文档维护", "desc": "", "col": 0 },
+            { "code": "U12-2", "name": "工程说明维护", "desc": "", "col": 0 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "用户手册维护": {
+        "name": "用户手册维护",
+        "layer": "通用域",
+        "related": "",
+        "fishbone": {
+          "spine": [
+            { "code": "repo-docs", "name": "repo-docs", "desc": "仓库交付元数据（模块 repo-docs）" }
+          ],
+          "upperRibs": [
+            { "code": "U13-1", "name": "手册内容校准", "desc": "", "col": 0 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "官网内容维护": {
+        "name": "官网内容维护",
+        "layer": "通用域",
+        "related": "",
+        "fishbone": {
+          "spine": [
+            { "code": "repo-docs", "name": "repo-docs", "desc": "仓库交付元数据（模块 repo-docs）" }
+          ],
+          "upperRibs": [
+            { "code": "U14-1", "name": "官网文案更新", "desc": "", "col": 0 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "CI/CD 维护": {
+        "name": "CI/CD 维护",
+        "layer": "通用域",
+        "related": "部署与交付",
+        "fishbone": {
+          "spine": [
+            { "code": "repo-docs", "name": "repo-docs", "desc": "仓库交付元数据（模块 repo-docs）" }
+          ],
+          "upperRibs": [
+            { "code": "U15-1", "name": "构建矩阵裁剪", "desc": "", "col": 0 },
+            { "code": "U15-2", "name": "发布产物收敛", "desc": "", "col": 0 }
+          ],
+          "lowerRibs": []
+        }
+      },
+
+      "仓库描述维护": {
+        "name": "仓库描述维护",
+        "layer": "通用域",
+        "related": "",
+        "fishbone": {
+          "spine": [
+            { "code": "repo-docs", "name": "repo-docs", "desc": "仓库交付元数据（模块 repo-docs）" }
+          ],
+          "upperRibs": [
+            { "code": "U16-1", "name": "仓库元数据更新", "desc": "", "col": 0 }
+          ],
           "lowerRibs": []
         }
       }
     },
-    "domainDetails": {}
+
+    "domainDetails": {
+
+      "登记": {
+        "description": "把代执行和仓库使用所需的材料登记齐：两类用途的密钥、挂在主机档案上的口令、主机档案与仓库目标。私钥留在本机保管范围，口令只区分已设置 / 未设置。",
+        "tablePrefix": "",
+        "tableCount": 0,
+        "aggregateRoot": "SshKey",
+        "objects": [
+          { "name": "SshKey", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "可用 / 停用；停用后不能被新的主机档案或仓库目标引用" },
+          { "name": "KeyPurpose", "table": "", "type": "child", "relation": "隶属 SshKey", "parent": "SshKey", "condition": "主机登录 / 仓库" },
+          { "name": "PublicKey", "table": "", "type": "child", "relation": "隶属 SshKey", "parent": "SshKey", "condition": "可查看与抄录；不提供私钥" },
+          { "name": "HostRecord", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "别名、地址、端口、登录用户、密钥引用、口令状态、启用状态、连通结果属于同一条档案" },
+          { "name": "PasswordPresence", "table": "", "type": "child", "relation": "隶属 HostRecord", "parent": "HostRecord", "condition": "已设置 / 未设置；口令正文不是领域字段" },
+          { "name": "RepoTarget", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "平台、账号或仓库、密钥引用属于同一条目标；不向平台安装公钥" }
+        ]
+      },
+
+      "授权代理": {
+        "description": "在已经登记且仍可引用的主机上，划定允许代执行的操作。没有生效授权，就不能按该主机别名代执行。",
+        "tablePrefix": "",
+        "tableCount": 0,
+        "aggregateRoot": "Grant",
+        "objects": [
+          { "name": "Grant", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "主机别名与允许的操作、生效 / 撤销必须一起变；只能指向已登记主机" },
+          { "name": "AllowedOp", "table": "", "type": "child", "relation": "隶属 Grant", "parent": "Grant", "condition": "测试连通 / 执行命令 / 上传文件 / 下载文件" }
+        ]
+      },
+
+      "确认后的代执行": {
+        "description": "按主机别名执行一项仍被授权的操作。每一次执行都要先得到确认；超时未确认则这次执行不发生。交回的结果不含主机地址、口令和私钥。",
+        "tablePrefix": "",
+        "tableCount": 0,
+        "aggregateRoot": "Execution",
+        "objects": [
+          { "name": "Execution", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "一次发起只有一个终态；无桌面客户端时不得停在等待确认" },
+          { "name": "ExecutionStatus", "table": "", "type": "child", "relation": "隶属 Execution", "parent": "Execution", "condition": "等待确认 / 已拒绝 / 已超时 / 执行中 / 已完成 / 执行失败" }
+        ]
+      },
+
+      "停用与核对": {
+        "description": "停止或恢复材料与授权的可使用性，并保留主机最近一次连通结果。停用不是删除；连通性结果只说明最近一次检查，不改变主机启用或停用。",
+        "tablePrefix": "",
+        "tableCount": 0,
+        "aggregateRoot": "HostRecord",
+        "objects": [
+          { "name": "HostRecord", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "启用 / 停用；停用后按该别名的代执行一律拒绝" },
+          { "name": "Connectivity", "table": "", "type": "child", "relation": "隶属 HostRecord", "parent": "HostRecord", "condition": "未知 / 成功 / 失败；不改变主机启用状态" },
+          { "name": "SshKey", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "可用 / 停用" },
+          { "name": "Grant", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "生效 / 撤销；重新启用不扩大原有操作范围" }
+        ]
+      },
+
+      "部署与交付": {
+        "description": "产品到达本机并可被移除的全过程：安装、升级、卸载。用户级安装，不需要管理员权限；升级保留本机数据；卸载只清理本产品拥有的资产。",
+        "tablePrefix": "",
+        "tableCount": 0,
+        "aggregateRoot": "安装包清单 InstallerManifest",
+        "objects": [
+          { "name": "安装包清单 InstallerManifest", "table": "", "type": "entity", "relation": "", "parent": null, "condition": "productVersion、contentSet、checksums；替换即升级（Windows）" },
+          { "name": "产物引用 PackageArtifactRef", "table": "", "type": "entity", "relation": "", "parent": null, "condition": "Linux 产物三元组；不可变，替换而非修改" }
+        ]
+      },
+
+      "日常使用": {
+        "description": "产品安装后的日常操作出口：桌面客户端与命令行共用同一份本机状态与同一套业务规则。领域对象是客户端框架的技术对象；v1.1 增量新增检查更新的三个值对象（LatestRelease / UpdateCheckResult / UpdateCheckState），不新建聚合根。",
+        "tablePrefix": "",
+        "tableCount": 0,
+        "aggregateRoot": "服务实例 ServiceInstance",
+        "objects": [
+          { "name": "服务实例 ServiceInstance", "table": "", "type": "aggregate", "relation": "", "parent": null, "condition": "pipeName、processId、serviceVersion、startedAt、connectionRefs、idleGracePeriod、lifecycleState；单实例互斥锚点，空闲退出" },
+          { "name": "通道连接 ChannelConnection", "table": "", "type": "child", "relation": "属于服务实例", "parent": "服务实例 ServiceInstance", "condition": "connectionId、clientKind、clientVersion、connectedAt、lastKeepAliveAt；断开即销毁" },
+          { "name": "事件订阅 EventSubscription", "table": "", "type": "child", "relation": "属于通道连接", "parent": "通道连接 ChannelConnection", "condition": "subscriptionId、eventType、topicFilter、createdAt；不跨连接共享" },
+          { "name": "管道端点 PipeEndpoint", "table": "", "type": "child", "relation": "属于服务实例", "parent": "服务实例 ServiceInstance", "condition": "pipeName、acl（仅当前用户）、frameProtocolVersion；启动时创建，不可变（Windows）" },
+          { "name": "UnixSocketEndpoint", "table": "", "type": "child", "relation": "属于服务实例（Linux 侧，替换 PipeEndpoint）", "parent": "服务实例 ServiceInstance", "condition": "socket 文件 0600、目录 0700；路径受 sun_path 108 字节限制" },
+          { "name": "版本配对 VersionPairing", "table": "", "type": "child", "relation": "属于通道连接", "parent": "通道连接 ChannelConnection", "condition": "serviceVersion、clientVersion、compatResult；mismatch 阻断接入（Linux 侧称 VersionPair）" },
+          { "name": "主题偏好 ThemePreference", "table": "", "type": "entity", "relation": "", "parent": null, "condition": "mode + accent；不可变，替换而非修改" },
+          { "name": "AvaloniaShell", "table": "", "type": "entity", "relation": "", "parent": null, "condition": "Linux 客户端窗口 / 导航壳实例（对应 Windows 的 WinUI3 壳，后者按过程数据呈现）" },
+          { "name": "上次检查记录 UpdateCheckState", "table": "", "type": "child", "relation": "由服务进程读写", "parent": "服务实例 ServiceInstance", "condition": "lastCheckedAt、lastResult；持久化于 settings.json 的 updateCheck 区块，跨服务与应用重启保留" },
+          { "name": "检查结果 UpdateCheckResult", "table": "", "type": "child", "relation": "隶属 UpdateCheckState", "parent": "上次检查记录 UpdateCheckState", "condition": "status（upToDate / updateAvailable / unknown / failed）、currentVersion、latest、checkedAt、message" },
+          { "name": "最新发布信息 LatestRelease", "table": "", "type": "child", "relation": "被 UpdateCheckResult 引用", "parent": "检查结果 UpdateCheckResult", "condition": "version、releaseUrl、publishedAt；从 GitHub Releases 只读获取的不可变快照，预发布与草稿不进入" }
+        ]
+      }
+    }
+  },
+  "_maintained": {
+    "version": 1,
+    "maintainedAt": "2026-12-25",
+    "note": "本文件自 2026-12-25 起手工维护（engine-rules DR-04 例外条款）。engine-cli doccenter 的源文件发现只扫 profiles/<激活>/ 树、每个文件名只取第一个命中、状态索引只认 frontmatter 格式，读不到仓库根 workspace/ 下按模块分目录的现行设计文档；自动生成只能得到全局业务架构的空壳域卡。领域划分或领域模型变更后直接编辑本文件同步。要恢复自动生成，删除本节点后运行 engine-cli doccenter。",
+    "sources": [
+      "profiles/dev-toolbox/workspace/00-architecture/business-arch.md v2.0（全局业务架构：阶段 1~5 的 L3 关键业务与来源模块）",
+      "workspace/00-architecture/client-framework/business-arch.md v1.1、application-arch.md v1.2",
+      "workspace/02-detailed/prd/client-framework/domain-model.md v1.1（含检查更新增量：LatestRelease / UpdateCheckResult / UpdateCheckState）",
+      "workspace/00-architecture/linux-client/business-arch.md v1.1",
+      "workspace/02-detailed/prd/linux-client/domain-model.md v1.1",
+      "workspace/00-architecture/ssh-access/business-arch.md v1.0",
+      "workspace/02-detailed/prd/ssh-access/domain-model.md v1.0（五个聚合根与值对象）",
+      "workspace/00-architecture/repo-docs/business-arch.md"
+    ]
   }
 }

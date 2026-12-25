@@ -66,7 +66,8 @@ func clientInfo() (map[string]string, error) {
 }
 
 // settingsView 把 clientsettings + project 清单拼成设置页视图
-// （desktop.go:960-996 等价；sourceProjects 由 projects.json 提供）。
+// （desktop.go:960-996 等价；sourceProjects 由 projects.json 提供；
+// v1.2 起视图新增 autoCheckUpdates 字段，缺省 true——契约 §4.4.3）。
 func settingsView() (map[string]any, error) {
 	current, err := clientsettings.Get()
 	if err != nil {
@@ -94,12 +95,13 @@ func settingsViewFrom(current clientsettings.Settings) (map[string]any, error) {
 		})
 	}
 	return map[string]any{
-		"schema":         current.Schema,
-		"revision":       current.Revision,
-		"theme":          current.Theme,
-		"customAccent":   current.CustomAccent,
-		"sourceProjects": source,
-		"snapshots":      current.Snapshots,
+		"schema":           current.Schema,
+		"revision":         current.Revision,
+		"theme":            current.Theme,
+		"customAccent":     current.CustomAccent,
+		"autoCheckUpdates": current.AutoCheckEnabled(),
+		"sourceProjects":   source,
+		"snapshots":        current.Snapshots,
 	}, nil
 }
 

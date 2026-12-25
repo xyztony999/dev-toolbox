@@ -18,7 +18,8 @@ These reads run with the current user’s privileges, cross no privilege boundar
 
 ## Boundaries that actually apply
 
-- Only a fixed method list travels between client and service (named-pipe JSON-RPC: 73 methods + 2 notifications in `internal/ipc`). The UI cannot pass arbitrary commands or download URLs. Install URLs come from fixed provider templates with host allowlists and public DNS checks.
+- Only a fixed method list travels between client and service (named-pipe JSON-RPC: 75 methods + 2 notifications in `internal/ipc`). The UI cannot pass arbitrary commands or download URLs. Install URLs come from fixed provider templates with host allowlists and public DNS checks.
+- The update check sends one anonymous, read-only GET to a release source hard-coded in the binary (the GitHub Releases `latest` endpoint). The URL cannot be changed from the UI or through call parameters; the User-Agent carries only the product name and current version; no local data is uploaded. When the source is unreachable or unreadable the result is reported as `unknown` or `failed`—nothing is downloaded, installed, or retried against another host. The automatic check runs at most once a day and can be turned off in Settings (when off, the service makes no request).
 - Credential tokens go straight into the system helper via the git credential protocol—never written to disk, logs, or responses.
 - Unpack rejects path traversal, symlinks, and oversized payloads; conflicting same-version targets do not overwrite unknown directories.
 - Tests run in an isolated sandbox (temporary `HOME` / `APPDATA` / `GIT_CONFIG_GLOBAL`) and do not mutate the real user environment.

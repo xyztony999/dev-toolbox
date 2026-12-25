@@ -43,6 +43,7 @@ Driven by the ai-project-engine pipeline: design → Gate 1 → implement → Ga
 
 - The Windows desktop client is a .NET WinUI3 XAML native app (`clients/windows`): navigation shell + feature pages (Projects, Runtime, Git Identity, Settings, About, etc.) + embedded regions (RemoteManager, KeygenPanel, ProfileEditorDialog) + light/dark theme.
 - The desktop client and CLI access the same Go service over the named-pipe JSON-RPC channel; the bridge exposes a whitelist only; async work does not freeze the window.
+- The About page can check for updates: once a day automatically after launch (can be turned off in Settings), reading GitHub Releases metadata only—no data is uploaded. When a newer version exists it shows the release page link; downloading and installing stay your call.
 - Distribution: Inno Setup installer (per-user, no admin, no PATH edits, no auto config) or portable zip.
 
 ## Downloads
@@ -76,11 +77,13 @@ dev-toolbox runtime legacy devswitch inspect|preview|import
 dev-toolbox git profiles / use <id> --confirm / current / bind <id> <dir> --confirm
 dev-toolbox git scan / audit --expect <id> --strict / doctor
 dev-toolbox git legacy preview|import
+dev-toolbox update    # check for updates; prints JSON to stdout
 ```
 
 ## Security boundaries
 
 - Scan and doctor are read-only; never run project scripts, wrappers, hooks, or candidate binaries.
+- The update check sends an anonymous read-only request to a fixed release source; it uploads nothing and never downloads or installs on its own.
 - Installs write only under DevToolbox user directories; no PATH / registry / shell profile edits; no automatic default switch.
 - Git config truth is Git itself; writes go through `git config` only after explicit confirm.
 - Credential tokens enter the system helper via the git credential protocol only—never profiles, logs, or echoes.

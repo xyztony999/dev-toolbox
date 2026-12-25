@@ -2,12 +2,12 @@
 
 | 属性 | 值 |
 |------|-----|
-| 版本 | v1.0 |
+| 版本 | v1.1 |
 | 状态 | 草稿 |
-| 最后更新 | 2026-12-12 |
+| 最后更新 | 2026-12-25 |
 | 模块 / 域 | linux-client / platform |
-| 契约形态 | 本地 IPC：**Unix domain socket** 上的 JSON-RPC 2.0（方法调用 + 事件通知）——非 HTTP；与 Windows 命名管道契约**完全平行，73 方法 + 2 通知零改名** |
-| 上游输入 | prd.md v1.0、domain-model.md v1.0（workspace/02-detailed/prd/linux-client/）；D1 application-arch.md 附录A/B/C |
+| 契约形态 | 本地 IPC：**Unix domain socket** 上的 JSON-RPC 2.0（方法调用 + 事件通知）——非 HTTP；与 Windows 命名管道契约**完全平行，方法集合零改名**（随上游契约演进：v1.0 时 73 方法 + 2 通知；上游 v1.2 检查更新增量起为 75 方法 + 2 通知） |
+| 上游输入 | prd.md v1.1、domain-model.md v1.1（workspace/02-detailed/prd/linux-client/）；D1 application-arch.md 附录A/B/C；上游平行契约 v1.2（检查更新增量） |
 | 平行契约 | `workspace/02-detailed/api/client-framework/api-client-framework.md`（Windows 命名管道契约）——本文档只定义传输层差异，方法/字段/错误码/事件一律引用该文档，不重复定义 |
 | 技术规约 | profiles/go-core/skills/core-specs/SKILL.md（操作名/请求响应字段/作用域/配置事实源/受管键/副作用/幂等/取消/错误与部分失败） |
 
@@ -15,7 +15,7 @@
 
 ### 1.1 业务背景及目标
 
-Linux 客户端（Avalonia）与 Windows 客户端（WinUI3）共用同一 Go 常驻服务与同一套 RPC 语义，差别只在传输介质：Windows 用命名管道，Linux 用 Unix domain socket。本文档解决：Linux 侧以什么端点、什么权限、什么单实例语义、什么握手/保活/背压/空闲退出语义承载**完全相同**的 73 方法 + 2 通知，使 Avalonia 客户端可独立编码而无需了解全局架构。服务对象：本机开发者（唯一用户类型，无权限体系）。
+Linux 客户端（Avalonia）与 Windows 客户端（WinUI3）共用同一 Go 常驻服务与同一套 RPC 语义，差别只在传输介质：Windows 用命名管道，Linux 用 Unix domain socket。本文档解决：Linux 侧以什么端点、什么权限、什么单实例语义、什么握手/保活/背压/空闲退出语义承载**完全相同**的方法集合（随上游契约演进，当前 75 方法 + 2 通知，含 v1.2 检查更新增量：app.checkUpdate / settings.setUpdateCheck），使 Avalonia 客户端可独立编码而无需了解全局架构。服务对象：本机开发者（唯一用户类型，无权限体系）。
 
 ### 1.2 边界说明
 
@@ -92,7 +92,7 @@ Linux 客户端（Avalonia）与 Windows 客户端（WinUI3）共用同一 Go �
 | 维度 | Windows | Linux | 等价 |
 |------|---------|-------|------|
 | 帧协议/单帧上限 | NDJSON / 8MB | NDJSON / 8MB | ✅ |
-| 方法集合 | 73 + 2 通知 | 同 | ✅ 零改名 |
+| 方法集合 | 75 + 2 通知（上游 v1.2，含检查更新增量） | 同 | ✅ 零改名 |
 | 握手与版本配对 | hello 首帧 + mismatch 即断 | 同 | ✅ |
 | 保活/判死 | 15s / 45s | 同 | ✅ |
 | 事件订阅与背压 | 256 / 3 次溢出断开 | 同 | ✅ |
@@ -133,7 +133,7 @@ Linux 客户端（Avalonia）与 Windows 客户端（WinUI3）共用同一 Go �
 
 ### 5.1 对外服务清单
 
-引用 `api-client-framework.md` §5.1（73 方法 + 2 通知），零改名。Linux 侧新增：`sock_unix.go` 适配器 + 3 个传输层错误码。
+引用 `api-client-framework.md` §5.1（方法集合随上游演进，当前 75 方法 + 2 通知），零改名。Linux 侧新增：`sock_unix.go` 适配器 + 3 个传输层错误码。
 
 ### 5.2 SQL 清单 / 5.3 DDL
 
@@ -144,3 +144,4 @@ Linux 客户端（Avalonia）与 Windows 客户端（WinUI3）共用同一 Go �
 | 版本 | 日期 | 更新说明 |
 |------|------|---------|
 | v1.0 | 2026-12-12 | initial：Unix domain socket 传输层契约（D-LNX-1~10）；与 Windows 契约等价性核对表；传输层 3 个新增错误码；端点实体与状态模型差异备案 |
+| v1.1 | 2026-12-25 | 检查更新增量（引用同步）：上游平行契约 v1.2 新增 app.checkUpdate 与 settings.setUpdateCheck（方法详情见 api-client-framework.md §4.4.2b，CLI `dev-toolbox update` 契约见其 §5.1），方法集合计数引用由「73 方法 + 2 通知」同步为「75 方法 + 2 通知（随上游演进）」；本模块传输层零变更——不新增端点/权限/错误码定义，方法细节一律仍引用上游文档 |

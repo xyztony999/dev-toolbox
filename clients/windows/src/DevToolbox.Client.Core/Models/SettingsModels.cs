@@ -24,6 +24,10 @@ public sealed class ClientSettingsView
 
     [JsonPropertyName("snapshots")]
     public List<SnapshotRecord> Snapshots { get; set; } = new();
+
+    /// <summary>启动后自动检查更新（D3 §4.4.2b v1.2 增量；既有设置文件无该键时服务端按开下发，缺省按开处理）。</summary>
+    [JsonPropertyName("autoCheckUpdates")]
+    public bool AutoCheckUpdates { get; set; } = true;
 }
 
 public sealed class SourceProject
