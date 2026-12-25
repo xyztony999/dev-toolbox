@@ -6,6 +6,6 @@
     <LangVersion>latest</LangVersion>
     <Product>DevToolbox</Product>
     <Authors>DevToolbox</Authors>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
   </PropertyGroup>
 </Project>

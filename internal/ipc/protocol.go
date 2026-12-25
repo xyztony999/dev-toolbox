@@ -43,8 +43,9 @@ const (
 	IdleGrace = 30 * time.Second
 
 	// ServiceVersion 服务版本，与 app.info 的 version 同源。
-	// service.hello 以 clientVersion 与该值配对（D-IPC-5）。
-	ServiceVersion = "0.2.1"
+	// service.hello 以 clientVersion 与该值配对（D-IPC-5），app.checkUpdate 也拿它比较最新正式版。
+	// 发版前与两端客户端的版本常量一起改（docs/RELEASING.md §五第 0 步，共五处）。
+	ServiceVersion = "0.2.2"
 )
 
 // 服务实例生命周期状态（ipc.lifecycleState，§4.2 状态机）。
