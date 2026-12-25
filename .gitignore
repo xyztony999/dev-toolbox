@@ -1,7 +1,4 @@
 node_modules/
-frontend/dist/
-frontend/dist-demo/
-internal/desktop/ui/index.html
 dist/
 build/
 work/
