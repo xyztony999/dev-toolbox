@@ -16,6 +16,21 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# 短路径（8.3）转长路径。CI runner 的 %TEMP% 是 C:\Users\RUNNER~1\... 这种短形式，而 Inno 写进
+# 快捷方式、进程映像路径里的都是长路径（C:\Users\runneradmin\...）——两边比较之前必须规范成同一种形式，
+# 否则快捷明明指对了也会判失败（2026-12-25 首次干跑即因此误报）。路径不存在时取不到长路径，原样返回。
+Add-Type -Namespace DevToolbox.Smoke -Name NativePath -MemberDefinition @'
+[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+public static extern uint GetLongPathName(string shortPath, System.Text.StringBuilder longPath, uint buffer);
+'@
+function Get-LongPath([string] $Path) {
+  if (-not $Path) { return $Path }
+  $buffer = New-Object System.Text.StringBuilder 1024
+  $len = [DevToolbox.Smoke.NativePath]::GetLongPathName($Path, $buffer, $buffer.Capacity)
+  if ($len -gt 0 -and $len -lt $buffer.Capacity) { return $buffer.ToString() }
+  return $Path
+}
 $uninstallKeys = @(
   'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{5F3E9A1B-8C42-4B7D-9A26-D14E0F5C7B31}_is1',
   'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{5F3E9A1B-8C42-4B7D-9A26-D14E0F5C7B31}_is1',
@@ -43,10 +58,20 @@ function Test-AppAlive([string] $Dir) {
     Write-Host ('主程序存活 {0:N1}s：pid={1} hwnd={2} title=''{3}''' -f ((Get-Date) - $t0).TotalSeconds, $p.Id, $p.MainWindowHandle, $p.MainWindowTitle)
     return $null
   } finally {
-    # 连同它拉起的 dev-toolbox.exe serve 一起结束
-    Get-CimInstance Win32_Process |
-      Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($Dir, [StringComparison]::OrdinalIgnoreCase) } |
-      ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    # 连同它拉起的 dev-toolbox.exe serve 一起结束（进程映像路径是长路径，$Dir 可能是短路径）。
+    # 清理本身不能抛异常：finally 里抛出的异常会盖掉真实结果，所以整段兜住，只告警不失败。
+    try {
+      $dirLong = (Get-LongPath $Dir).TrimEnd('\') + '\'
+      foreach ($proc in @(Get-Process -Name 'DevToolbox.App', 'dev-toolbox' -ErrorAction SilentlyContinue)) {
+        $path = $null
+        try { $path = $proc.Path } catch { $path = $null }   # 枚举之后进程恰好退出、或无权读取时取 Path 会抛
+        if ($path -and (Get-LongPath $path).StartsWith($dirLong, [StringComparison]::OrdinalIgnoreCase)) {
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+        }
+      }
+    } catch {
+      Write-Warning "清理冒烟进程失败：$($_.Exception.Message)"
+    }
   }
 }
 
@@ -85,10 +110,12 @@ try {
     $programs = @([Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('CommonPrograms')) | Where-Object { $_ }
     $lnks = $programs | ForEach-Object { Join-Path $_ 'DevToolbox.lnk' } | Where-Object { Test-Path $_ }
     if (-not $lnks) { throw "开始菜单没有生成快捷方式（已查：$($programs -join '、')）" }
-    $expected = Join-Path $InstallDir $MainExe
+    $expected = Get-LongPath (Join-Path $InstallDir $MainExe)
     foreach ($lnk in $lnks) {
-      $target = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath
-      if ($target.TrimEnd('\') -ne $expected.TrimEnd('\')) { throw "快捷方式 $lnk 指向 $target，应为 $expected" }
+      $target = Get-LongPath ((New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath)
+      if (-not [string]::Equals($target.TrimEnd('\'), $expected.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
+        throw "快捷方式 $lnk 指向 $target，应为 $expected"
+      }
       "开始菜单快捷方式 $lnk -> $target"
     }
   }
