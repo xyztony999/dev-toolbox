@@ -25,7 +25,7 @@ UsePreviousAppDir=no
 DirExistsWarning=no
 DisableProgramGroupPage=yes
 UninstallDisplayName=DevToolbox
-UninstallDisplayIcon={app}\DevToolbox.exe
+UninstallDisplayIcon={app}\DevToolbox.App.exe
 SetupIconFile=..\..\clients\windows\src\DevToolbox.App\Assets\app.ico
 OutputDir=..\..\dist
 OutputBaseFilename=dev-toolbox-gui-{#AppVersion}-windows-amd64-setup
@@ -42,19 +42,24 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加选项："; Flags: unchecked
 
 [Files]
-; WinUI3 自包含客户端目录（DevToolbox.App.exe 及全部运行时文件）；主程序重命名为 DevToolbox.exe
-Source: "{#BinDir}\DevToolbox.App.exe"; DestDir: "{app}"; DestName: "DevToolbox.exe"; Flags: ignoreversion
-Source: "{#BinDir}\*"; DestDir: "{app}"; Excludes: "DevToolbox.App.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
+; WinUI3 自包含客户端目录（DevToolbox.App.exe 及全部运行时文件），按构建产物原名安装，主程序不改名：
+; WinUI3 非打包应用按「<exe 名>.pri」查找资源索引，改名会让 XAML 资源加载失败，
+; 启动即以 0xC000027B（E_XAMLPARSEFAILED）崩溃（v0.2.0/v0.2.1 安装包即因此打不开）
+Source: "{#BinDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\DevToolbox"; Filename: "{app}\DevToolbox.exe"; Comment: "开发环境与 Git 身份管理工具箱"; IconFilename: "{app}\DevToolbox.exe"
-Name: "{autodesktop}\DevToolbox"; Filename: "{app}\DevToolbox.exe"; Comment: "开发环境与 Git 身份管理工具箱"; IconFilename: "{app}\DevToolbox.exe"; Tasks: desktopicon
+Name: "{autoprograms}\DevToolbox"; Filename: "{app}\DevToolbox.App.exe"; Comment: "开发环境与 Git 身份管理工具箱"; IconFilename: "{app}\DevToolbox.App.exe"
+Name: "{autodesktop}\DevToolbox"; Filename: "{app}\DevToolbox.App.exe"; Comment: "开发环境与 Git 身份管理工具箱"; IconFilename: "{app}\DevToolbox.App.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\DevToolbox.exe"; Description: "运行 DevToolbox"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\DevToolbox.App.exe"; Description: "运行 DevToolbox"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+
+[InstallDelete]
+; 清掉 v0.2.0/v0.2.1 安装包改名留下的 DevToolbox.exe，避免它和 DevToolbox.App.exe 并存
+Type: files; Name: "{app}\DevToolbox.exe"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

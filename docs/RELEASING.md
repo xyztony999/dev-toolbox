@@ -46,6 +46,8 @@
 7. **观察 `Release` 工作流四个作业全绿**（cli-portable / gui-windows / gui-linux / release）：
    - CLI 便携包 4 个：`dev-toolbox-<版本>-{linux,windows}-{amd64,arm64}.{tar.gz,zip}`
    - Windows 桌面：`dev-toolbox-gui-<版本>-windows-amd64-setup.exe` + `dev-toolbox-gui-<版本>-windows-amd64.zip`
+   - `gui-windows` 编完安装包会静默安装并启动装出来的主程序（`tools/installer/smoke-install.ps1`），
+     启动即崩会阻断发布；手动触发（workflow_dispatch）只走这条构建与冒烟，不建 Release
    - Linux 桌面：`dev-toolbox-gui_<版本>_<arch>.deb` + `dev-toolbox-<版本>-linux-<arch>.tar.gz`（amd64/arm64；rpm 按脚本设计跳过）
    - `SHA256SUMS.txt`
 8. **核对 Release**：标题 `DevToolbox vX.Y.Z`、资产齐全、说明里的下载指引与真实产物名一致。
@@ -54,7 +56,8 @@
 ### 漏步恢复
 
 - tag 推错或 CI 挂：删本地+远端 tag（`git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`）→ 修复提交 → 在新 commit 重打同名 tag。
-- Windows 打包失败：常见为 Inno Setup 未装（workflow 会自动 `choco install innosetup`）或 XBF/pri 拷贝遗漏（构建步骤按既有写法保留整目录拷贝）。
+- Windows 打包失败：常见为 Inno Setup 未装（workflow 会自动 `choco install innosetup`）或 XBF/pri 拷贝遗漏（构建步骤按既有写法保留整目录拷贝）；
+  安装包冒烟失败（装出来的主程序启动即崩）多半是主程序被改名，破坏了 WinUI3 的 `<exe>.pri` 配对——主程序保持构建产物原名 `DevToolbox.App.exe`。
 - Linux 打包失败：检查 `tools/packaging/build-linux-packages.sh` 与 `.NET 10` 发布参数；`SHA256SUMS` 不含 rpm。
 - Release 已生成但资产缺失：修复后重打同一 tag（先删旧 Release 与 tag）。
 
