@@ -3,7 +3,7 @@
   <Border Background="{DynamicResource DtPageBackgroundBrush}">
     <Grid x:Name="RootGrid">
       <Grid.Styles>
-        <!-- 旧 .rail-btn：52 高、图标在上文字在下、圆角 6；选中态=rail-on 底色 + accent 左侧 2px 竖条 -->
+        <!-- 旧 .rail-btn：52 高、图标在上文字在下、圆角 6；选中态=rail-on 底色（左侧 accent 竖条已按用户裁定去掉，差异备案 A-13） -->
         <Style Selector="RadioButton.DtRailButton">
           <Setter Property="Height" Value="52"/>
           <Setter Property="MinWidth" Value="56"/>
@@ -17,7 +17,7 @@
           <Setter Property="HorizontalContentAlignment" Value="Center"/>
           <Setter Property="VerticalContentAlignment" Value="Center"/>
           <!-- 覆写模板去掉 Fluent RadioButton 的圆形指示器（用户实测「奇怪的 radio button」），
-               仅呈现背景+内容；选中态视觉由 :checked 背景与内容内 accent 竖条承载 -->
+               仅呈现背景+内容；选中态视觉只由 :checked 背景承载（内容内的 accent 竖条已去掉） -->
           <Setter Property="Template">
             <ControlTemplate>
               <Border Background="{TemplateBinding Background}"
@@ -78,10 +78,6 @@
             </Grid.RowDefinitions>
                         <RadioButton x:Name="RailProjects" Grid.Row="0" GroupName="DtRail" Tag="projects" Checked="OnRailCheck" AutomationProperties.Name="项目" Classes="DtRailButton">
               <Grid>
-                <!-- 选中态 accent 左竖条（可见性随 IsChecked；D4 §3 rail-btn.on 语义） -->
-                <Border x:Name="BarProjects" Width="2" Margin="0,10,0,10" HorizontalAlignment="Left" CornerRadius="1"
-                        Background="{DynamicResource DtAccentStrongBrush}"
-                        IsVisible="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, FallbackValue=false}"/>
                 <StackPanel Spacing="3">
                   <!-- 旧 App.vue rail 图标 1:1 移植（项目，原 SVG 几何，stroke 1.7） -->
                   <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
@@ -95,10 +91,6 @@
             </RadioButton>
             <RadioButton x:Name="RailRuntime" Grid.Row="1" GroupName="DtRail" Tag="runtime" Checked="OnRailCheck" AutomationProperties.Name="运行时" Classes="DtRailButton">
               <Grid>
-                <!-- 选中态 accent 左竖条（可见性随 IsChecked；D4 §3 rail-btn.on 语义） -->
-                <Border x:Name="BarRuntime" Width="2" Margin="0,10,0,10" HorizontalAlignment="Left" CornerRadius="1"
-                        Background="{DynamicResource DtAccentStrongBrush}"
-                        IsVisible="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, FallbackValue=false}"/>
                 <StackPanel Spacing="3">
                   <!-- 旧 App.vue rail 图标 1:1 移植（运行时，原 SVG 几何，stroke 1.7） -->
                   <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
@@ -112,10 +104,6 @@
             </RadioButton>
             <RadioButton x:Name="RailGit" Grid.Row="2" GroupName="DtRail" Tag="git" Checked="OnRailCheck" AutomationProperties.Name="Git" Classes="DtRailButton">
               <Grid>
-                <!-- 选中态 accent 左竖条（可见性随 IsChecked；D4 §3 rail-btn.on 语义） -->
-                <Border x:Name="BarGit" Width="2" Margin="0,10,0,10" HorizontalAlignment="Left" CornerRadius="1"
-                        Background="{DynamicResource DtAccentStrongBrush}"
-                        IsVisible="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, FallbackValue=false}"/>
                 <StackPanel Spacing="3">
                   <!-- 旧 App.vue rail 图标 1:1 移植（Git，原 SVG 几何，stroke 1.7） -->
                   <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
@@ -129,9 +117,6 @@
             </RadioButton>
             <RadioButton x:Name="RailRemote" Grid.Row="3" GroupName="DtRail" Tag="ssh" Checked="OnRailCheck" AutomationProperties.Name="远程" Classes="DtRailButton">
               <Grid>
-                <Border x:Name="BarRemote" Width="2" Margin="0,10,0,10" HorizontalAlignment="Left" CornerRadius="1"
-                        Background="{DynamicResource DtAccentStrongBrush}"
-                        IsVisible="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, FallbackValue=false}"/>
                 <StackPanel Spacing="3">
                   <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
                     <Grid Width="24" Height="24">
@@ -144,10 +129,6 @@
             </RadioButton>
             <RadioButton x:Name="RailSettings" Grid.Row="5" GroupName="DtRail" Tag="settings" Checked="OnRailCheck" AutomationProperties.Name="设置" Classes="DtRailButton">
               <Grid>
-                <!-- 选中态 accent 左竖条（可见性随 IsChecked；D4 §3 rail-btn.on 语义） -->
-                <Border x:Name="BarSettings" Width="2" Margin="0,10,0,10" HorizontalAlignment="Left" CornerRadius="1"
-                        Background="{DynamicResource DtAccentStrongBrush}"
-                        IsVisible="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, FallbackValue=false}"/>
                 <StackPanel Spacing="3">
                   <!-- 旧 App.vue rail 图标 1:1 移植（设置，原 SVG 几何，stroke 1.7） -->
                   <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
@@ -161,10 +142,6 @@
             </RadioButton>
             <RadioButton x:Name="RailAbout" Grid.Row="6" GroupName="DtRail" Tag="about" Checked="OnRailCheck" AutomationProperties.Name="关于" Classes="DtRailButton">
               <Grid>
-                <!-- 选中态 accent 左竖条（可见性随 IsChecked；D4 §3 rail-btn.on 语义） -->
-                <Border x:Name="BarAbout" Width="2" Margin="0,10,0,10" HorizontalAlignment="Left" CornerRadius="1"
-                        Background="{DynamicResource DtAccentStrongBrush}"
-                        IsVisible="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, FallbackValue=false}"/>
                 <!-- rail「关于」项红点（D4 §3 v1.2 / 差异备案 A-11：WinUI3 侧 InfoBadge(Dot) 的
                      Avalonia 承载=8px accent 圆点 Ellipse 叠加右上角；ShellViewModel.AboutBadgeVisible 驱动） -->
                 <Ellipse x:Name="AboutBadge" Width="8" Height="8" Fill="{DynamicResource DtAccentBrush}"

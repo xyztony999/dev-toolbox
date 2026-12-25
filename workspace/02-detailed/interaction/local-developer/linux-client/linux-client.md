@@ -60,7 +60,7 @@
 
 **等价关系**：WinUI3 PageSpec §3 的 chrome-bar + rail + stage 壳层 1:1 移植（v1.3 结论）；本平台不引入 NavigationView（WinUI3 侧已因 ∞ 约束测量缺陷退役，Avalonia 无对应控件，天然规避）。
 
-- 布局：`Window` → chrome-bar 40px（BrandMark + wordmark + 分隔 + 当前位置，拖拽区）→ workbench 横向 `Grid`[rail 68px 固定列 + stage `*` 列]，rail=5 个 `Button`（图标在上文字在下、圆角 6；上部 项目/运行时/Git，spacer，下部 设置/关于；选中态=底色 + accent-strong 文字 + 左侧 2px accent 竖条），stage=`ContentControl` + `DataTemplate` 映射承载页面。
+- 布局：`Window` → chrome-bar 40px（BrandMark + wordmark + 分隔 + 当前位置，拖拽区）→ workbench 横向 `Grid`[rail 68px 固定列 + stage `*` 列]，rail=5 个 `Button`（图标在上文字在下、圆角 6；上部 项目/运行时/Git，spacer，下部 设置/关于；WinUI3 侧选中态=底色 + accent-strong 文字 + 左侧 2px accent 竖条；**本平台自 v1.4 起不显示左侧竖条**，选中态只靠底色区分——用户裁定，差异备案 A-13），stage=`ContentControl` + `DataTemplate` 映射承载页面。
 - 启动接入：启动即显示接入层（`ProgressBar IsIndeterminate` + 文案「正在连接 DevToolbox 服务…」）；`service.hello` 成功→进入项目页；失败→通知条(Error)「DevToolbox 服务没有启动起来。点重试再连接一次。」+「重试」按钮。
 - 单实例：第二次启动不产生新窗口，激活并前置既有窗口（进程互斥 PRD FR-LNX 对应项；服务端单实例语义见 D-LNX-4）。
 - 保活：后台定时器每 15s `service.ping`；断开→全局通知条(Error)「与服务的连接断了。正在重连…」，重连成功自动消失。
@@ -228,6 +228,7 @@
 | A-10 | **Java 图标特例** | 原 Vue `RuntimeMark.vue` 的 java 分支（手绘咖啡杯 5 元素）移植时遗漏 → 回退首字母「J」（用户实测）。已在 RuntimeMark.axaml.cs 按原版 5 元素等价补齐（蒸汽×3 橙描边+杯身蓝+把手蓝描边+咖啡橙+托盘蓝） |
 | A-11 | **红点承载（v1.2）** | WinUI3 侧 rail 红点用 `InfoBadge`（Dot）；Avalonia 无 InfoBadge，用 8px accent 圆点 `Ellipse` 叠加于 rail 按钮右上角，`IsVisible` 绑 VM 计算属性——语义与时机两侧一致 |
 | A-12 | **通知条的动作按钮（v1.3）** | WinUI3 `InfoBar` 自带内容区（放动作按钮）与 `CloseButtonClick` 事件；Avalonia 侧为此给自定义通知条 `NoticeBar` 扩展了 `ActionLabel` / `ActionRequested` 与 `Closed` 事件，承载「打开发布页」与关闭回写——外观与行为按 A-3 的通知形态 |
+| A-13 | **rail 选中态不显示左侧竖条（v1.4）** | WinUI3 侧选中项左侧有 2px accent 竖条（贴 rail 边缘、贯穿按钮高度）；Avalonia 侧原先把竖条放进按钮内容区左缘并留上下边距，观感像一条孤立的竖线。用户裁定（2026-12-25）：去掉竖条，选中态只靠底色区分；图标与文字仍用 `DtRailInkBrush`（`:checked` 的强调色前景不生效），是否也让选中项文字变强调色待用户另行决定 |
 
 **逐条核查说明**：FX 逐条清单源文件未随 payload 分发；本阶段执行其九个维度自查（§1~§16 按维组织），逐条核查由 Gate 1 validation skill 汇总执行，如实标注**本阶段未逐条运行**（与 WinUI3 侧 W5 备案同口径）。
 
@@ -241,4 +242,5 @@
 | v1.1 | 2026-12-12 | F 阶段实现事实回填：差异备案由 6 项扩为 9 项（A-7 壳层 stage 用 ContentControl+CurrentPage 取代 Frame.Navigate；A-8 剪贴板用 TopLevel.Clipboard；A-9 单实例用命名 Mutex）；clients/linux 全解决方案 0 错误编译、Core 单测 39/39；转换器规则集落库 tools/port-xaml.py； specs 的契约对齐清单 6 项与验收清单 1/2 项已执行，3/4/5 项（真实 RPC 往返/三档窗口尺寸/敏感操作审计）留 Gate 2 |
 | v1.2 | 2026-12-25 | 检查更新增量（D0 报告见 client-framework 模块，本模块同步）：§3 壳层补自动检查触发（握手后延迟 5s、trigger=auto、静默语义）与 rail「关于」项红点（A-11 备案：Ellipse 承载）；§12 更新检查开关区块（settings.setUpdateCheck）；§13 关于页提示条/检查按钮/五态文案/打开发布页与 VM 计算属性要求；新增 Action=app.checkUpdate；头表 Action 事实源计数同步 75 方法 + 2 通知；Gate 1 W-2（用户确认）：§13 无法判断补「自动检查已关闭」情形与表外 message 直显兜底 |
 | v1.3 | 2026-12-25 | F 阶段实现事实回填：差异备案新增 A-12（NoticeBar 动作按钮与关闭事件）；§12 开关冲突的复位与人话提示；§13 联动收敛于 `UpdateCheckStore`、进入页面回显已有结果、提示条粘性文案、「打开发布页」只在有新版本时出现。验证：`clients/linux` 全解决方案 0 错误编译、Core 单测 45/45（基线 39 + 新增 6）；WSLg 实测启动存活、握手、自动检查端到端落盘（upToDate），未覆盖按钮点击 / 设置开关 / 窄窗口（WSL 内无输入注入工具）。 |
+| v1.4 | 2026-12-25 | /fix：rail 选中项去掉左侧 accent 竖条（用户裁定「WinUI 实现很好，Linux 上很怪」）；§3 选中态描述同步，差异备案新增 A-13（含「选中项只靠底色区分、文字不变强调色」的现状说明）；报告 `workspace/05-reports/fix-2026-12-25-linux-client-rail-selected-bar.md` |
 | v1.5 | 2026-12-25 | Gate 2 W-1 / W-2 裁定回填（用户：只在关闭动作时清除、泄漏现在修）：§3 红点「消失」时机补写为只认开关开→关的那一次迁移；§13 离开关于页解除对共享状态的订阅；§13 引例改为服务端原文（不带句末句号，I-4）。复验：全解决方案 0 错误、Core 45/45、真实 `UpdateCheckStore` 的回归场景红/绿对照（修复前 2 项失败→修复后 9/9）、WSLg 启动实测通过 |

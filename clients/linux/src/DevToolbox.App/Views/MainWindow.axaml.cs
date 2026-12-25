@@ -96,19 +96,13 @@ public sealed partial class MainWindow : Window
             fe.DataContext = fe;
         }
         RootFrame.Content = page;
-        // rail 同步：IsChecked 驱动 :checked 样式（背景/文字），选中栏可见性随 IsChecked
+        // rail 同步：IsChecked 驱动 :checked 样式（选中底色）；不再有需要手工同步可见性的选中竖条
         RailProjects.IsChecked = tag == "projects";
         RailRuntime.IsChecked = tag == "runtime";
         RailGit.IsChecked = tag == "git";
         RailRemote.IsChecked = tag == "ssh";
         RailSettings.IsChecked = tag == "settings";
         RailAbout.IsChecked = tag == "about";
-        BarProjects.IsVisible = tag == "projects";
-        BarRuntime.IsVisible = tag == "runtime";
-        BarGit.IsVisible = tag == "git";
-        BarRemote.IsVisible = tag == "ssh";
-        BarSettings.IsVisible = tag == "settings";
-        BarAbout.IsVisible = tag == "about";
         ChromePlace.Text = tag switch
         {
             "runtime" => "运行时",

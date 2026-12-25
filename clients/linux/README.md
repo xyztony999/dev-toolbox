@@ -150,9 +150,13 @@ MenuFlyoutSeparator/MenuItem.Text 等 WinUI 专有映射），移植工具具备
 ## rail 选中态实现说明（2026-12-12 四轮修复）
 
 rail 按钮为 RadioButton（GroupName=DtRail）+ 模板覆写（去 Fluent 圆形指示器）：
-选中态视觉完全由样式驱动——`:checked` 伪类设背景/文字色，内容内 accent 竖条
-`IsVisible` 绑 `IsChecked`。code-behind 只做导航，不操作画刷
-（此前 Resources 顶层索引/TryGetResource 取主题词典画刷两条路都不可靠，已弃用）。
+选中态视觉完全由样式驱动——`:checked` 伪类设背景/文字色。code-behind 只做导航，
+不操作画刷（此前 Resources 顶层索引/TryGetResource 取主题词典画刷两条路都不可靠，已弃用）。
+**不再显示选中竖条**（2026-12-25 用户裁定，差异备案 A-13）：WinUI3 侧 rail 选中项
+左侧有 2px accent 竖条（贴 rail 边缘、整段高度）；移植时把它放进了按钮内容区左缘并留了
+上下边距，观感像一条孤立的竖线，已连同 code-behind 里同步其可见性的代码一并去掉。
+注意图标与文字显式绑 `DtRailInkBrush`，选中项目前只靠底色区分（`DtAccentStrongBrush`
+的前景色设置不生效）。
 
 窗口基线：Width=1200/Height=800，MinWidth=1024/MinHeight=680。
 WSLg 不透传 Windows 深色偏好与 DPI 缩放（系统主题解析为 Light、DPI 96）——
